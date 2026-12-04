@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Политика конфиденциальности — Doctors Speak</title>
+    <meta name="description" content="Политика конфиденциальности сайта kazdoctors.com (Doctors Speak): какие данные собираются и как защищаются.">
+    <link rel="canonical" href="https://kazdoctors.com/privacy/">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
+        header.doc-head { background: var(--sky-700); color: #fff; padding: 14px 20px; }
+        .doc-head__row { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .doc-head a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+        .lang-switch { display: flex; gap: 6px; }
+        .lang-btn { border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; border-radius: 8px; padding: 4px 10px; font: 600 13px var(--font-ui); cursor: pointer; }
+        .lang-btn.active { background: var(--sun-500); border-color: var(--sun-500); color: var(--ink); }
+        main.doc { max-width: 800px; margin: 28px auto; padding: 32px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; line-height: 1.65; font-size: 16px; box-sizing: border-box; }
+        main.doc h1 { font-family: var(--font-heading); color: var(--sky-900); font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+        main.doc h2 { font-family: var(--font-heading); color: var(--sky-900); font-size: 19px; line-height: 1.3; margin: 32px 0 10px; scroll-margin-top: 16px; }
+        main.doc a { color: var(--sky-700); overflow-wrap: anywhere; }
+        .doc-p { margin: 0 0 10px; }
+        main.doc ul { margin: 0 0 12px; padding-left: 22px; }
+        main.doc li { margin-bottom: 4px; }
+        .doc-meta { color: var(--ink-3); font-size: 14px; margin: 0 0 16px; }
+        .doc-tools { margin: 0 0 20px; }
+        .doc-print { border: 1px solid var(--line-2); background: var(--surface); color: var(--sky-700); border-radius: 10px; padding: 7px 14px; font: 600 14px var(--font-ui); cursor: pointer; }
+        .doc-print:hover { background: var(--sky-50); }
+        .doc-toc { background: var(--sky-50); border-radius: 12px; padding: 14px 18px; margin: 0 0 8px; font-size: 15px; }
+        .doc-toc ol { margin: 0; padding-left: 0; list-style: none; }
+        .doc-toc li { margin: 3px 0; }
+        .doc-toc a { text-decoration: none; }
+        .doc-toc a:hover { text-decoration: underline; }
+        .doc-table { overflow-x: auto; margin: 6px 0 16px; }
+        .doc-table table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
+        .doc-table th, .doc-table td { border: 1px solid var(--line-2); padding: 8px 10px; text-align: left; vertical-align: top; }
+        .doc-table th { background: var(--sky-50); color: var(--sky-900); font-weight: 700; }
+        .doc-note { background: var(--sky-50); border-radius: 10px; padding: 10px 14px; color: var(--ink-2); font-size: 14px; }
+        .doc-draft { background: var(--sun-50); border: 1px solid var(--sun-500); border-radius: 12px; padding: 14px 16px; color: var(--ink-2); }
+        @media (max-width: 600px) { main.doc { margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 24px 18px; } main.doc h1 { font-size: 22px; } }
+        @media print {
+            header.doc-head, footer.ds-footer, .doc-tools, .doc-toc { display: none !important; }
+            body { background: #fff; }
+            main.doc { border: 0; margin: 0; padding: 0; max-width: none; font-size: 12pt; }
+            main.doc a { color: inherit; }
+            .doc-table th { background: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="/assets/ds.css?v=2">
+    <script src="/assets/track.js?v=1" defer></script>
+    <script src="/assets/site.js?v=2" defer></script>
+</head>
+<body class="lang-ru">
+    <header class="doc-head">
+        <div class="doc-head__row">
+            <a href="/">← На главную</a>
+            <div class="lang-switch">
+                <button type="button" class="lang-btn" id="btn-kz" onclick="setLanguage('kz')">KZ</button>
+                <button type="button" class="lang-btn" id="btn-ru" onclick="setLanguage('ru')">RU</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Текст документа НЕ здесь: он в файлах text-ru.txt и text-kz.txt в этой же папке. -->
+    <main class="doc">
+        <article id="legal-doc" aria-live="polite"></article>
+        <noscript><p class="doc-draft">Включите JavaScript, чтобы прочитать документ, или откройте <a href="text-ru.txt">текстовую версию</a>.</p></noscript>
+    </main>
+
+    <!-- Заглушки: видны, пока файл с текстом пустой -->
+    <template id="legal-placeholder-ru">
+        <h1>Политика конфиденциальности</h1>
+        <p class="doc-draft">Текст политики конфиденциальности готовится юристом и появится на этой странице. По вопросам о ваших персональных данных напишите нам в WhatsApp.</p>
+    </template>
+    <template id="legal-placeholder-kz">
+        <h1>Құпиялылық саясаты</h1>
+        <p class="doc-draft">Құпиялылық саясатының мәтінін заңгер дайындап жатыр, ол осы бетте жарияланады. Жеке деректеріңіз бойынша сұрақтарыңызды WhatsApp-қа жазыңыз.</p>
+    </template>
+
+    <div id="ds-footer"></div>
+
+    <script>
+        function setLanguage(lang) {
+            document.body.className = 'lang-' + lang;
+            document.getElementById('btn-kz').classList.toggle('active', lang === 'kz');
+            document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+            try { localStorage.setItem('selected_lang', lang); } catch (e) {}
+            if (window.renderLegalDoc) window.renderLegalDoc();
+        }
+        setLanguage(localStorage.getItem('selected_lang') === 'kz' ? 'kz' : 'ru');
+    </script>
+    <script src="/assets/legal.js?v=1"></script>
+</body>
+</html>

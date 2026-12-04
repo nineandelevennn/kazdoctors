@@ -14,7 +14,9 @@
       navTitle: "Разделы",
       contactTitle: "Связаться",
       wa: "Написать в WhatsApp",
-      waMsg: "Здравствуйте! Хочу получить доступ на kazdoctors.com"
+      waMsg: "Здравствуйте! Хочу получить доступ на kazdoctors.com",
+      oferta: "Публичная оферта",
+      privacy: "Политика конфиденциальности"
     },
     kz: {
       tagline: "Дәрігерлер мен резиденттерге арналған медициналық ағылшын",
@@ -22,7 +24,9 @@
       navTitle: "Бөлімдер",
       contactTitle: "Байланыс",
       wa: "WhatsApp-қа жазу",
-      waMsg: "Сәлеметсіз бе! kazdoctors.com сайтына доступ алғым келеді"
+      waMsg: "Сәлеметсіз бе! kazdoctors.com сайтына доступ алғым келеді",
+      oferta: "Жария оферта",
+      privacy: "Құпиялылық саясаты"
     }
   };
 
@@ -61,7 +65,12 @@
           '<a href="https://instagram.com/doctors.speak" target="_blank" rel="noopener noreferrer">Instagram @doctors.speak</a>' +
         '</div>' +
       '</div>' +
-      '<div class="ds-footer__bottom">© ' + year + ' kazdoctors.com</div>';
+      '<div class="ds-footer__bottom">© ' + year + ' kazdoctors.com' +
+        '<span class="ds-footer__legal">' +
+          '<a href="/oferta/">' + t.oferta + '</a>' +
+          '<a href="/privacy/">' + t.privacy + '</a>' +
+        '</span>' +
+      '</div>';
 
     var footer = document.querySelector("footer.ds-footer");
     if (!footer) {
@@ -72,6 +81,12 @@
       var slot = document.getElementById("ds-footer");
       if (slot) slot.replaceWith(footer);
       else document.body.appendChild(footer);
+      // если страница выстроена в строку (body — flex-ряд), подвал сжимал содержимое до нуля:
+      // ставим элементы в столбик, чтобы подвал ушёл вниз
+      var bs = getComputedStyle(document.body);
+      if (bs.display.indexOf("flex") !== -1 && bs.flexDirection.indexOf("row") === 0) {
+        document.body.style.flexDirection = "column";
+      }
     }
     footer.innerHTML = html;
   }

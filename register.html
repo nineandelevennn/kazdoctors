@@ -218,6 +218,42 @@
             border: 1px solid #A7F3D0;
         }
 
+        /* Согласие с офертой и политикой */
+        .consent-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+        .consent-row input {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            margin: 1px 0 0;
+            accent-color: var(--kz-blue);
+            cursor: pointer;
+        }
+        .consent-row a {
+            color: var(--kz-blue-dark);
+            font-weight: 700;
+        }
+        .consent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .consent-req {
+            color: #DC2626;
+        }
+        .consent-note {
+            margin: 0;
+            font-size: 0.78rem;
+            color: var(--text-muted, #64748B);
+        }
+
         .auth-footer {
             text-align: center;
             padding-top: 8px;
@@ -278,6 +314,22 @@
                 <div id="matchHint" class="match-hint"></div>
             </div>
 
+            <div class="consent-list">
+                <label class="consent-row" for="consentOffer">
+                    <input type="checkbox" id="consentOffer">
+                    <span>Я ознакомился(-ась) и принимаю условия <a href="/oferta/" target="_blank" rel="noopener">Публичной оферты</a> <b class="consent-req">*</b></span>
+                </label>
+                <label class="consent-row" for="consentData">
+                    <input type="checkbox" id="consentData">
+                    <span>Даю согласие на сбор и обработку моих персональных данных на условиях <a href="/privacy/" target="_blank" rel="noopener">Политики конфиденциальности</a> <b class="consent-req">*</b></span>
+                </label>
+                <label class="consent-row" for="consentNews">
+                    <input type="checkbox" id="consentNews">
+                    <span>Хочу получать новости, полезные материалы и предложения Doctors Speak (по желанию)</span>
+                </label>
+                <p class="consent-note"><b class="consent-req">*</b> обязательные пункты</p>
+            </div>
+
             <button type="submit" id="submitBtn" class="submit-btn">Создать аккаунт</button>
 
             <div class="auth-footer">
@@ -291,6 +343,10 @@
         const SUPABASE_URL = "https://jjfkiqmqoscnodcvdktf.supabase.co";
         const SUPABASE_KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Редакция оферты и политики: при каждом новом тексте от юриста
+        // поставить сюда его дату, например "2026-12-15". Она запишется в аккаунт.
+        const OFFER_VERSION = "draft";
 
         function getDeviceUUID() {
             let deviceId = localStorage.getItem('app_device_id');
@@ -365,8 +421,22 @@
                 return;
             }
 
+            const offerOk = document.getElementById('consentOffer').checked;
+            const dataOk = document.getElementById('consentData').checked;
+            const newsOk = document.getElementById('consentNews').checked;
+            if (!offerOk || !dataOk) {
+                statusBox.className = 'status-box error';
+                statusBox.textContent = !offerOk && !dataOk
+                    ? '❌ Чтобы создать аккаунт, отметьте два обязательных пункта: оферту и согласие на обработку данных.'
+                    : !offerOk
+                        ? '❌ Чтобы создать аккаунт, примите условия Публичной оферты.'
+                        : '❌ Чтобы создать аккаунт, дайте согласие на обработку персональных данных.';
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.textContent = 'Создаем аккаунт...';
+            const consentTime = new Date().toISOString();
 
             try {
                 // 1. Регистрация пользователя в Supabase Auth + сохранение имени в user_metadata
@@ -375,7 +445,13 @@
                     password: pass1,
                     options: {
                         data: {
-                            name: userName
+                            name: userName,
+                            // когда и какую редакцию документов принял человек (доказательство согласия)
+                            offer_accepted_at: consentTime,
+                            privacy_consent_at: consentTime,
+                            offer_version: OFFER_VERSION,
+                            marketing_consent: newsOk,
+                            marketing_consent_at: newsOk ? consentTime : null
                         }
                     }
                 });
