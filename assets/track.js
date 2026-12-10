@@ -1,6 +1,7 @@
 /* ==========================================================================
    Doctors Speak — журнал обучения
    Подключение: <script src="/assets/track.js?v=1" defer></script>
+   Также пишет: time (секунды занятий), video (просмотр Vimeo), visit (заход на сайт) — SQL: «9-подробный-журнал-учеников.sql»
    Пишет в таблицу Supabase public.learning_events (SQL: «Для Supabase/1-журнал-ответов.sql»):
      view   — ученик открыл страницу
      answer — ответил на вопрос (сам ловит кнопки, которые получают класс correct / wrong)
@@ -160,9 +161,151 @@
     })();
   }, true);
 
-  // отправить остаток при уходе со страницы
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") flush(true);
+  // ---- заход на сайт: одна запись на посещение (пока открыта вкладка браузера) ----
+  try {
+    if (!sessionStorage.getItem("ds_visit")) {
+      sessionStorage.setItem("ds_visit", "1");
+      var ref = document.referrer || "";
+      try { if (ref && new URL(ref).host === location.host) ref = ""; } catch (x) {}
+      push({ event: "visit", item: cut(ref, 300) || null });
+    }
+  } catch (e) {}
+
+  // ---- время занятий на странице ----
+  // Считаем только «живое» время: вкладка на экране И ученик что-то делал за последние
+  // 2 минуты (мышь, клавиши, прокрутка, касание) ИЛИ у него играет видео.
+  var IDLE_MS = 120000, TICK = 5;
+  var lastAction = Date.now(), activeSec = 0, videosPlaying = 0;
+  ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "wheel"].forEach(function (t) {
+    window.addEventListener(t, function () { lastAction = Date.now(); }, { passive: true, capture: true });
   });
-  window.addEventListener("pagehide", function () { flush(true); });
+  setInterval(function () {
+    if (document.visibilityState !== "visible") return;
+    if (videosPlaying > 0 || Date.now() - lastAction < IDLE_MS) activeSec += TICK;
+    if (activeSec >= 300) saveTime(); // каждые 5 минут — на случай, если браузер закроют резко
+  }, TICK * 1000);
+  function saveTime() {
+    if (activeSec >= TICK) push({ event: "time", seconds: Math.min(activeSec, 86400) });
+    activeSec = 0;
+  }
+
+  // ---- просмотр видео Vimeo ----
+  // Слушаем сообщения самого плеера Vimeo (без сторонних библиотек). Для каждого плеера:
+  // сколько секунд реально посмотрел, до какого места дошёл, отметки 25 / 50 / 75 / 100 %.
+  // Перемотка вперёд в «посмотренное» не засчитывается. Если плеер перезагрузился
+  // (закрыли и снова открыли блок с видео), счёт по этому видео продолжается.
+  var videos = [];
+  var VIMEO = "https://player.vimeo.com";
+  function vimeoFrames() {
+    return document.querySelectorAll('iframe[src*="player.vimeo.com/video/"]');
+  }
+  function frameFor(win) {
+    var list = vimeoFrames();
+    for (var i = 0; i < list.length; i++) if (list[i].contentWindow === win) return list[i];
+    return null;
+  }
+  function videoOf(f) {
+    var m = (f.src || "").match(/player\.vimeo\.com\/video\/(\d+)/);
+    if (!m) return null;
+    if (!f.__dsVideo || f.__dsVideo.id !== m[1]) {
+      f.__dsVideo = { id: m[1], title: "", watched: 0, maxPct: 0, marks: {}, last: null, playing: false, started: false };
+      videos.push(f.__dsVideo);
+    }
+    return f.__dsVideo;
+  }
+  function vPost(f, obj) {
+    try { f.contentWindow.postMessage(JSON.stringify(obj), VIMEO); } catch (e) {}
+  }
+  // плеер мог загрузиться раньше нашего скрипта — спрашиваем «ты готов?»
+  function hookFrame(f) {
+    if (f.__dsHooked) return;
+    f.__dsHooked = true;
+    f.addEventListener("load", function () { f.__dsSub = false; vPost(f, { method: "ping" }); });
+    vPost(f, { method: "ping" });
+  }
+  function hookAll() {
+    var list = vimeoFrames();
+    for (var i = 0; i < list.length; i++) hookFrame(list[i]);
+  }
+  function vName(v) { return cut("vimeo:" + v.id + (v.title ? " · " + v.title : ""), 300); }
+  function vMark(v, k) {
+    if (v.marks[k]) return;
+    v.marks[k] = true;
+    if (k > v.maxPct) v.maxPct = k;
+    push({ event: "video", item: vName(v), answer: k === 100 ? "end" : k + "%", percent: k, seconds: Math.round(v.watched) });
+  }
+  function vStop(v) {
+    if (v.playing) { v.playing = false; videosPlaying = Math.max(0, videosPlaying - 1); }
+    v.last = null;
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== VIMEO) return;
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (!d || typeof d !== "object") return;
+    var f = frameFor(e.source);
+    if (!f) return;
+    hookFrame(f);
+    var v = videoOf(f);
+    if (!v) return;
+    if (d.event === "ready" || d.method === "ping") {
+      // плеер загрузился (или перезагрузился) — один раз подписываемся на его события
+      if (f.__dsSub) return;
+      f.__dsSub = true;
+      vStop(v);
+      ["play", "pause", "ended", "timeupdate", "seeked"].forEach(function (name) {
+        vPost(f, { method: "addEventListener", value: name });
+      });
+      vPost(f, { method: "getVideoTitle" });
+      return;
+    }
+    if (d.method === "getVideoTitle" && d.value) { v.title = String(d.value); return; }
+    var data = d.data || {};
+    if (d.event === "play") {
+      if (!v.playing) { v.playing = true; videosPlaying++; }
+      lastAction = Date.now();
+      if (!v.started) { v.started = true; push({ event: "video", item: vName(v), answer: "start", percent: 0 }); }
+    } else if (d.event === "pause") {
+      vStop(v);
+    } else if (d.event === "ended") {
+      vStop(v); vMark(v, 100);
+    } else if (d.event === "seeked") {
+      v.last = null;
+    } else if (d.event === "timeupdate" || d.event === "playProgress") {
+      var t = +data.seconds || 0;
+      if (v.playing && v.last !== null && t > v.last && t - v.last < 2) v.watched += t - v.last;
+      v.last = t;
+      var pct = Math.round((+data.percent || 0) * 100);
+      if (pct > v.maxPct) v.maxPct = pct;
+      [25, 50, 75].forEach(function (k) { if (pct >= k) vMark(v, k); });
+      if (pct >= 98) vMark(v, 100);
+    }
+  });
+  hookAll();
+  try {
+    var hookTimer = null;
+    new MutationObserver(function () {
+      if (!hookTimer) hookTimer = setTimeout(function () { hookTimer = null; hookAll(); }, 400);
+    })
+      .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  } catch (e) {}
+
+  function videoSummaries() {
+    videos.forEach(function (v) {
+      var s = Math.round(v.watched);
+      if (s >= 5) push({ event: "video", item: vName(v), answer: "watch", seconds: s, percent: Math.min(100, v.maxPct) });
+      v.watched = 0;
+    });
+  }
+
+  // отправить остаток (время и видео) при уходе со страницы или сворачивании вкладки
+  function leave() {
+    saveTime();
+    videoSummaries();
+    flush(true);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") leave();
+  });
+  window.addEventListener("pagehide", leave);
 })();
