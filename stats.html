@@ -50,6 +50,7 @@
         #studentCard { position: fixed; inset: 0; background: rgba(10, 30, 50, .45); display: flex; justify-content: flex-end; z-index: 50; }
         #studentCard[hidden] { display: none; }
         .sc-panel { background: var(--bg); width: min(760px, 100%); height: 100%; overflow-y: auto; padding: 20px 18px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+        .sc-panel > * { flex-shrink: 0; }
         .sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
         .sc-head h2 { margin: 0; font-size: 20px; color: var(--sky-900); }
         .sc-close { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
@@ -325,7 +326,7 @@
         const idle = list.map(s => ({ s, last: lastAct[s.id] || null }))
             .filter(x => x.last === null || daysAgo(x.last) >= 7)
             .sort((a, b) => (a.last || "") < (b.last || "") ? -1 : 1);
-        $("idleTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th>Последнее занятие</th><th class="n">Дней назад</th><th>Последний вход</th></tr></thead><tbody>` +
+        $("idleTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th>Последнее занятие</th><th class="n">Дней назад</th><th>Последний ввод пароля</th></tr></thead><tbody>` +
             (idle.length ? idle.map(({ s, last }) => `<tr class="click" data-id="${esc(s.id)}"><td>${esc(s.name || s.email)}${s.name ? `<div class="muted">${esc(s.email)}</div>` : ""}</td><td>${esc(String(s.tier).toUpperCase())}</td><td>${last ? fmtDate(last) : "ни разу"}</td><td class="n">${last ? `<span class="pill ${daysAgo(last) >= 14 ? "bad" : "mid"}">${daysAgo(last)}</span>` : "—"}</td><td>${fmtDay(s.last_sign_in_at)}</td></tr>`).join("")
                 : `<tr><td colspan="5" class="muted">Все ученики с тарифом занимались на этой неделе</td></tr>`) + `</tbody>`;
     }
@@ -390,13 +391,14 @@
             <div class="card"><div class="facts">
                 <div><b>Тариф</b>${esc((s.tier || "—").toUpperCase())}${s.subscription_expires_at ? " до " + fmtDay(s.subscription_expires_at) : ""}</div>
                 <div><b>Регистрация</b>${fmtDay(s.registered_at)}</div>
-                <div><b>Последний вход</b>${s.last_sign_in_at ? fmtDate(s.last_sign_in_at) : "—"}</div>
+                <div><b>Последнее занятие</b>${ev.length ? fmtDate(ev[0].created_at) : "—"}</div>
+                <div><b>Последний ввод пароля</b>${s.last_sign_in_at ? fmtDate(s.last_sign_in_at) : "—"}<div class="muted">дальше сайт помнит вход сам</div></div>
                 <div><b>Оферта принята</b>${s.registered_at ? mark(s.offer_accepted_at) : "—"}${s.offer_version ? `<div class="muted">редакция ${esc(s.offer_version)}</div>` : ""}</div>
                 <div><b>Согласие на данные</b>${s.registered_at ? mark(s.privacy_consent_at) : "—"}</div>
                 <div><b>Рассылки</b>${s.marketing_consent ? "согласен" : s.registered_at ? "нет" : "—"}</div>
             </div>${s.registered_at ? "" : `<p class="muted" style="margin:10px 0 0">Дата регистрации и галочки появятся после запуска файла «9-подробный-журнал-учеников.sql» в Supabase.</p>`}</div>
             <div class="kpis">
-                <div class="kpi"><div class="v">${fmtDur(totalSec)}</div><div class="l">время занятий</div></div>
+                <div class="kpi"><div class="v">${fmtDur(totalSec)}</div><div class="l">время занятий${totalSec ? "" : " (считается с 10.12.2026)"}</div></div>
                 <div class="kpi"><div class="v">${days.size}</div><div class="l">дней с занятиями</div></div>
                 <div class="kpi"><div class="v">${ans.length}</div><div class="l">ответов${ans.length ? ", верно " + pct(okA, ans.length) + "%" : ""}</div></div>
                 <div class="kpi"><div class="v">${vids.length}</div><div class="l">видео открывал</div></div>
