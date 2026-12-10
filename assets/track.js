@@ -68,6 +68,14 @@
     if (debug) console.log("[dsTrack]", rows);
     if (!enabled) return;
     var token = userToken();
+    // база принимает пачку, только если у всех строк одинаковый набор полей — дополняем пустыми
+    var keys = {};
+    rows.forEach(function (r) { for (var k in r) keys[k] = true; });
+    rows = rows.map(function (r) {
+      var o = {};
+      for (var k in keys) o[k] = r[k] === undefined ? null : r[k];
+      return o;
+    });
     var body = JSON.stringify(rows);
     var post = function (bearer) {
       return fetch(ENDPOINT, {
