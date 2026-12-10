@@ -43,6 +43,20 @@
         .msg.err { background: var(--err-bg); color: var(--err); }
         .two { display: grid; grid-template-columns: 1fr; gap: 16px; }
         @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
+        tr.click { cursor: pointer; }
+        tr.click:hover td { background: var(--sky-50); }
+        .ok-mark { color: var(--ok); font-weight: 700; }
+        .no-mark { color: var(--err); font-weight: 700; }
+        #studentCard { position: fixed; inset: 0; background: rgba(10, 30, 50, .45); display: flex; justify-content: flex-end; z-index: 50; }
+        #studentCard[hidden] { display: none; }
+        .sc-panel { background: var(--bg); width: min(760px, 100%); height: 100%; overflow-y: auto; padding: 20px 18px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+        .sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .sc-head h2 { margin: 0; font-size: 20px; color: var(--sky-900); }
+        .sc-close { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+        .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 16px; font-size: 14px; }
+        .facts b { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; display: block; }
+        .bar-mini { display: inline-block; vertical-align: middle; width: 70px; height: 8px; background: var(--subtle); border-radius: 4px; overflow: hidden; margin-right: 6px; }
+        .bar-mini i { display: block; height: 100%; background: var(--sky-500); }
         @media (max-width: 560px) { .frow { grid-template-columns: 1fr 60px; } .frow .ftrack { grid-column: 1 / -1; order: 3; } }
     </style>
 </head>
@@ -96,10 +110,18 @@
 
         <div class="card" style="margin-top:16px">
             <h2>Ученики</h2>
-            <p class="muted">Только вошедшие в аккаунт. Гости в этот список не попадают.</p>
+            <p class="muted">Только вошедшие в аккаунт. Нажмите на ученика — откроется подробная карточка за всё время.</p>
             <div class="scroll"><table id="usersTbl"></table></div>
         </div>
+
+        <div class="card" style="margin-top:16px">
+            <h2>Давно не заходили</h2>
+            <p class="muted">Ученики с платным тарифом, которые не занимались 7 дней и больше. Им стоит написать.</p>
+            <div class="scroll"><table id="idleTbl"></table></div>
+        </div>
     </div>
+
+    <div id="studentCard" hidden><div class="sc-panel" id="scPanel"></div></div>
 </main>
 
 <script>
@@ -137,6 +159,19 @@
         if (p.indexOf("/usmle/") === 0) return "USMLE: " + p.split("/")[2];
         return p;
     }
+    const fmtDay = (d) => d ? new Date(d).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+    const fmtDur = (sec) => {
+        sec = Math.round(sec || 0);
+        if (sec < 60) return sec ? sec + " с" : "—";
+        const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+        return h ? h + " ч " + m + " мин" : m + " мин";
+    };
+    const daysAgo = (d) => d ? Math.floor((Date.now() - new Date(d).getTime()) / 86400000) : null;
+    const videoName = (item) => {
+        const t = String(item || "").split(" · ").slice(1).join(" · ");
+        return t || String(item || "").replace(/^vimeo:/, "Видео ");
+    };
+    let students = {}; // из admin_students(): регистрация, вход, согласия
     const actor = (e) => e.user_id || ("dev:" + (e.device_id || "?"));
     const rateCls = (r) => r >= 75 ? "good" : r >= 50 ? "mid" : "bad";
 
@@ -147,7 +182,7 @@
         const step = 1000;
         for (let from = 0; from < 60000; from += step) {
             const { data, error } = await sb.from("learning_events")
-                .select("created_at,user_id,device_id,page,event,item,answer,correct,score,total,lang")
+                .select("*")
                 .gte("created_at", sinceIso).order("created_at", { ascending: false }).range(from, from + step - 1);
             if (error) throw error;
             all.push(...data);
@@ -167,6 +202,13 @@
         return map;
     }
 
+    async function loadStudents() {
+        const { data, error } = await sb.rpc("admin_students");
+        const map = {};
+        if (!error && data) data.forEach(s => map[s.id] = s);
+        return map;
+    }
+
     function render(ev, profiles) {
         const answers = ev.filter(e => e.event === "answer");
         const results = ev.filter(e => e.event === "result");
@@ -181,6 +223,8 @@
             [loggedIn.size, "из них вошли в аккаунт"],
             [answers.length, "ответов в упражнениях"],
             [answers.length ? pct(right, answers.length) + "%" : "—", "верных ответов"],
+            [fmtDur(ev.filter(e => e.event === "time").reduce((s, e) => s + (e.seconds || 0), 0)), "общее время занятий"],
+            [ev.filter(e => e.event === "video" && e.answer === "start").length, "запусков видео"],
             [tests.length, "прохождений теста уровня"],
             [avgTest === "—" ? "—" : avgTest + " / 12", "средний балл теста"]
         ].map(([v, l]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
@@ -246,19 +290,147 @@
         // ученики
         const byUser = {};
         ev.filter(e => e.user_id).forEach(e => {
-            const u = byUser[e.user_id] || (byUser[e.user_id] = { last: e.created_at, ans: 0, ok: 0, pages: new Set(), days: new Set() });
+            const u = byUser[e.user_id] || (byUser[e.user_id] = { last: e.created_at, ans: 0, ok: 0, pages: new Set(), days: new Set(), sec: 0, vsec: 0 });
             if (e.created_at > u.last) u.last = e.created_at;
             u.pages.add(e.page); u.days.add(e.created_at.slice(0, 10));
             if (e.event === "answer") { u.ans++; if (e.correct) u.ok++; }
+            if (e.event === "time") u.sec += e.seconds || 0;
+            if (e.event === "video" && e.answer === "watch") u.vsec += e.seconds || 0;
         });
-        const users = Object.entries(byUser).sort((a, b) => b[1].ans - a[1].ans).slice(0, 100);
-        $("usersTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th class="n">Дней с занятиями</th><th class="n">Ответов</th><th class="n">Верно</th><th>Последний раз</th></tr></thead><tbody>` +
+        const users = Object.entries(byUser).sort((a, b) => b[1].sec - a[1].sec || b[1].ans - a[1].ans).slice(0, 150);
+        const nameOf = (id) => { const p = profiles[id] || students[id] || {}; return p.name || p.email || id.slice(0, 8); };
+        $("usersTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th class="n">Дней</th><th class="n">Время</th><th class="n">Видео</th><th class="n">Ответов</th><th class="n">Верно</th><th>Последний раз</th></tr></thead><tbody>` +
             (users.length ? users.map(([id, u]) => {
-                const p = profiles[id] || {};
+                const p = profiles[id] || students[id] || {};
                 const r = pct(u.ok, u.ans);
-                return `<tr><td>${esc(p.name || p.email || id.slice(0, 8))}${p.name && p.email ? `<div class="muted">${esc(p.email)}</div>` : ""}</td><td>${esc((p.tier || "—").toUpperCase())}</td><td class="n">${u.days.size}</td><td class="n">${u.ans}</td><td class="n">${u.ans ? `<span class="pill ${rateCls(r)}">${r}%</span>` : "—"}</td><td>${fmtDate(u.last)}</td></tr>`;
-            }).join("") : `<tr><td colspan="6" class="muted">Пока нет вошедших учеников с активностью</td></tr>`) + `</tbody>`;
+                return `<tr class="click" data-id="${esc(id)}"><td>${esc(nameOf(id))}${p.name && p.email ? `<div class="muted">${esc(p.email)}</div>` : ""}</td><td>${esc((p.tier || "—").toUpperCase())}</td><td class="n">${u.days.size}</td><td class="n">${fmtDur(u.sec)}</td><td class="n">${fmtDur(u.vsec)}</td><td class="n">${u.ans}</td><td class="n">${u.ans ? `<span class="pill ${rateCls(r)}">${r}%</span>` : "—"}</td><td>${fmtDate(u.last)}</td></tr>`;
+            }).join("") : `<tr><td colspan="8" class="muted">Пока нет вошедших учеников с активностью</td></tr>`) + `</tbody>`;
     }
+
+    // давно не заходили: платный тариф, последняя активность 7+ дней назад
+    async function renderIdle() {
+        const list = Object.values(students).filter(s => s.tier && s.tier !== "free" &&
+            (!s.subscription_expires_at || new Date(s.subscription_expires_at) > new Date()));
+        if (!list.length) {
+            $("idleTbl").innerHTML = `<tbody><tr><td class="muted">${Object.keys(students).length ? "Все ученики с тарифом занимались на этой неделе" : "Список появится после запуска файла «9-подробный-журнал-учеников.sql» в Supabase"}</td></tr></tbody>`;
+            return;
+        }
+        const ids = list.map(s => s.id);
+        const lastAct = {};
+        for (let i = 0; i < ids.length; i += 100) {
+            const { data } = await sb.from("learning_events").select("user_id,created_at")
+                .in("user_id", ids.slice(i, i + 100)).order("created_at", { ascending: false }).limit(5000);
+            (data || []).forEach(e => { if (!lastAct[e.user_id]) lastAct[e.user_id] = e.created_at; });
+        }
+        const idle = list.map(s => ({ s, last: lastAct[s.id] || null }))
+            .filter(x => x.last === null || daysAgo(x.last) >= 7)
+            .sort((a, b) => (a.last || "") < (b.last || "") ? -1 : 1);
+        $("idleTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th>Последнее занятие</th><th class="n">Дней назад</th><th>Последний вход</th></tr></thead><tbody>` +
+            (idle.length ? idle.map(({ s, last }) => `<tr class="click" data-id="${esc(s.id)}"><td>${esc(s.name || s.email)}${s.name ? `<div class="muted">${esc(s.email)}</div>` : ""}</td><td>${esc(String(s.tier).toUpperCase())}</td><td>${last ? fmtDate(last) : "ни разу"}</td><td class="n">${last ? `<span class="pill ${daysAgo(last) >= 14 ? "bad" : "mid"}">${daysAgo(last)}</span>` : "—"}</td><td>${fmtDay(s.last_sign_in_at)}</td></tr>`).join("")
+                : `<tr><td colspan="5" class="muted">Все ученики с тарифом занимались на этой неделе</td></tr>`) + `</tbody>`;
+    }
+
+    // ---- карточка ученика: всё за всё время ----
+    async function openStudent(id) {
+        const panel = $("scPanel");
+        $("studentCard").hidden = false;
+        panel.innerHTML = `<div class="msg">Загрузка…</div>`;
+        const ev = [];
+        for (let from = 0; from < 20000; from += 1000) {
+            const { data, error } = await sb.from("learning_events").select("*").eq("user_id", id)
+                .order("created_at", { ascending: false }).range(from, from + 999);
+            if (error) { panel.innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+            ev.push(...data);
+            if (data.length < 1000) break;
+        }
+        let s = students[id];
+        if (!s) { const { data } = await sb.from("profiles").select("id,email,name,tier,subscription_expires_at").eq("id", id).maybeSingle(); s = data || { id }; }
+        const mark = (v) => v ? `<span class="ok-mark">✓</span> ${fmtDate(v)}` : `<span class="no-mark">нет отметки</span>`;
+        const totalSec = ev.filter(e => e.event === "time").reduce((a, e) => a + (e.seconds || 0), 0);
+        const ans = ev.filter(e => e.event === "answer"), okA = ans.filter(e => e.correct).length;
+        const days = new Set(ev.map(e => e.created_at.slice(0, 10)));
+        const first = ev.length ? ev[ev.length - 1].created_at : null;
+
+        // по разделам
+        const byPage = {};
+        ev.forEach(e => {
+            const p = byPage[e.page] || (byPage[e.page] = { views: 0, sec: 0, ans: 0, ok: 0, last: e.created_at });
+            if (e.event === "view") p.views++;
+            if (e.event === "time") p.sec += e.seconds || 0;
+            if (e.event === "answer") { p.ans++; if (e.correct) p.ok++; }
+            if (e.created_at > p.last) p.last = e.created_at;
+        });
+        const pages = Object.entries(byPage).sort((a, b) => b[1].sec - a[1].sec || b[1].views - a[1].views);
+
+        // видео
+        const byVid = {};
+        ev.filter(e => e.event === "video").forEach(e => {
+            const v = byVid[e.item] || (byVid[e.item] = { item: e.item, page: e.page, starts: 0, sec: 0, max: 0, last: e.created_at });
+            if (e.answer === "start") v.starts++;
+            if (e.answer === "watch") v.sec += e.seconds || 0;
+            if ((e.percent || 0) > v.max) v.max = e.percent;
+            if (e.created_at > v.last) v.last = e.created_at;
+        });
+        const vids = Object.values(byVid).sort((a, b) => a.last < b.last ? 1 : -1);
+
+        // слабые места
+        const byItem = {};
+        ans.forEach(e => {
+            if (!e.item) return;
+            const it = byItem[e.item] || (byItem[e.item] = { item: e.item, page: e.page, n: 0, bad: 0 });
+            it.n++; if (!e.correct) it.bad++;
+        });
+        const weak = Object.values(byItem).filter(i => i.bad > 0).sort((a, b) => b.bad - a.bad || b.n - a.n).slice(0, 12);
+
+        const results = ev.filter(e => e.event === "result");
+        const visits = ev.filter(e => e.event === "visit").slice(0, 15);
+
+        panel.innerHTML = `
+            <div class="sc-head"><div><h2>${esc(s.name || s.email || id.slice(0, 8))}</h2><div class="muted">${esc(s.email || "")}</div></div><button class="sc-close" id="scClose">Закрыть</button></div>
+            <div class="card"><div class="facts">
+                <div><b>Тариф</b>${esc((s.tier || "—").toUpperCase())}${s.subscription_expires_at ? " до " + fmtDay(s.subscription_expires_at) : ""}</div>
+                <div><b>Регистрация</b>${fmtDay(s.registered_at)}</div>
+                <div><b>Последний вход</b>${s.last_sign_in_at ? fmtDate(s.last_sign_in_at) : "—"}</div>
+                <div><b>Оферта принята</b>${s.registered_at ? mark(s.offer_accepted_at) : "—"}${s.offer_version ? `<div class="muted">редакция ${esc(s.offer_version)}</div>` : ""}</div>
+                <div><b>Согласие на данные</b>${s.registered_at ? mark(s.privacy_consent_at) : "—"}</div>
+                <div><b>Рассылки</b>${s.marketing_consent ? "согласен" : s.registered_at ? "нет" : "—"}</div>
+            </div>${s.registered_at ? "" : `<p class="muted" style="margin:10px 0 0">Дата регистрации и галочки появятся после запуска файла «9-подробный-журнал-учеников.sql» в Supabase.</p>`}</div>
+            <div class="kpis">
+                <div class="kpi"><div class="v">${fmtDur(totalSec)}</div><div class="l">время занятий</div></div>
+                <div class="kpi"><div class="v">${days.size}</div><div class="l">дней с занятиями</div></div>
+                <div class="kpi"><div class="v">${ans.length}</div><div class="l">ответов${ans.length ? ", верно " + pct(okA, ans.length) + "%" : ""}</div></div>
+                <div class="kpi"><div class="v">${vids.length}</div><div class="l">видео открывал</div></div>
+            </div>
+            <p class="muted" style="margin:0">Первая запись: ${first ? fmtDate(first) : "—"} · всего записей: ${ev.length}</p>
+            <div class="card"><h2>Разделы и уроки</h2><p class="muted">Сколько раз открывал, сколько времени занимался, как отвечал.</p><div class="scroll"><table>
+                <thead><tr><th>Раздел</th><th class="n">Открывал</th><th class="n">Время</th><th class="n">Ответов</th><th class="n">Верно</th><th>Последний раз</th></tr></thead><tbody>
+                ${pages.length ? pages.map(([p, x]) => { const r = pct(x.ok, x.ans); return `<tr><td>${esc(pageName(p))}</td><td class="n">${x.views}</td><td class="n">${fmtDur(x.sec)}</td><td class="n">${x.ans}</td><td class="n">${x.ans ? `<span class="pill ${rateCls(r)}">${r}%</span>` : "—"}</td><td>${fmtDate(x.last)}</td></tr>`; }).join("") : `<tr><td colspan="6" class="muted">Нет записей</td></tr>`}
+            </tbody></table></div></div>
+            <div class="card"><h2>Видео</h2><p class="muted">Досмотрел до — самое дальнее место; посмотрел — сколько реально играло (перемотка не считается).</p><div class="scroll"><table>
+                <thead><tr><th>Видео</th><th class="n">Запусков</th><th>Досмотрел до</th><th class="n">Посмотрел</th><th>Последний раз</th></tr></thead><tbody>
+                ${vids.length ? vids.map(v => `<tr><td>${esc(videoName(v.item))}<div class="muted">${esc(pageName(v.page))}</div></td><td class="n">${v.starts}</td><td><span class="bar-mini"><i style="width:${v.max}%"></i></span>${v.max}%</td><td class="n">${fmtDur(v.sec)}</td><td>${fmtDate(v.last)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">Видео пока не смотрел (или запись видео ещё не включена)</td></tr>`}
+            </tbody></table></div></div>
+            <div class="card"><h2>Итоги тестов, ДЗ и экзамена</h2><div class="scroll"><table>
+                <thead><tr><th>Когда</th><th>Что</th><th class="n">Балл</th></tr></thead><tbody>
+                ${results.length ? results.map(e => { const r = pct(e.score, e.total); return `<tr><td>${fmtDate(e.created_at)}</td><td>${esc(pageName(e.page))}${e.item ? `<div class="muted">${esc(e.item)}</div>` : ""}</td><td class="n"><span class="pill ${rateCls(r)}">${e.score} / ${e.total}</span></td></tr>`; }).join("") : `<tr><td colspan="3" class="muted">Пока нет результатов</td></tr>`}
+            </tbody></table></div></div>
+            <div class="card"><h2>Где ошибается</h2><p class="muted">Вопросы, на которые чаще всего отвечал неверно.</p><div class="scroll"><table>
+                <thead><tr><th>Вопрос</th><th class="n">Ошибок</th><th class="n">Всего</th></tr></thead><tbody>
+                ${weak.length ? weak.map(i => `<tr><td>${esc(i.item)}<div class="muted">${esc(pageName(i.page))}</div></td><td class="n"><span class="pill bad">${i.bad}</span></td><td class="n">${i.n}</td></tr>`).join("") : `<tr><td colspan="3" class="muted">Ошибок нет</td></tr>`}
+            </tbody></table></div></div>
+            <div class="card"><h2>Заходы на сайт</h2><p class="muted">Последние 15 посещений.</p><div class="scroll"><table>
+                <thead><tr><th>Когда</th><th>Куда зашёл</th><th>Откуда пришёл</th></tr></thead><tbody>
+                ${visits.length ? visits.map(e => `<tr><td>${fmtDate(e.created_at)}</td><td>${esc(pageName(e.page))}</td><td class="muted">${esc(e.item || "напрямую")}</td></tr>`).join("") : `<tr><td colspan="3" class="muted">Запись заходов ещё не включена или заходов не было</td></tr>`}
+            </tbody></table></div></div>`;
+        $("scClose").onclick = closeStudent;
+    }
+    function closeStudent() { $("studentCard").hidden = true; }
+    $("studentCard").addEventListener("click", (e) => { if (e.target.id === "studentCard") closeStudent(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStudent(); });
+    document.addEventListener("click", (e) => {
+        const tr = e.target.closest && e.target.closest("tr.click[data-id]");
+        if (tr) openStudent(tr.dataset.id);
+    });
 
     async function refresh() {
         $("status").hidden = false; $("status").className = "msg"; $("status").textContent = "Загрузка…";
@@ -271,8 +443,10 @@
             const since = new Date(Date.now() - days * 86400000).toISOString();
             const ev = await loadEvents(since);
             const ids = [...new Set(ev.filter(e => e.user_id).map(e => e.user_id))];
-            const profiles = await loadProfiles(ids);
+            const [profiles, st] = await Promise.all([loadProfiles(ids), loadStudents()]);
+            students = st;
             render(ev, profiles);
+            renderIdle();
             $("status").hidden = true; $("content").hidden = false;
             $("updatedAt").textContent = "Записей за период: " + ev.length + " · обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
             if (!ev.length) { $("status").hidden = false; $("status").textContent = "За этот период записей нет. Журнал начинает копиться с момента подключения."; }
