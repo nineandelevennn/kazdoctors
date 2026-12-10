@@ -38,6 +38,14 @@
         .doc-note { background: var(--sky-50); border-radius: 10px; padding: 10px 14px; color: var(--ink-2); font-size: 14px; }
         .doc-draft { background: var(--sun-50); border: 1px solid var(--sun-500); border-radius: 12px; padding: 14px 16px; color: var(--ink-2); }
         @media (max-width: 600px) { main.doc { margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 24px 18px; } main.doc h1 { font-size: 22px; } }
+        @media (max-width: 600px) {
+            .doc-table thead { display: none; }
+            .doc-table table, .doc-table tbody, .doc-table tr, .doc-table td { display: block; width: 100%; }
+            .doc-table tr { border: 1px solid var(--line-2); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+            .doc-table td { border: 0; border-top: 1px solid var(--line); padding: 8px 12px; }
+            .doc-table td:first-child { border-top: 0; background: var(--sky-50); font-weight: 700; color: var(--sky-900); }
+            .doc-table td:not(:first-child)::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+        }
         @media print {
             header.doc-head, footer.ds-footer, .doc-tools, .doc-toc { display: none !important; }
             body { background: #fff; }
@@ -89,6 +97,6 @@
         }
         setLanguage(localStorage.getItem('selected_lang') === 'kz' ? 'kz' : 'ru');
     </script>
-    <script src="/assets/legal.js?v=1"></script>
+    <script src="/assets/legal.js?v=2"></script>
 </body>
 </html>
