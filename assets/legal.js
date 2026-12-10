@@ -88,7 +88,10 @@
         var t = '<div class="doc-table"><table><thead><tr>' +
           rows[0].map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
         rows.slice(1).forEach(function (r) {
-          t += "<tr>" + r.map(function (c) { return "<td>" + inline(c) + "</td>"; }).join("") + "</tr>";
+          // data-label — подпись колонки: на телефоне строка показывается карточкой «Колонка: значение»
+          t += "<tr>" + r.map(function (c, k) {
+            return '<td data-label="' + esc(rows[0][k] || "") + '">' + inline(c) + "</td>";
+          }).join("") + "</tr>";
         });
         out.push(t + "</tbody></table></div>");
         continue;
