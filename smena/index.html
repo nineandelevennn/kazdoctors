@@ -198,7 +198,7 @@
   .howto b{font-family:var(--mono);color:var(--brand)}
   .shifts{display:grid;gap:8px;margin-top:6px}
   .shift{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel)}
-  .shift.mode{cursor:pointer}
+  .shift.mode,.shift.pick{cursor:pointer}
   .shift.go{border-color:var(--brand);background:var(--brand-bg);cursor:pointer}
   .shift.go:hover{filter:brightness(1.1)}
   .shift .s-t{font-weight:800}
@@ -314,6 +314,7 @@
 
 <script src="common.js"></script>
 <script src="shift1.js"></script>
+<script src="shift2.js"></script>
 <script>
 (() => {
 'use strict';
@@ -322,7 +323,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('smena_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('smena_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const S = { mode: LS.get('mode', 'calm'), lang: LS.get('lang', 'ru'), voice: LS.get('voice', true), slow: LS.get('slow', false), mine: LS.get('mine', true) };
+const S = { shift: LS.get('shift', 1), mode: LS.get('mode', 'calm'), lang: LS.get('lang', 'ru'), voice: LS.get('voice', true), slow: LS.get('slow', false), mine: LS.get('mine', true) };
 const SHIFT_LEN = 360;     // 08:00–14:00, игровые минуты
 const SPEED = 1;           // игровых минут в реальную секунду
 const COST_OK = 1;
@@ -351,7 +352,7 @@ const UI = {
     how3: 'Назначайте анализы, ставьте диагноз и решайте, куда пациента. Пока ждёте результаты, займитесь другими.',
     how4: 'Нажмите на любую реплику, чтобы увидеть перевод. Кнопка «Повторить» проговорит её ещё раз.',
     modeT: 'Режим', calm: 'Спокойная смена', calmD: 'Пока вы выбираете ответ, время почти стоит. Пациенты приходят реже. Для A2–B1.', rush: 'Аврал', rushD: 'Время идёт как в жизни, ошибки стоят дороже. Для B2 и выше.',
-    shifts: 'Смены', s1: 'Смена 1', s1d: '5 пациентов · ~7 минут', s2: 'Смена 2', s2d: 'Новые пациенты', s3: 'Смены 3–10', s3d: 'Пневмония, ИМ, анафилаксия, ДКА…',
+    shifts: 'Смены', s1: 'Смена 1', s1d: '5 пациентов · ~7 минут', s2: 'Смена 2', s2d: 'Астма, инфаркт, почечная колика, гипогликемия', s3: 'Смены 3–10', s3d: 'Пневмония, анафилаксия, ДКА, сепсис…',
     free: 'бесплатно', soon: 'скоро', pro: 'Pro · Premium · VIP',
     settings: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', slowOn: 'Речь: медленно', slowOff: 'Речь: обычно', mineOn: 'Озвучивать мои фразы', mineOff: 'Мои фразы без звука',
     noVoices: 'В этом браузере нет английских голосов: реплики будут только текстом.',
@@ -361,7 +362,7 @@ const UI = {
     // конец
     endK: 'Смена окончена', endT: 'Итоги смены', starPt: 'Пациенты', starDx: 'Диагнозы', starEn: 'Английский',
     score: 'Очки', yourPts: 'Пациенты', mistakes: 'Работа над ошибками', noMist: 'Ни одной ошибки. Отличная смена!',
-    again: 'Сыграть ещё раз', lesson: 'Потренировать опрос пациента', home: 'На главную сайта', unfinished: 'Не успели оформить',
+    again: 'Сыграть ещё раз', nextShift: 'Следующая смена →', lesson: 'Потренировать опрос пациента', home: 'На главную сайта', unfinished: 'Не успели оформить',
     icuOut: 'Забрал реаниматолог', dxErr: 'ошибок в решениях', right: 'Правильно', newBest: 'Новый рекорд!'
   },
   kk: {
@@ -380,7 +381,7 @@ const UI = {
     how3: 'Талдау тағайындап, диагноз қойып, пациентті қайда жіберетініңізді шешіңіз. Нәтижені күткенде басқаларымен айналысыңыз.',
     how4: 'Аудармасын көру үшін кез келген сөйлемді басыңыз. «Қайталау» батырмасы оны қайта оқиды.',
     modeT: 'Режим', calm: 'Сабырлы кезекшілік', calmD: 'Жауап таңдап жатқанда уақыт баяу жүреді. Пациенттер сирек келеді. A2–B1 үшін.', rush: 'Қарбалас', rushD: 'Уақыт өмірдегідей жүреді, қателер қымбатырақ. B2 және одан жоғары.',
-    shifts: 'Кезекшіліктер', s1: '1-кезекшілік', s1d: '5 пациент · ~7 минут', s2: '2-кезекшілік', s2d: 'Жаңа пациенттер', s3: '3–10 кезекшілік', s3d: 'Пневмония, инфаркт, анафилаксия, ДКА…',
+    shifts: 'Кезекшіліктер', s1: '1-кезекшілік', s1d: '5 пациент · ~7 минут', s2: '2-кезекшілік', s2d: 'Демікпе, инфаркт, бүйрек шаншуы, гипогликемия', s3: '3–10 кезекшілік', s3d: 'Пневмония, анафилаксия, ДКА, сепсис…',
     free: 'тегін', soon: 'жақында', pro: 'Pro · Premium · VIP',
     settings: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', slowOn: 'Сөйлеу: баяу', slowOff: 'Сөйлеу: қалыпты', mineOn: 'Менің сөйлемдерімді оқу', mineOff: 'Менің сөйлемдерім дыбыссыз',
     noVoices: 'Бұл браузерде ағылшын дауыстары жоқ: сөйлемдер тек мәтінмен болады.',
@@ -388,7 +389,7 @@ const UI = {
     paused: 'Үзіліс', resume: 'Жалғастыру', quit: 'Мәзірге шығу',
     endK: 'Кезекшілік аяқталды', endT: 'Кезекшілік қорытындысы', starPt: 'Пациенттер', starDx: 'Диагноздар', starEn: 'Ағылшын тілі',
     score: 'Ұпай', yourPts: 'Пациенттер', mistakes: 'Қателермен жұмыс', noMist: 'Бірде-бір қате жоқ. Керемет кезекшілік!',
-    again: 'Қайта ойнау', lesson: 'Пациентпен сұхбатты жаттықтыру', home: 'Сайттың басты беті', unfinished: 'Рәсімдеп үлгермедіңіз',
+    again: 'Қайта ойнау', nextShift: 'Келесі кезекшілік →', lesson: 'Пациентпен сұхбатты жаттықтыру', home: 'Сайттың басты беті', unfinished: 'Рәсімдеп үлгермедіңіз',
     icuOut: 'Реаниматолог алып кетті', dxErr: 'шешімдегі қате', right: 'Дұрысы', newBest: 'Жаңа рекорд!'
   }
 };
@@ -402,11 +403,13 @@ const PEOPLE = {
   doc: { langs: ['en-US', 'en-GB'], g: 'f', rate: 1.02 },
   res: { langs: ['en-US', 'en-CA', 'en-GB'], g: 'm', pitch: 0.95 },
   nurse: { langs: ['en-AU', 'en-GB', 'en-US'], g: 'f' },
-  surg: { langs: ['en-GB', 'en-US'], g: 'm', pitch: 0.85 }
+  surg: { langs: ['en-GB', 'en-US'], g: 'm', pitch: 0.85 },
+  cardio: { langs: ['en-US', 'en-GB'], g: 'm' }
 };
+const SHARED = who => who in PEOPLE;
 const NAMES = {
   res: ['Dr. Aibek · резидент', 'Dr. Aibek · резидент'], nurse: ['Медсестра Дана', 'Мейірбике Дана'],
-  surg: ['Хирург · по телефону', 'Хирург · телефонмен'], wife: ['Ayşe · жена', 'Ayşe · әйелі']
+  surg: ['Хирург · по телефону', 'Хирург · телефонмен'], cardio: ['Кардиолог · по телефону', 'Кардиолог · телефонмен'], wife: ['Ayşe · жена', 'Ayşe · әйелі']
 };
 const L = () => (S.lang === 'kk' ? 1 : 0);
 const t = k => UI[S.lang][k] || UI.ru[k] || k;
@@ -469,14 +472,14 @@ function voiceFor(key, prof, taken) {
   return best;
 }
 function profOf(p, who) {
-  if (who === 'pt' || who === 'wife') return (p && p.c.voices && p.c.voices[who]) || PEOPLE.res;
-  return PEOPLE[who] || PEOPLE.res;
+  if (SHARED(who)) return PEOPLE[who];
+  return (p && p.c.voices && p.c.voices[who]) || PEOPLE.res;
 }
 /* Живая озвучка: готовые mp3 из audio/ (список в audio/manifest.json).
    Если файла для реплики нет, читает голос браузера. */
 const AUD = { map: null, el: null, pending: null };
 fetch('audio/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { AUD.map = j; }).catch(() => {});
-const voiceKey = (p, who) => (who === 'pt' || who === 'wife') ? p.id + ':' + who : who;
+const voiceKey = (p, who) => SHARED(who) ? who : p.id + ':' + who;
 function unlockAudio() {
   if (!AUD.el) AUD.el = new Audio();
   try { AUD.el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AUD.el.play().catch(() => {}); } catch (e) {}
@@ -500,7 +503,7 @@ function speak(text, p, who, rateMul) {
     const synth = window.speechSynthesis;
     if (!S.voice || !synth || !VO.list.length) { setTimeout(res, 380); return; }
     const prof = profOf(p, who);
-    const key = (who === 'pt' || who === 'wife') ? p.id + ':' + who : who;
+    const key = voiceKey(p, who);
     const taken = Object.keys(VO.cache).filter(k => k !== key).map(k => VO.cache[k]);
     const v = voiceFor(key, prof, taken);
     const u = new SpeechSynthesisUtterance(text);
@@ -747,7 +750,7 @@ function updateRoomLive() {
 function whoName(p, who) {
   if (who === 'doc') return t('you');
   if (who === 'pt') return p.c.name;
-  return tx(NAMES[who] || [who, who]);
+  return tx((p.c.names && p.c.names[who]) || NAMES[who] || [who, who]);
 }
 function logEl(p, e) {
   const d = document.createElement('div');
@@ -767,7 +770,7 @@ function logEl(p, e) {
     d.className = 'note ' + (e.cls || ''); d.textContent = tx(e.tx);
   } else if (e.k === 'lab') {
     d.className = 'lab';
-    d.innerHTML = `<h4>${esc(tx(e.title))}</h4>` + e.rows.map(r => `<div class="row"><span>${esc(r[L()])}</span><b class="${r[3] ? 'hi' : ''}">${esc(tv(r[2]))}${r[3] ? ' ↑' : ''}</b></div>`).join('') +
+    d.innerHTML = `<h4>${esc(tx(e.title))}</h4>` + e.rows.map(r => `<div class="row"><span>${esc(r[L()])}</span><b class="${r[3] ? 'hi' : ''}">${esc(tv(r[2]))}${r[3] === 'lo' ? ' ↓' : r[3] ? ' ↑' : ''}</b></div>`).join('') +
       (e.note ? `<div class="lnote">${esc(tx(e.note))}</div>` : '');
   } else if (e.k === 'dec') {
     d.className = 'dec ' + (e.ok ? 'ok' : 'bad');
@@ -806,11 +809,11 @@ async function step(p) {
     const n = cur(p);
     if (!n) break;
     if (n.t === 'say') {
-      p.ni++; pushLog(p, { k: 'line', who: n.who, en: n.en, tr: n.tr });
+      p.ni++; if (n.vit) Object.assign(p.vit, n.vit); pushLog(p, { k: 'line', who: n.who, en: n.en, tr: n.tr });
       await speak(n.en, p, n.who); continue;
     }
     if (n.t === 'lab') {
-      p.ni++; pushLog(p, { k: 'lab', title: n.title, rows: n.rows, note: n.note }); SFX.click();
+      p.ni++; if (n.vit) { Object.assign(p.vit, n.vit); flashVit(); } pushLog(p, { k: 'lab', title: n.title, rows: n.rows, note: n.note }); SFX.click();
       await sleep(650); continue;
     }
     if (n.t === 'wait') {
@@ -869,6 +872,7 @@ function chooseDecide(p, i, btn) {
   if (o.ok) {
     SFX.ok(); G.clOk++; G.score += 15; addTime(COST_OK, false, btn); st.okc++;
     if (o.stab) p.stab = true;
+    if (o.vit) { Object.assign(p.vit, o.vit); flashVit(); }
   } else {
     SFX.bad(); G.clBad++; if (n.key) p.keyErr++; addTime(M().clinBad, true, btn);
     G.mistakes.push({ kind: 'cl', p: p.c.name, wrong: o.tx, err: 'clinical', why: o.why, right: n.opts.filter(x => x.ok).map(x => x.tx), pid: p.id });
@@ -901,8 +905,8 @@ async function chooseSbar(p, i, btn) {
     const exp = n.parts.find(x => x.tag === want);
     G.mistakes.push({ kind: 'en', p: p.c.name, wrong: part.en, err: 'sbar', why: ['Порядок доклада: S — ситуация, B — предыстория, A — оценка, R — просьба.', 'Баяндама реті: S — жағдай, B — алғышарт, A — бағалау, R — өтініш.'], right: [exp.en], pid: p.id });
     const r = SBAR_NEXT[want];
-    pushLog(p, { k: 'line', who: 'surg', en: r.en, tr: r.tr });
-    await speak(r.en, p, 'surg');
+    pushLog(p, { k: 'line', who: n.callee || 'surg', en: r.en, tr: r.tr });
+    await speak(r.en, p, n.callee || 'surg');
   }
   if (tok !== G.tok) return;
   G.busy = false;
@@ -1039,7 +1043,8 @@ function setLang(l) {
   if ($('#scrPause').classList.contains('on')) showPause();
 }
 function showStart() {
-  const best = LS.get('best1_' + S.mode, 0);
+  const best = n => LS.get('best' + n + '_' + S.mode, 0);
+  if (!window.SMENA_SHIFTS[S.shift]) S.shift = 1;
   const s = $('#scrStart');
   s.innerHTML = `<div class="sheet">
     <div class="kicker">${t('kicker')}</div>
@@ -1062,8 +1067,7 @@ function showStart() {
     </div>
     <h2>${t('shifts')}</h2>
     <div class="shifts">
-      <div class="shift go" id="go1" role="button" tabindex="0"><div><div class="s-t">${t('s1')}</div><div class="s-d">${t('s1d')}${best ? ` · ${t('best')}: ${best}` : ''}</div></div><span class="tag free">${t('free')}</span></div>
-      <div class="shift"><div><div class="s-t">${t('s2')}</div><div class="s-d">${t('s2d')}</div></div><span class="tag soon">${t('free')} · ${t('soon')}</span></div>
+      ${[1, 2].map(n => `<div class="shift pick ${S.shift === n ? 'go' : ''}" data-shift="${n}" role="button" tabindex="0"><div><div class="s-t">${t('s' + n)}</div><div class="s-d">${t('s' + n + 'd')}${best(n) ? ` · ${t('best')}: ${best(n)}` : ''}</div></div><span class="tag free">${t('free')}</span></div>`).join('')}
       <div class="shift"><div><div class="s-t">${t('s3')}</div><div class="s-d">${t('s3d')}</div></div><span class="tag pro">${t('pro')}</span></div>
     </div>
     <div class="btns"><button class="big" id="startBtn">${t('start')}</button></div>
@@ -1074,8 +1078,8 @@ function showStart() {
   $('#sSlow').onclick = () => { S.slow = !S.slow; LS.set('slow', S.slow); showStart(); };
   $('#sMine').onclick = () => { S.mine = !S.mine; LS.set('mine', S.mine); showStart(); };
   s.querySelectorAll('.mode').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; LS.set('mode', S.mode); showStart(); });
-  const go = () => startShift(1);
-  $('#startBtn').onclick = go; $('#go1').onclick = go; $('#go1').onkeydown = e => { if (e.key === 'Enter') go(); };
+  s.querySelectorAll('.pick').forEach(b => { b.onclick = () => { S.shift = +b.dataset.shift; LS.set('shift', S.shift); showStart(); }; b.onkeydown = e => { if (e.key === 'Enter') b.click(); }; });
+  $('#startBtn').onclick = () => startShift(S.shift);
   setTimeout(() => { if (S.voice && !AUD.map && (!('speechSynthesis' in window) || !VO.list.length)) { const v = $('#vnote'); if (v) v.style.display = ''; } }, 900);
 }
 function startShift(n) {
@@ -1148,13 +1152,14 @@ function showEnd(keep) {
     </div>
     <h2>${t('yourPts')}</h2><div class="res-list">${res}</div>
     <h2>${t('mistakes')}</h2><div class="res-list">${mis}</div>
-    <div class="btns"><button class="big" id="againBtn">${t('again')}</button>
+    <div class="btns">${window.SMENA_SHIFTS[G.shift + 1] ? `<button class="big" id="nextBtn">${t('nextShift')}</button>` : ''}<button class="big ${window.SMENA_SHIFTS[G.shift + 1] ? 'ghost' : ''}" id="againBtn">${t('again')}</button>
       <a class="big ghost" href="/tbltfree/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('lesson')}</a>
       <a class="big ghost" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('home')}</a></div>
   </div>`;
   s.classList.add('on');
   if (!keep) s.scrollTop = 0;
   $('#againBtn').onclick = () => startShift(G.shift);
+  const nb = $('#nextBtn'); if (nb) nb.onclick = () => { S.shift = G.shift + 1; LS.set('shift', S.shift); startShift(S.shift); };
   s.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { hush(); speak(b.dataset.say, null, 'doc'); });
 }
 

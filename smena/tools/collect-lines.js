@@ -7,7 +7,7 @@ const crypto = require('crypto');
 
 const root = path.join(__dirname, '..');
 global.window = {};
-for (const f of ['common.js', 'shift1.js']) eval(fs.readFileSync(path.join(root, f), 'utf8'));
+for (const f of fs.readdirSync(root).filter(f => /^(common|shift\d+)\.js$/.test(f)).sort()) eval(fs.readFileSync(path.join(root, f), 'utf8'));
 const { DEFAULT_REPLY, SBAR_NEXT } = window.SMENA_COMMON;
 
 const out = new Map();
@@ -20,7 +20,8 @@ const add = (voice, text) => {
 
 for (const shift of Object.values(window.SMENA_SHIFTS)) {
   for (const p of shift.patients) {
-    const vk = who => (who === 'pt' || who === 'wife') ? p.id + ':' + who : who;
+    const SHARED = ['doc', 'res', 'nurse', 'surg', 'cardio'];
+    const vk = who => SHARED.includes(who) ? who : p.id + ':' + who;
     for (const n of p.nodes) {
       if (n.t === 'say') add(vk(n.who), n.en);
       if (n.t === 'ask') {
@@ -33,7 +34,7 @@ for (const shift of Object.values(window.SMENA_SHIFTS)) {
       if (n.t === 'sbar') {
         for (const part of n.parts) add('doc', part.en);
         if (n.reply) add(vk(n.reply.who), n.reply.en);
-        for (const r of Object.values(SBAR_NEXT)) add('surg', r.en);
+        for (const r of Object.values(SBAR_NEXT)) add(n.callee || 'surg', r.en);
       }
     }
   }
