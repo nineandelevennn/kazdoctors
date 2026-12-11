@@ -1,0 +1,68 @@
+"""Озвучка реплик ER Shift бесплатной моделью Kokoro (локально, на своём компьютере).
+
+Порядок:
+  node tools/collect-lines.js                       # обновить список реплик
+  ~/.venvs/kokoro/bin/python tools/make-audio.py    # озвучить новые и записать audio/manifest.json
+
+Готовые файлы не переозвучиваются; чтобы переделать реплику, удалите её mp3.
+Голоса персонажей — в VOICES ниже.
+"""
+import json, os, subprocess, sys, tempfile, warnings
+
+warnings.filterwarnings('ignore')
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, 'audio')
+
+# голос Kokoro, скорость
+VOICES = {
+    'doc':         ('af_heart', 0.97),   # вы, дежурный врач
+    'raj:pt':      ('hm_omega', 0.95),   # индийский голос
+    'emma:pt':     ('bf_emma', 0.95),    # британка
+    'tom:pt':      ('am_michael', 0.97), # американец
+    'res':         ('am_fenrir', 0.97),  # резидент Айбек
+    'yilmaz:wife': ('ff_siwis', 0.9),    # жена-турчанка: голос с акцентом
+    'lukas:pt':    ('bm_george', 0.95),  # немец
+    'surg':        ('bm_fable', 0.97),   # хирург
+    'nurse':       ('af_bella', 0.97),   # медсестра
+}
+FALLBACK = ('am_michael', 0.95)
+
+
+def main():
+    lines = json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf8'))
+    os.makedirs(OUT, exist_ok=True)
+    todo = [l for l in lines if not os.path.exists(os.path.join(OUT, l['file']))]
+    print(f'реплик: {len(lines)}, озвучить: {len(todo)}', flush=True)
+    if todo:
+        import torch
+        from kokoro import KModel, KPipeline
+        import soundfile as sf
+        model = KModel(repo_id='hexgrad/Kokoro-82M').eval()
+        pipes = {}
+        for i, l in enumerate(todo, 1):
+            voice, speed = VOICES.get(l['voice'], FALLBACK)
+            lang = 'b' if voice[0] == 'b' else 'a'   # британские голоса — британское произношение
+            pipe = pipes.get(lang) or pipes.setdefault(lang, KPipeline(lang_code=lang, repo_id='hexgrad/Kokoro-82M', model=model))
+            audio = torch.cat([r.audio for r in pipe(l['text'], voice=voice, speed=speed)])
+            with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+                sf.write(tmp.name, audio.numpy(), 24000)
+            # короткая тишина в начале, мягкий хвост, моно mp3
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp.name,
+                            '-af', 'adelay=60,apad=pad_dur=0.15,loudnorm=I=-18:TP=-2',
+                            '-ar', '24000', '-ac', '1', '-b:a', '64k',
+                            os.path.join(OUT, l['file'])], check=True)
+            os.unlink(tmp.name)
+            print(f'{i}/{len(todo)} {l["voice"]}: {l["text"][:60]}', flush=True)
+    keep = {l['file'] for l in lines} | {'manifest.json'}
+    for f in os.listdir(OUT):
+        if f not in keep:
+            os.unlink(os.path.join(OUT, f))
+            print('удалён лишний файл', f)
+    manifest = {l['voice'] + '|' + l['text']: l['file'] for l in lines if os.path.exists(os.path.join(OUT, l['file']))}
+    json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+    print('manifest:', len(manifest), 'файлов')
+
+
+if __name__ == '__main__':
+    sys.exit(main())
