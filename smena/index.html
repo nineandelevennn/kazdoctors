@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ER Shift — смена в приёмном отделении · Doctors Speak</title>
+<meta name="description" content="Вы заведующий приёмным отделением, сегодня много иностранцев. Говорите по-английски, ставьте диагнозы, никого не потеряйте.">
+<meta name="theme-color" content="#08121C">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08121C; --panel:#0E1C2A; --panel-2:#132536; --panel-3:#1A3046; --line:#1F3650; --line-2:#2B4766;
+    --ink:#E7EEF6; --ink-2:#AFC0D2; --ink-3:#7C91A8;
+    --hr:#3BE08E; --spo2:#4CC9F0; --bp:#F2C14E; --temp:#F59173; --glu:#C9A2F2;
+    --ok:#3BE08E; --ok-bg:rgba(59,224,142,.12); --warn:#F2C14E; --warn-bg:rgba(242,193,78,.12);
+    --bad:#FF6B6B; --bad-bg:rgba(255,107,107,.12); --brand:#2BA8F0; --brand-bg:rgba(43,168,240,.14);
+    --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --r:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);overflow:hidden;font-size:15px;line-height:1.4}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .app{height:100dvh;display:flex;flex-direction:column}
+
+  /* ---------- верхняя панель ---------- */
+  .top{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+  .brand{font-weight:800;letter-spacing:.02em;font-size:14px;color:var(--ink-2);white-space:nowrap}
+  .brand b{color:var(--brand)}
+  .clock.slow{color:var(--spo2)}
+  .clock.slow::after{content:' ⏳';font-size:13px}
+  .clock{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .score{font-family:var(--mono);font-size:13px;color:var(--ink-2);white-space:nowrap}
+  .score b{color:var(--ink);font-size:15px}
+  .top .sp{flex:1}
+  .tbtn{height:34px;min-width:34px;padding:0 9px;border-radius:9px;border:1px solid var(--line-2);color:var(--ink-2);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .tbtn:hover{border-color:var(--brand);color:var(--ink)}
+  .tbtn.off{opacity:.5}
+  .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:9px;overflow:hidden;height:34px}
+  .seg button{padding:0 9px;font-size:12px;font-weight:700;color:var(--ink-3)}
+  .seg button.on{background:var(--brand-bg);color:var(--brand)}
+  .float{position:fixed;font-family:var(--mono);font-weight:700;font-size:14px;pointer-events:none;z-index:60;animation:fl 1.1s var(--ease) forwards}
+  .float.bad{color:var(--bad)} .float.ok{color:var(--ok)}
+  @keyframes fl{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+
+  /* ---------- раскладка ---------- */
+  .main{flex:1;min-height:0;display:flex}
+  #board{flex:1;min-height:0;overflow:auto;padding:12px}
+  #room{display:none;flex:1;min-height:0;flex-direction:column}
+  body.in-room #board{display:none}
+  body.in-room #room{display:flex}
+
+  .board-head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}
+  .board-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:700}
+  .board-head span{font-size:12px;color:var(--ink-3)}
+  #beds{display:grid;gap:8px}
+  .card{width:100%;text-align:left;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);position:relative;transition:border-color .2s,background .2s}
+  .card:hover{border-color:var(--line-2)}
+  .card.active{border-color:var(--brand);background:var(--panel-2)}
+  .card.attn{animation:attn 1.2s ease-in-out infinite}
+  .card.crit{border-color:var(--bad)}
+  .card.closed{opacity:.6}
+  @keyframes attn{0%,100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}50%{box-shadow:0 0 0 3px rgba(242,193,78,.35)}}
+  .card.crit.attn{animation-name:attnr}
+  @keyframes attnr{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}50%{box-shadow:0 0 0 3px rgba(255,107,107,.4)}}
+  .av{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}
+  .av svg{display:block;width:100%;height:100%}
+  .c-name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+  .cc{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--ink-3);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;line-height:15px}
+  .c-cplx{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-st{font-size:12px;font-weight:600;margin-top:2px;color:var(--ink-3)}
+  .c-st.new{color:var(--brand)} .c-st.ready{color:var(--warn)} .c-st.done{color:var(--ok)} .c-st.icu{color:var(--bad)}
+  .c-vit{display:none}
+  .c-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:64px}
+  .hp{width:64px;height:6px;border-radius:9px;background:var(--panel-3);overflow:hidden}
+  .hp i{display:block;height:100%;width:100%;background:var(--ok);border-radius:9px;transition:width .3s linear,background .3s}
+  .hp i.mid{background:var(--warn)} .hp i.low{background:var(--bad)}
+  .hp-n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+  .empty-bed{display:none}
+  .board-empty{color:var(--ink-3);font-size:14px;padding:22px 6px;text-align:center}
+  .next-arr{font-size:12px;color:var(--ink-3);text-align:center;padding:10px}
+
+  /* ---------- палата ---------- */
+  .room-top{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+  .back{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .ticker{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+  .ticker::-webkit-scrollbar{display:none}
+  .chip{display:flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink-2)}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .chip .dot.mid{background:var(--warn)} .chip .dot.low{background:var(--bad)}
+  .chip.attn{border-color:var(--warn);color:var(--ink)}
+  .chip.crit{border-color:var(--bad);color:var(--ink)}
+  .chip.closed{opacity:.5}
+
+  .pt-head{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:10px 12px 8px;flex:none}
+  .pt-head .av{width:48px;height:48px}
+  .pt-name{font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pt-sub{font-size:12.5px;color:var(--ink-3)}
+  .pt-hp{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .pt-hp .hp{flex:1;width:auto;height:7px}
+  .monitor{display:grid;grid-template-columns:1.3fr repeat(5,auto);gap:4px 12px;align-items:end;margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:#050B12;border:1px solid var(--line);flex:none}
+  .monitor canvas{width:100%;height:40px;display:block;grid-row:span 1}
+  .vit{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+  .vit small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+  .vit b{font-family:var(--mono);font-size:17px;font-weight:700;line-height:1.1}
+  .vit.hr b{color:var(--hr)} .vit.sp b{color:var(--spo2)} .vit.bp b{color:var(--bp)} .vit.tp b{color:var(--temp)} .vit.gl b{color:var(--glu)}
+  .vit.flash b{animation:vflash .9s ease}
+  @keyframes vflash{0%,100%{opacity:1}30%{opacity:.2}}
+
+  .log{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+  .msg{max-width:88%;padding:8px 11px;border-radius:12px;font-size:15px;line-height:1.38;position:relative;cursor:pointer}
+  .msg .who{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:2px;letter-spacing:.02em}
+  .msg .tr{display:none;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line-2);font-size:13.5px;color:var(--ink-2)}
+  .msg.show-tr .tr{display:block}
+  .msg .play{position:absolute;right:6px;top:5px;font-size:12px;color:var(--ink-3);padding:2px 4px}
+  .msg.them{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);padding-right:28px}
+  .msg.them.res{border-left:3px solid var(--spo2)}
+  .msg.them.wife{border-left:3px solid var(--glu)}
+  .msg.them.surg,.msg.them.nurse{border-left:3px solid var(--bp)}
+  .msg.me{align-self:flex-end;background:var(--brand-bg);border:1px solid rgba(43,168,240,.35);padding-right:28px}
+  .msg.me.bad{background:var(--bad-bg);border-color:rgba(255,107,107,.4)}
+  .msg.me.bad .en{text-decoration:line-through;text-decoration-color:rgba(255,107,107,.7)}
+  .why{align-self:flex-end;max-width:88%;font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .why b{color:var(--bad);font-weight:700}
+  .note{align-self:center;text-align:center;font-size:12.5px;color:var(--ink-3);padding:2px 8px;max-width:92%}
+  .note.ok{color:var(--ok)} .note.bad{color:var(--bad)}
+  .lab{align-self:stretch;background:#050B12;border:1px solid var(--line-2);border-radius:10px;padding:8px 11px;font-size:13.5px}
+  .lab h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--spo2);margin-bottom:4px}
+  .lab .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line)}
+  .lab .row:first-of-type{border-top:0}
+  .lab .row span{color:var(--ink-2)}
+  .lab .row b{font-family:var(--mono);font-weight:600;text-align:right}
+  .lab .row b.hi{color:var(--warn)}
+  .lab .lnote{margin-top:5px;color:var(--warn);font-size:12.5px;font-weight:600}
+  .dec{align-self:stretch;font-size:13.5px;padding:6px 10px;border-radius:9px;border:1px solid var(--line)}
+  .dec.ok{border-color:rgba(59,224,142,.35);background:var(--ok-bg)}
+  .dec.bad{border-color:rgba(255,107,107,.35);background:var(--bad-bg)}
+  .dec .t{font-weight:700}
+  .dec .w{color:var(--ink-2);font-size:12.5px}
+  .endbox{align-self:stretch;border:1px solid rgba(59,224,142,.4);background:var(--ok-bg);border-radius:10px;padding:10px 12px}
+  .endbox.icu{border-color:rgba(255,107,107,.45);background:var(--bad-bg)}
+  .endbox h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;color:var(--ok)}
+  .endbox.icu h4{color:var(--bad)}
+
+  .act{flex:none;max-height:58%;overflow-y:auto;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+  .task{font-size:13px;color:var(--ink-2);margin-bottom:8px;display:flex;gap:6px;align-items:baseline}
+  .task b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);flex:none}
+  .task.clin b{color:var(--warn)}
+  .opts{display:grid;gap:7px}
+  .opt{width:100%;text-align:left;padding:11px 13px;min-height:48px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line-2);font-size:15px;line-height:1.35;transition:background .15s,border-color .15s,transform .1s}
+  .opt:hover{border-color:var(--brand);background:var(--panel-3)}
+  .opt:active{transform:scale(.99)}
+  .opt .k{display:none;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:8px}
+  .opt.used-bad{opacity:.45;text-decoration:line-through;pointer-events:none;border-color:rgba(255,107,107,.4)}
+  .opt.used-hint{opacity:.3;text-decoration:line-through;pointer-events:none}
+  .opt.used-ok{border-color:rgba(59,224,142,.5);background:var(--ok-bg);pointer-events:none}
+  .opt.clin{font-size:14.5px;background:#152A3D}
+  .opt.clin.used-ok::after{content:" ✓";color:var(--ok);font-weight:700}
+  .act.busy .opt{pointer-events:none;opacity:.55}
+  .act-row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .mini{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--ink-2)}
+  .mini:hover{border-color:var(--brand);color:var(--ink)}
+  .mini[disabled]{opacity:.35;pointer-events:none}
+  .listen{font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:8px;min-height:34px}
+  .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+  .eq i{width:3px;background:var(--brand);border-radius:2px;animation:eq .9s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
+  @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+  .waitbox{display:flex;flex-direction:column;gap:8px}
+  .waitbox .bar{height:6px;border-radius:9px;background:var(--panel-3);overflow:hidden}
+  .waitbox .bar i{display:block;height:100%;background:var(--spo2);transition:width .3s linear}
+  .big{width:100%;min-height:48px;border-radius:11px;background:var(--brand);color:#04121F;font-weight:800;font-size:15px}
+  .big:hover{filter:brightness(1.08)}
+  .big.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+  .sbar-done{display:grid;gap:5px;margin-bottom:8px}
+  .sbar-done div{font-size:13px;color:var(--ink-2);display:flex;gap:8px}
+  .sbar-done b{font-family:var(--mono);color:var(--ok)}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .room-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--ink-3);text-align:center;padding:30px;font-size:15px}
+
+  /* ---------- экраны ---------- */
+  .screen{position:fixed;inset:0;z-index:50;background:rgba(5,11,18,.94);display:none;overflow-y:auto;padding:24px 16px}
+  .screen.on{display:block}
+  .sheet{max-width:560px;margin:0 auto}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--brand);letter-spacing:.12em;text-transform:uppercase}
+  .sheet h1{font-size:30px;line-height:1.1;font-weight:800;margin:8px 0 10px;letter-spacing:-.01em}
+  .sheet h2{font-size:15px;font-weight:700;margin:22px 0 8px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+  .sheet p{color:var(--ink-2);font-size:15px}
+  .howto{display:grid;gap:8px;margin-top:4px}
+  .howto div{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:14px;color:var(--ink-2)}
+  .howto b{font-family:var(--mono);color:var(--brand)}
+  .shifts{display:grid;gap:8px;margin-top:6px}
+  .shift{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel)}
+  .shift.mode{cursor:pointer}
+  .shift.go{border-color:var(--brand);background:var(--brand-bg);cursor:pointer}
+  .shift.go:hover{filter:brightness(1.1)}
+  .shift .s-t{font-weight:800}
+  .shift .s-d{font-size:13px;color:var(--ink-3)}
+  .tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;white-space:nowrap}
+  .tag.free{background:var(--ok-bg);color:var(--ok)}
+  .tag.soon{background:var(--panel-3);color:var(--ink-3)}
+  .tag.pro{background:var(--warn-bg);color:var(--warn)}
+  .settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .vnote{font-size:13px;color:var(--warn);margin-top:8px}
+  .stars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .star{border:1px solid var(--line-2);border-radius:12px;padding:12px 8px;text-align:center;background:var(--panel)}
+  .star .s{font-size:26px;color:var(--panel-3)}
+  .star.on .s{color:var(--warn)}
+  .star .l{font-size:12px;color:var(--ink-2);margin-top:2px}
+  .star .v{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .total{font-family:var(--mono);font-size:15px;color:var(--ink-2)}
+  .total b{font-size:26px;color:var(--ink)}
+  .res-list{display:grid;gap:6px}
+  .res-item{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+  .res-item .av{width:36px;height:36px}
+  .res-item .o{font-size:13px;color:var(--ink-2)}
+  .res-item .o.bad{color:var(--bad)}
+  .mis{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;gap:4px}
+  .mis .p{font-size:11px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .mis .x{color:var(--bad);text-decoration:line-through;text-decoration-color:rgba(255,107,107,.6);font-size:14px}
+  .mis .v{color:var(--ok);font-size:14.5px;font-weight:600;display:flex;gap:6px;align-items:baseline}
+  .mis .v button{font-size:12px;color:var(--ink-3)}
+  .mis .w{font-size:13px;color:var(--ink-2)}
+  .btns{display:grid;gap:8px;margin-top:20px}
+  .toast-area{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;display:grid;gap:6px;width:min(420px,calc(100% - 24px));pointer-events:none}
+  .toast{pointer-events:auto;cursor:pointer;background:var(--panel-3);border:1px solid var(--line-2);border-left:3px solid var(--brand);border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:tin .25s var(--ease)}
+  .toast.warn{border-left-color:var(--warn)} .toast.bad{border-left-color:var(--bad)} .toast.ok{border-left-color:var(--ok)}
+  @keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+  /* ---------- компьютер ---------- */
+  @media (min-width:960px){
+    body{font-size:15px}
+    .main{display:grid;grid-template-columns:minmax(400px,44%) 1fr}
+    #board{display:block!important;border-right:1px solid var(--line)}
+    #room{display:flex!important}
+    .back,.ticker{display:none}
+    .room-top{display:none}
+    #beds{grid-template-columns:1fr 1fr}
+    .card{grid-template-columns:40px 1fr;grid-template-rows:auto auto;align-items:start;min-height:132px}
+    .card .av{width:40px;height:40px}
+    .c-right{grid-column:1/-1;flex-direction:row;align-items:center;width:100%;justify-content:space-between;gap:8px}
+    .c-right .hp{flex:1;width:auto}
+    .c-vit{display:flex;grid-column:1/-1;gap:10px;font-family:var(--mono);font-size:12px;background:#050B12;border-radius:7px;padding:5px 8px;border:1px solid var(--line)}
+    .c-vit .h{color:var(--hr)} .c-vit .s{color:var(--spo2)} .c-vit .b{color:var(--bp)}
+    .empty-bed{display:flex;align-items:center;justify-content:center;min-height:132px;border:1px dashed var(--line-2);border-radius:var(--r);color:var(--ink-3);font-size:13px}
+    .opt .k{display:inline}
+    .toast-area{left:auto;right:16px;transform:none}
+    .act{max-height:62%}
+  }
+  @media (max-width:959px){
+    .pt-head{grid-template-columns:38px 1fr;padding:7px 12px 6px;gap:9px}
+    .pt-head .av{width:38px;height:38px}
+    .pt-name{font-size:15.5px}
+    .pt-sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .monitor{margin:0 12px 6px;padding:5px 9px}
+    .monitor canvas{height:26px}
+    .opt{min-height:44px;padding:9px 12px;font-size:14.5px}
+    .opts{gap:6px}
+    .act-row{margin-top:7px;gap:6px;flex-wrap:nowrap}
+    .mini{height:32px;padding:0 9px;font-size:12px;white-space:nowrap}
+    .toast-area{top:max(4px,env(safe-area-inset-top))}
+    .toast{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  @media (max-width:400px){
+    .brand{display:none}
+    .monitor{grid-template-columns:repeat(5,minmax(0,1fr));}
+    .monitor canvas{grid-column:1/-1;height:22px}
+    .vit b{font-size:15px}
+  }
+  .sheet{width:100%}
+  .pt-head>div,.c-main,.monitor>*{min-width:0}
+  .monitor canvas{min-width:0;max-width:100%}
+  #room,.main{min-width:0;max-width:100vw}
+  .res-item>div,.mis{min-width:0;overflow-wrap:anywhere}
+  .mis .v{flex-wrap:wrap}
+  .star{min-width:0}
+  @media (min-width:401px) and (max-width:959px){
+    .monitor{grid-template-columns:minmax(0,1fr) repeat(5,auto)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>ER</b> SHIFT</div>
+    <div class="clock" id="clock">08:00</div>
+    <div class="score" id="score"><b>0</b></div>
+    <div class="sp"></div>
+    <div class="seg" id="langSeg"><button data-l="ru">РУС</button><button data-l="kk">ҚАЗ</button></div>
+    <button class="tbtn" id="voiceBtn" title="Голос">🔊</button>
+    <button class="tbtn" id="pauseBtn" title="Пауза">❚❚</button>
+  </header>
+  <div class="main">
+    <section id="board">
+      <div class="board-head"><h2 data-t="patients"></h2><span id="boardInfo"></span></div>
+      <div id="beds"></div>
+      <div class="next-arr" id="nextArr"></div>
+    </section>
+    <section id="room"></section>
+  </div>
+</div>
+<div class="toast-area" id="toasts"></div>
+<div class="screen" id="scrStart"></div>
+<div class="screen" id="scrPause"></div>
+<div class="screen" id="scrEnd"></div>
+
+<script src="common.js"></script>
+<script src="shift1.js"></script>
+<script>
+(() => {
+'use strict';
+/* ================= настройки и тексты ================= */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('smena_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('smena_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const S = { mode: LS.get('mode', 'calm'), lang: LS.get('lang', 'ru'), voice: LS.get('voice', true), slow: LS.get('slow', false), mine: LS.get('mine', true) };
+const SHIFT_LEN = 360;     // 08:00–14:00, игровые минуты
+const SPEED = 1;           // игровых минут в реальную секунду
+const COST_OK = 1;
+// calm — для A2–B1: пока выбираете ответ, время идёт в 4 раза медленнее; rush — как в жизни
+const MODES = {
+  calm: { think: 0.25, decay: 0.5, bad: 2, clinBad: 2, arrive: 2 },
+  rush: { think: 1, decay: 1, bad: 4, clinBad: 3, arrive: 1 }
+};
+const M = () => MODES[S.mode] || MODES.calm;
+
+const UI = {
+  ru: {
+    patients: 'Пациенты', back: '← Пациенты', pick: 'Выберите пациента слева', freeBed: 'Свободная койка',
+    st_new: 'Новый · не осмотрен', st_talk: 'На приёме', st_back: 'Ждёт вас', st_wait: 'Ждёт результаты', st_ready: 'Результаты готовы!', st_done: 'Готово', st_icu: 'Забрал реаниматолог',
+    min: 'мин', task: 'Задача', decision: 'Решение врача', pickAll: 'Выберите всё нужное', left: 'осталось', hint: 'Подсказка', repeat: 'Повторить', slow: 'Медленнее',
+    waitTitle: 'Ждём', waitText: 'Займитесь пока другими пациентами.', toBoard: 'К пациентам', results: 'Смотреть результаты',
+    newPt: 'Новый пациент', ready: 'Результаты готовы', critical: 'Состояние ухудшается', icuMsg: 'Состояние стало критическим. Пациента забрал дежурный реаниматолог.',
+    done: 'Пациент оформлен', listen: 'Слушайте…', you: 'Вы', sent: 'Отправлено', tapTr: 'Нажмите на реплику, чтобы увидеть перевод',
+    noone: 'Пока никого. Пациенты скоро поступят.', nextIn: 'Следующий пациент через', allIn: 'Все пациенты поступили', inRoom: 'в отделении',
+    sbarDone: 'Доклад', sbarHint: 'Нажимайте фразы по порядку: S → B → A → R',
+    // старт
+    kicker: 'Doctors Speak · игра', title: 'Смена в приёмном', lead: 'Вы заведующий приёмным отделением. Сегодня много иностранцев. Говорите с ними по-английски, а решения принимайте как врач.',
+    how: 'Как играть',
+    how1: 'Пациенты поступают по очереди. У каждого полоска состояния: она тает со временем.',
+    how2: 'Выбирайте, что сказать. Неудачная фраза отнимает время: пациент переспросит или обидится.',
+    how3: 'Назначайте анализы, ставьте диагноз и решайте, куда пациента. Пока ждёте результаты, займитесь другими.',
+    how4: 'Нажмите на любую реплику, чтобы увидеть перевод. Кнопка «Повторить» проговорит её ещё раз.',
+    modeT: 'Режим', calm: 'Спокойная смена', calmD: 'Пока вы выбираете ответ, время почти стоит. Пациенты приходят реже. Для A2–B1.', rush: 'Аврал', rushD: 'Время идёт как в жизни, ошибки стоят дороже. Для B2 и выше.',
+    shifts: 'Смены', s1: 'Смена 1', s1d: '5 пациентов · ~7 минут', s2: 'Смена 2', s2d: 'Новые пациенты', s3: 'Смены 3–10', s3d: 'Пневмония, ИМ, анафилаксия, ДКА…',
+    free: 'бесплатно', soon: 'скоро', pro: 'Pro · Premium · VIP',
+    settings: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', slowOn: 'Речь: медленно', slowOff: 'Речь: обычно', mineOn: 'Озвучивать мои фразы', mineOff: 'Мои фразы без звука',
+    noVoices: 'В этом браузере нет английских голосов: реплики будут только текстом.',
+    start: 'Начать смену', best: 'Ваш рекорд',
+    // пауза
+    paused: 'Пауза', resume: 'Продолжить', quit: 'Выйти в меню',
+    // конец
+    endK: 'Смена окончена', endT: 'Итоги смены', starPt: 'Пациенты', starDx: 'Диагнозы', starEn: 'Английский',
+    score: 'Очки', yourPts: 'Пациенты', mistakes: 'Работа над ошибками', noMist: 'Ни одной ошибки. Отличная смена!',
+    again: 'Сыграть ещё раз', lesson: 'Потренировать опрос пациента', home: 'На главную сайта', unfinished: 'Не успели оформить',
+    icuOut: 'Забрал реаниматолог', dxErr: 'ошибок в решениях', right: 'Правильно', newBest: 'Новый рекорд!'
+  },
+  kk: {
+    patients: 'Пациенттер', back: '← Пациенттер', pick: 'Сол жақтан пациентті таңдаңыз', freeBed: 'Бос төсек',
+    st_new: 'Жаңа · қаралмаған', st_talk: 'Қабылдауда', st_back: 'Сізді күтуде', st_wait: 'Нәтиже күтуде', st_ready: 'Нәтиже дайын!', st_done: 'Аяқталды', st_icu: 'Реаниматолог алып кетті',
+    min: 'мин', task: 'Тапсырма', decision: 'Дәрігер шешімі', pickAll: 'Керектің бәрін таңдаңыз', left: 'қалды', hint: 'Кеңес', repeat: 'Қайталау', slow: 'Баяуырақ',
+    waitTitle: 'Күтеміз', waitText: 'Әзірге басқа пациенттерге көңіл бөліңіз.', toBoard: 'Пациенттерге', results: 'Нәтижені көру',
+    newPt: 'Жаңа пациент', ready: 'Нәтиже дайын', critical: 'Жағдайы нашарлап барады', icuMsg: 'Жағдайы ауырлап кетті. Пациентті кезекші реаниматолог алып кетті.',
+    done: 'Пациент рәсімделді', listen: 'Тыңдаңыз…', you: 'Сіз', sent: 'Жіберілді', tapTr: 'Аудармасын көру үшін сөйлемді басыңыз',
+    noone: 'Әзірге ешкім жоқ. Пациенттер жақында келеді.', nextIn: 'Келесі пациент', allIn: 'Барлық пациент келді', inRoom: 'бөлімде',
+    sbarDone: 'Баяндама', sbarHint: 'Сөйлемдерді ретімен басыңыз: S → B → A → R',
+    kicker: 'Doctors Speak · ойын', title: 'Қабылдау бөліміндегі кезекшілік', lead: 'Сіз қабылдау бөлімінің меңгерушісісіз. Бүгін шетелдіктер көп. Олармен ағылшынша сөйлесіңіз, ал шешімді дәрігер ретінде қабылдаңыз.',
+    how: 'Қалай ойнау керек',
+    how1: 'Пациенттер кезекпен келеді. Әрқайсысының жағдай жолағы бар: ол уақыт өте азаяды.',
+    how2: 'Не айтатыныңызды таңдаңыз. Сәтсіз сөйлем уақыт алады: пациент қайта сұрайды немесе ренжиді.',
+    how3: 'Талдау тағайындап, диагноз қойып, пациентті қайда жіберетініңізді шешіңіз. Нәтижені күткенде басқаларымен айналысыңыз.',
+    how4: 'Аудармасын көру үшін кез келген сөйлемді басыңыз. «Қайталау» батырмасы оны қайта оқиды.',
+    modeT: 'Режим', calm: 'Сабырлы кезекшілік', calmD: 'Жауап таңдап жатқанда уақыт баяу жүреді. Пациенттер сирек келеді. A2–B1 үшін.', rush: 'Қарбалас', rushD: 'Уақыт өмірдегідей жүреді, қателер қымбатырақ. B2 және одан жоғары.',
+    shifts: 'Кезекшіліктер', s1: '1-кезекшілік', s1d: '5 пациент · ~7 минут', s2: '2-кезекшілік', s2d: 'Жаңа пациенттер', s3: '3–10 кезекшілік', s3d: 'Пневмония, инфаркт, анафилаксия, ДКА…',
+    free: 'тегін', soon: 'жақында', pro: 'Pro · Premium · VIP',
+    settings: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', slowOn: 'Сөйлеу: баяу', slowOff: 'Сөйлеу: қалыпты', mineOn: 'Менің сөйлемдерімді оқу', mineOff: 'Менің сөйлемдерім дыбыссыз',
+    noVoices: 'Бұл браузерде ағылшын дауыстары жоқ: сөйлемдер тек мәтінмен болады.',
+    start: 'Кезекшілікті бастау', best: 'Сіздің рекордыңыз',
+    paused: 'Үзіліс', resume: 'Жалғастыру', quit: 'Мәзірге шығу',
+    endK: 'Кезекшілік аяқталды', endT: 'Кезекшілік қорытындысы', starPt: 'Пациенттер', starDx: 'Диагноздар', starEn: 'Ағылшын тілі',
+    score: 'Ұпай', yourPts: 'Пациенттер', mistakes: 'Қателермен жұмыс', noMist: 'Бірде-бір қате жоқ. Керемет кезекшілік!',
+    again: 'Қайта ойнау', lesson: 'Пациентпен сұхбатты жаттықтыру', home: 'Сайттың басты беті', unfinished: 'Рәсімдеп үлгермедіңіз',
+    icuOut: 'Реаниматолог алып кетті', dxErr: 'шешімдегі қате', right: 'Дұрысы', newBest: 'Жаңа рекорд!'
+  }
+};
+const ERR = {
+  grammar: ['Грамматика', 'Грамматика'], rude: ['Грубо', 'Дөрекі'], jargon: ['Жаргон', 'Жаргон'], calque: ['Калька с русского', 'Орысшадан калька'],
+  offtopic: ['Не к месту', 'Орынсыз'], clinical: ['Клиническая ошибка', 'Клиникалық қате'], vague: ['Размыто', 'Түсініксіз'],
+  scary: ['Пугает', 'Қорқытады'], pressure: ['Давит на пациента', 'Қысым жасайды'], trap: ['Ловушка', 'Тұзақ'], sbar: ['Порядок SBAR', 'SBAR реті']
+};
+const { DEFAULT_REPLY, SBAR_NEXT } = window.SMENA_COMMON;
+const PEOPLE = {
+  doc: { langs: ['en-US', 'en-GB'], g: 'f', rate: 1.02 },
+  res: { langs: ['en-US', 'en-CA', 'en-GB'], g: 'm', pitch: 0.95 },
+  nurse: { langs: ['en-AU', 'en-GB', 'en-US'], g: 'f' },
+  surg: { langs: ['en-GB', 'en-US'], g: 'm', pitch: 0.85 }
+};
+const NAMES = {
+  res: ['Dr. Aibek · резидент', 'Dr. Aibek · резидент'], nurse: ['Медсестра Дана', 'Мейірбике Дана'],
+  surg: ['Хирург · по телефону', 'Хирург · телефонмен'], wife: ['Ayşe · жена', 'Ayşe · әйелі']
+};
+const L = () => (S.lang === 'kk' ? 1 : 0);
+const t = k => UI[S.lang][k] || UI.ru[k] || k;
+const tx = a => Array.isArray(a) ? a[L()] : (a && typeof a === 'object' ? (a[S.lang] || a.ru) : a);
+const tv = s => { const p = String(s).split('|'); return p[L()] || p[0]; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isDesk = () => matchMedia('(min-width:960px)').matches;
+const fmt = m => { const tot = 8 * 60 + Math.floor(m); const h = Math.floor(tot / 60), mm = tot % 60; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ================= звук (синтез, без файлов) ================= */
+let AC = null;
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, { type = 'sine', t0 = 0, d = .15, vol = .12, slide = null } = {}) {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), now = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, now); if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + .01); g.gain.exponentialRampToValueAtTime(.0001, now + d);
+  o.connect(g).connect(a.destination); o.start(now); o.stop(now + d + .02);
+}
+const SFX = {
+  arrive() { tone(660, { d: .18 }); tone(880, { t0: .16, d: .26 }); },
+  ok() { tone(1046, { d: .09, vol: .07 }); },
+  bad() { tone(196, { type: 'triangle', d: .22, vol: .1, slide: 150 }); },
+  ready() { tone(784, { d: .12 }); tone(988, { t0: .12, d: .12 }); tone(1175, { t0: .24, d: .22 }); },
+  alarm() { for (let i = 0; i < 3; i++) tone(960, { type: 'square', t0: i * .22, d: .12, vol: .05 }); },
+  done() { [523, 659, 784, 1046].forEach((f, i) => tone(f, { t0: i * .08, d: .3, vol: .08 })); },
+  icu() { tone(440, { d: .4, vol: .09, slide: 220 }); },
+  click() { tone(1400, { d: .03, vol: .04 }); }
+};
+
+/* ================= голоса браузера ================= */
+const VO = { list: [], cache: {} };
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|flo\b|eddy|reed|sandy/i;
+const FEM = /female|samantha|karen|moira|tessa|serena|kate|victoria|veena|fiona|susan|allison|ava|zoe|nicky|catherine|martha|libby|sonia|natasha|aria|jenny|hazel|zira|emma|olivia|amy|joanna|salli|kimberly|ivy|kendra|nora|michelle|ana\b|clara|sara|isha|neerja|heera/i;
+const MAL = /\bmale|daniel|rishi|alex\b|oliver|arthur|aaron|\btom\b|gordon|\blee\b|george|ryan|\bguy\b|david|mark|james|william|evan|nathan|matthew|brian|justin|joey|russell|ravi|prabhat|thomas|liam|william|connor|davis|tony|andrew|eric|steffan/i;
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  VO.list = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) && !NOVELTY.test(v.name));
+  VO.cache = {};
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function voiceFor(key, prof, taken) {
+  if (VO.cache[key] !== undefined) return VO.cache[key];
+  let best = null, bs = -1e9;
+  for (const v of VO.list) {
+    const lang = v.lang.replace('_', '-');
+    let s = 0; const i = prof.langs.findIndex(l => lang.toLowerCase() === l.toLowerCase());
+    s += i >= 0 ? 100 - i * 18 : 10;
+    const f = FEM.test(v.name), m = MAL.test(v.name);
+    if (prof.g === 'f') s += f ? 40 : (m ? -40 : 0);
+    if (prof.g === 'm') s += m ? 40 : (f ? -40 : 0);
+    if (/enhanced|premium|natural|neural|google/i.test(v.name)) s += 12;
+    if (taken && taken.includes(v)) s -= 45;
+    if (s > bs) { bs = s; best = v; }
+  }
+  VO.cache[key] = best;
+  return best;
+}
+function profOf(p, who) {
+  if (who === 'pt' || who === 'wife') return (p && p.c.voices && p.c.voices[who]) || PEOPLE.res;
+  return PEOPLE[who] || PEOPLE.res;
+}
+/* Живая озвучка: готовые mp3 из audio/ (список в audio/manifest.json).
+   Если файла для реплики нет, читает голос браузера. */
+const AUD = { map: null, el: null, pending: null };
+fetch('audio/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { AUD.map = j; }).catch(() => {});
+const voiceKey = (p, who) => (who === 'pt' || who === 'wife') ? p.id + ':' + who : who;
+function unlockAudio() {
+  if (!AUD.el) AUD.el = new Audio();
+  try { AUD.el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AUD.el.play().catch(() => {}); } catch (e) {}
+}
+function speak(text, p, who, rateMul) {
+  const file = S.voice && AUD.map && AUD.map[voiceKey(p, who) + '|' + text];
+  if (file) return new Promise(res => {
+    if (!AUD.el) AUD.el = new Audio();
+    const a = AUD.el;
+    let fin = false;
+    const done = () => { if (!fin) { fin = true; clearTimeout(to); AUD.pending = null; a.onended = a.onerror = null; res(); } };
+    AUD.pending = done;
+    const to = setTimeout(done, 20000);
+    a.onended = done; a.onerror = done;
+    a.src = 'audio/' + file;
+    a.preservesPitch = true;
+    a.playbackRate = (S.slow ? 0.85 : 1) * (rateMul || 1);
+    a.play().catch(done);
+  });
+  return new Promise(res => {
+    const synth = window.speechSynthesis;
+    if (!S.voice || !synth || !VO.list.length) { setTimeout(res, 380); return; }
+    const prof = profOf(p, who);
+    const key = (who === 'pt' || who === 'wife') ? p.id + ':' + who : who;
+    const taken = Object.keys(VO.cache).filter(k => k !== key).map(k => VO.cache[k]);
+    const v = voiceFor(key, prof, taken);
+    const u = new SpeechSynthesisUtterance(text);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = prof.langs[0];
+    u.rate = (prof.rate || 1) * (S.slow ? 0.78 : 0.95) * (rateMul || 1);
+    u.pitch = prof.pitch || 1;
+    let fin = false;
+    const done = () => { if (!fin) { fin = true; clearTimeout(to); res(); } };
+    const to = setTimeout(done, 1800 + text.split(/\s+/).length * 560 / u.rate);
+    u.onend = done; u.onerror = done;
+    synth.speak(u);
+  });
+}
+function hush() {
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  if (AUD.el) { try { AUD.el.pause(); } catch (e) {} }
+  if (AUD.pending) AUD.pending();
+}
+
+/* ================= аватар ================= */
+function avatar(p) {
+  const c = p.c.color;
+  const eyes = p.c.sopor
+    ? '<path d="M19 21.5h3.4M25.6 21.5H29" stroke="#0B1622" stroke-width="1.4" stroke-linecap="round"/>'
+    : '<circle cx="20.6" cy="21.4" r="1.3" fill="#0B1622"/><circle cx="27.4" cy="21.4" r="1.3" fill="#0B1622"/>';
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${c}" opacity=".28"/>
+    <path d="M8 48c1-9.5 7.4-14 16-14s15 4.5 16 14z" fill="${c}"/>
+    <circle cx="24" cy="21" r="9.2" fill="#E8D3C0"/><path d="M14.8 19.6c.4-6 4.3-9.4 9.2-9.4s8.8 3.4 9.2 9.4c-2.3-2.4-5.4-3.6-9.2-3.6s-6.9 1.2-9.2 3.6z" fill="${c}" opacity=".85"/>${eyes}</svg>`;
+}
+
+/* ================= состояние игры ================= */
+let G = null;
+function newGame(n) {
+  const sh = window.SMENA_SHIFTS[n];
+  G = {
+    shift: n, mode: S.mode, clock: 0, running: false, paused: false, ended: false, busy: false, active: null, tok: 0,
+    hints: 3, score: 0, enOk: 0, enBad: 0, clOk: 0, clBad: 0, mistakes: [], last: performance.now(),
+    pts: sh.patients.map(c => ({
+      c, id: c.id, arriveAt: c.arrive * M().arrive, arrived: false, hp: c.hp, ni: 0, log: [], status: 'new', waitUntil: 0, waitFrom: 0,
+      stab: false, closed: false, icu: false, keyErr: 0, st: {}, vit: Object.assign({}, c.vit), crit: false, card: null, chip: null
+    }))
+  };
+  $('#beds').innerHTML = '';
+  if (isDesk()) for (let i = 0; i < 6; i++) $('#beds').insertAdjacentHTML('beforeend', `<div class="empty-bed" data-slot="${i}">${t('freeBed')}</div>`);
+  document.body.classList.remove('in-room');
+  renderRoom();
+}
+const hpClass = hp => hp > 60 ? '' : hp > 30 ? 'mid' : 'low';
+function statusOf(p) {
+  if (p.icu) return ['icu', t('st_icu')];
+  if (p.closed) return ['done', t('st_done')];
+  if (p.status === 'wait') return ['wait', `${t('st_wait')} · ${Math.max(1, Math.ceil(p.waitUntil - G.clock))} ${t('min')}`];
+  if (p.status === 'ready') return ['ready', t('st_ready')];
+  if (p.status === 'new') return ['new', t('st_new')];
+  return G.active === p ? ['talk', t('st_talk')] : ['new', t('st_back')];
+}
+
+/* ================= время ================= */
+function advance(min) {
+  if (!G || G.ended) return;
+  G.clock += min;
+  for (const p of G.pts) {
+    if (!p.arrived && G.clock >= p.arriveAt) arrive(p);
+    if (!p.arrived || p.closed || p.icu) continue;
+    p.hp -= p.c.decay * M().decay * (p.stab ? 0.3 : 1) * min;
+    if (p.hp <= 0) { p.hp = 0; toICU(p); continue; }
+    if (p.hp < 30 && !p.crit) { p.crit = true; SFX.alarm(); toast(`${p.c.name}: ${t('critical')}`, 'bad', p); }
+    if (p.status === 'wait' && G.clock >= p.waitUntil) {
+      p.status = 'ready'; SFX.ready(); toast(`${p.c.name}: ${t('ready')}`, 'warn', p);
+      if (G.active === p) renderAct();
+    }
+  }
+  if (G.clock >= SHIFT_LEN) endShift();
+}
+function addTime(min, bad, el) {
+  advance(min);
+  floatTxt((bad ? '−' : '+') + min + ' ' + t('min'), bad ? 'bad' : 'ok', el);
+}
+function floatTxt(txt, cls, el) {
+  const r = (el || $('#clock')).getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'float ' + cls; d.textContent = txt;
+  d.style.left = Math.min(innerWidth - 80, r.left + r.width / 2 - 20) + 'px'; d.style.top = (r.top + 4) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+}
+function loop() {
+  const now = performance.now();
+  const dt = Math.min(0.5, (now - G.last) / 1000); G.last = now;
+  const slow = thinking() && M().think < 1;
+  $('#clock').classList.toggle('slow', slow);
+  if (G.running && !G.paused && !G.ended) advance(dt * SPEED * (slow ? M().think : 1));
+  updateUI();
+}
+setInterval(() => { if (G) loop(); }, 200);
+
+function thinking() {
+  const p = G && G.active;
+  if (!p || G.busy || p.closed || p.icu || G.paused) return false;
+  if (!isDesk() && !document.body.classList.contains('in-room')) return false;
+  const n = cur(p);
+  return !!n && /^(ask|decide|sbar)$/.test(n.t);
+}
+function arrive(p) {
+  p.arrived = true;
+  SFX.arrive();
+  toast(`${t('newPt')}: ${p.c.name}, ${p.c.age} — ${tx(p.c.cplx)}`, '', p);
+  makeCard(p);
+}
+function toICU(p) {
+  p.icu = true; p.status = 'icu'; G.score -= 30;
+  SFX.icu(); toast(`${p.c.name}: ${t('icuMsg')}`, 'bad', p);
+  pushLog(p, { k: 'end', icu: true });
+  if (G.active === p) { hush(); G.tok++; G.busy = false; renderAct(); }
+  checkEnd();
+}
+function checkEnd() {
+  if (G.pts.every(p => p.arrived && (p.closed || p.icu))) setTimeout(() => endShift(), 1600);
+}
+
+/* ================= доска ================= */
+function makeCard(p) {
+  const b = document.createElement('button');
+  b.className = 'card'; b.dataset.id = p.id;
+  b.innerHTML = `<div class="av">${avatar(p)}</div>
+    <div class="c-main"><div class="c-name">${esc(p.c.name)}, ${p.c.age} <span class="cc">${p.c.cc}</span></div>
+      <div class="c-cplx"></div><div class="c-st"></div></div>
+    <div class="c-right"><div class="hp"><i></i></div><div class="hp-n"></div></div>
+    <div class="c-vit"><span class="h"></span><span class="b"></span><span class="s"></span></div>`;
+  b.onclick = () => openPatient(p);
+  const slot = $('#beds .empty-bed');
+  if (slot) slot.replaceWith(b); else $('#beds').appendChild(b);
+  p.card = b;
+  const ch = document.createElement('button');
+  ch.className = 'chip'; ch.innerHTML = `<span class="dot"></span><span>${esc(p.c.name.split(' ')[0])}</span><span class="ci"></span>`;
+  ch.onclick = () => openPatient(p);
+  p.chip = ch;
+  updateCard(p);
+  const tk = $('#ticker'); if (tk) renderTicker();
+}
+function updateCard(p) {
+  const b = p.card; if (!b) return;
+  const [cls, label] = statusOf(p);
+  b.querySelector('.c-cplx').textContent = tx(p.c.cplx);
+  const st = b.querySelector('.c-st'); st.className = 'c-st ' + cls; st.textContent = label;
+  const i = b.querySelector('.hp i'); i.style.width = Math.max(0, p.hp) + '%'; i.className = hpClass(p.hp);
+  b.querySelector('.hp-n').textContent = Math.round(p.hp) + '%';
+  const cv = b.querySelector('.c-vit');
+  cv.children[0].textContent = 'HR ' + curHR(p); cv.children[1].textContent = p.vit.bp; cv.children[2].textContent = 'SpO₂ ' + curSpO2(p);
+  b.classList.toggle('active', G.active === p);
+  b.classList.toggle('attn', !p.closed && !p.icu && (p.status === 'ready' || p.status === 'new' || p.hp < 30));
+  b.classList.toggle('crit', !p.closed && !p.icu && p.hp < 30);
+  b.classList.toggle('closed', p.closed || p.icu);
+  const ch = p.chip;
+  if (ch) {
+    ch.querySelector('.dot').className = 'dot ' + hpClass(p.hp);
+    ch.querySelector('.ci').textContent = p.icu ? '✕' : p.closed ? '✓' : p.status === 'ready' ? '!' : p.status === 'wait' ? '⏳' : p.status === 'new' ? '•' : '';
+    ch.classList.toggle('attn', !p.closed && !p.icu && (p.status === 'ready' || p.status === 'new'));
+    ch.classList.toggle('crit', !p.closed && !p.icu && p.hp < 30);
+    ch.classList.toggle('closed', p.closed || p.icu);
+    ch.style.display = G.active === p ? 'none' : '';
+  }
+}
+const curHR = p => Math.round(p.vit.hr + (p.closed ? 0 : (100 - p.hp) * 0.35));
+const curSpO2 = p => p.vit.spo2 - (p.hp < 30 && !p.closed ? 3 : 0);
+function updateUI() {
+  if (!G) return;
+  $('#clock').textContent = fmt(G.clock);
+  $('#score').innerHTML = `<b>${G.score}</b>`;
+  for (const p of G.pts) if (p.arrived) updateCard(p);
+  const here = G.pts.filter(p => p.arrived).length;
+  $('#boardInfo').textContent = here ? `${here} ${t('inRoom')}` : '';
+  const next = G.pts.find(p => !p.arrived);
+  $('#nextArr').textContent = !here ? t('noone') : next ? `${t('nextIn')} ~${Math.max(1, Math.ceil(next.arriveAt - G.clock))} ${t('min')}` : t('allIn');
+  if (G.active) updateRoomLive();
+}
+function toast(msg, cls, p) {
+  const d = document.createElement('div');
+  d.className = 'toast ' + (cls || ''); d.textContent = msg;
+  if (p) d.onclick = () => { openPatient(p); d.remove(); };
+  $('#toasts').appendChild(d);
+  while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+  setTimeout(() => d.remove(), 2600);
+}
+
+/* ================= палата ================= */
+function openPatient(p) {
+  if (!G || G.ended) return;
+  if (G.active === p && (isDesk() || document.body.classList.contains('in-room'))) return;
+  if (G.active !== p) { hush(); G.tok++; G.busy = false; G.active = p; }
+  document.body.classList.add('in-room');
+  if (p.status === 'new') p.status = 'talk';
+  renderRoom();
+  if (!p.closed && !p.icu) step(p);
+}
+function toBoard() {
+  hush(); G.tok++; G.busy = false;
+  if (!isDesk()) { G.active = null; document.body.classList.remove('in-room'); renderRoom(); }
+}
+function renderTicker() {
+  const tk = $('#ticker'); if (!tk || !G) return;
+  tk.innerHTML = '';
+  for (const p of G.pts) if (p.chip) tk.appendChild(p.chip);
+}
+function renderRoom() {
+  const room = $('#room');
+  stopEcg();
+  if (!G || !G.active) {
+    room.innerHTML = `<div class="room-empty">${t('pick')}</div>`;
+    return;
+  }
+  const p = G.active;
+  room.innerHTML = `
+    <div class="room-top"><button class="back" id="backBtn">${t('back')}</button><div class="ticker" id="ticker"></div></div>
+    <div class="pt-head"><div class="av">${avatar(p)}</div><div>
+      <div class="pt-name">${esc(p.c.name)}, ${p.c.age} <span class="cc">${p.c.cc}</span></div>
+      <div class="pt-sub">${esc(tx(p.c.country))} · ${esc(tx(p.c.cplx))}</div>
+      <div class="pt-hp"><div class="hp"><i id="rHp"></i></div><span class="hp-n" id="rHpN"></span></div></div></div>
+    <div class="monitor"><canvas id="ecg"></canvas>
+      <div class="vit hr"><small>HR</small><b id="vHR"></b></div>
+      <div class="vit bp"><small>BP</small><b id="vBP"></b></div>
+      <div class="vit sp"><small>SpO₂</small><b id="vSP"></b></div>
+      <div class="vit tp"><small>T°</small><b id="vT"></b></div>
+      <div class="vit gl"><small>GLU</small><b id="vGL"></b></div></div>
+    <div class="log" id="log"></div>
+    <div class="act" id="act"></div>`;
+  $('#backBtn').onclick = toBoard;
+  renderTicker();
+  const log = $('#log');
+  if (!p.log.length) log.insertAdjacentHTML('beforeend', `<div class="note">${t('tapTr')}</div>`);
+  for (const e of p.log) log.appendChild(logEl(p, e));
+  log.scrollTop = log.scrollHeight;
+  updateRoomLive();
+  renderAct();
+  startEcg();
+}
+function updateRoomLive() {
+  const p = G.active; if (!p || !$('#vHR')) return;
+  const i = $('#rHp'); i.style.width = Math.max(0, p.hp) + '%'; i.className = hpClass(p.hp);
+  $('#rHpN').textContent = Math.round(p.hp) + '%';
+  $('#vHR').textContent = curHR(p); $('#vBP').textContent = p.vit.bp; $('#vSP').textContent = curSpO2(p);
+  $('#vT').textContent = p.vit.t; $('#vGL').textContent = p.vit.glu;
+  if (p.status === 'wait') { const w = $('#waitBar'); if (w) { w.style.width = Math.min(100, (G.clock - p.waitFrom) / (p.waitUntil - p.waitFrom) * 100) + '%'; $('#waitLeft').textContent = Math.max(1, Math.ceil(p.waitUntil - G.clock)) + ' ' + t('min'); } }
+}
+function whoName(p, who) {
+  if (who === 'doc') return t('you');
+  if (who === 'pt') return p.c.name;
+  return tx(NAMES[who] || [who, who]);
+}
+function logEl(p, e) {
+  const d = document.createElement('div');
+  if (e.k === 'line') {
+    const me = e.who === 'doc';
+    d.className = 'msg ' + (me ? 'me' : 'them ' + e.who) + (e.bad ? ' bad' : '');
+    d.innerHTML = `<span class="who">${esc(whoName(p, e.who))}</span><span class="en">${esc(e.en)}</span>` +
+      (e.tr ? `<div class="tr">${esc(tx(e.tr))}</div>` : '') + `<button class="play" aria-label="play">▶</button>`;
+    d.onclick = ev => {
+      if (ev.target.closest('.play')) { ev.stopPropagation(); hush(); speak(e.en, p, e.who, S.slow ? 1 : 0.85); return; }
+      d.classList.toggle('show-tr');
+    };
+  } else if (e.k === 'why') {
+    d.className = 'why';
+    d.innerHTML = `<b>✗ ${esc(tx(ERR[e.err] || ['', '']))}.</b> ${esc(tx(e.why))}`;
+  } else if (e.k === 'note') {
+    d.className = 'note ' + (e.cls || ''); d.textContent = tx(e.tx);
+  } else if (e.k === 'lab') {
+    d.className = 'lab';
+    d.innerHTML = `<h4>${esc(tx(e.title))}</h4>` + e.rows.map(r => `<div class="row"><span>${esc(r[L()])}</span><b class="${r[3] ? 'hi' : ''}">${esc(tv(r[2]))}${r[3] ? ' ↑' : ''}</b></div>`).join('') +
+      (e.note ? `<div class="lnote">${esc(tx(e.note))}</div>` : '');
+  } else if (e.k === 'dec') {
+    d.className = 'dec ' + (e.ok ? 'ok' : 'bad');
+    d.innerHTML = `<div class="t">${e.ok ? '✓' : '✗'} ${esc(tx(e.tx))}</div><div class="w">${esc(tx(e.why))}</div>`;
+  } else if (e.k === 'end') {
+    d.className = 'endbox' + (e.icu ? ' icu' : '');
+    d.innerHTML = e.icu ? `<h4>${t('st_icu')}</h4><div>${esc(t('icuMsg'))}</div>` : `<h4>${t('done')}</h4><div>${esc(tx(e.out))}</div>`;
+  }
+  return d;
+}
+function pushLog(p, e) {
+  p.log.push(e);
+  if (G.active === p && $('#log')) {
+    const log = $('#log');
+    const first = log.querySelector('.note:only-child'); if (first) first.remove();
+    log.appendChild(logEl(p, e));
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+/* ================= ход сценария ================= */
+const cur = p => p.c.nodes[p.ni];
+function nodeState(p) {
+  const n = cur(p);
+  if (!p.st[p.ni]) {
+    const idx = (n.opts || n.parts || []).map((_, i) => i);
+    p.st[p.ni] = { order: shuffle(idx), used: {}, okc: 0, pos: 0 };
+  }
+  return p.st[p.ni];
+}
+async function step(p) {
+  const tok = G.tok;
+  const alive = () => G.active === p && tok === G.tok && !p.icu && !G.ended;
+  G.busy = true; renderAct();
+  while (alive()) {
+    const n = cur(p);
+    if (!n) break;
+    if (n.t === 'say') {
+      p.ni++; pushLog(p, { k: 'line', who: n.who, en: n.en, tr: n.tr });
+      await speak(n.en, p, n.who); continue;
+    }
+    if (n.t === 'lab') {
+      p.ni++; pushLog(p, { k: 'lab', title: n.title, rows: n.rows, note: n.note }); SFX.click();
+      await sleep(650); continue;
+    }
+    if (n.t === 'wait') {
+      if (p.status === 'ready') { p.status = 'talk'; p.ni++; continue; }
+      if (p.status !== 'wait') {
+        p.status = 'wait'; p.waitFrom = G.clock; p.waitUntil = G.clock + n.mins;
+        pushLog(p, { k: 'note', tx: [`${UI.ru.sent}: ${n.label[0]}`, `${UI.kk.sent}: ${n.label[1]}`] });
+      }
+      break;
+    }
+    if (n.t === 'end') { closePatient(p, n); break; }
+    break; // ask / decide / sbar — ждём игрока
+  }
+  if (tok === G.tok) { G.busy = false; if (G.active === p) renderAct(); }
+}
+function closePatient(p, n) {
+  p.closed = true; p.status = 'done'; p.out = n.out; G.score += 40;
+  pushLog(p, { k: 'end', out: n.out }); SFX.done();
+  checkEnd();
+}
+
+async function chooseAsk(p, i, btn) {
+  if (G.busy) return;
+  const n = cur(p), st = nodeState(p), o = n.opts[i], tok = G.tok;
+  G.busy = true; $('#act').classList.add('busy');
+  st.used[i] = o.ok ? 'ok' : 'bad';
+  pushLog(p, { k: 'line', who: 'doc', en: o.en, tr: o.tr, bad: !o.ok });
+  if (o.ok) {
+    SFX.ok(); G.enOk++; G.score += 10; addTime(COST_OK, false, btn);
+  } else {
+    SFX.bad(); G.enBad++; addTime(M().bad, true, btn);
+    G.mistakes.push({ kind: 'en', p: p.c.name, wrong: o.en, err: o.err, why: o.why, right: n.opts.filter(x => x.ok).map(x => x.en), pid: p.id });
+    pushLog(p, { k: 'why', err: o.err, why: o.why });
+  }
+  // всё состояние меняем сразу, чтобы пауза или уход к другому пациенту ничего не сломали
+  let next = false;
+  if (o.ok) { st.okc++; if (st.okc >= (n.need || 1)) { p.ni++; next = true; } }
+  if (o.vit) Object.assign(p.vit, o.vit);
+  const r = o.ok ? o.reply : (o.reply || DEFAULT_REPLY[o.err] || DEFAULT_REPLY.grammar);
+  const who = r ? (r.who || n.who || 'pt') : null;
+  let replied = false;
+  const reply = () => { if (!replied && r) { replied = true; pushLog(p, { k: 'line', who, en: r.en, tr: r.tr }); } };
+  if (S.mine) await speak(o.en, p, 'doc');
+  reply(); if (tok !== G.tok) return;
+  if (o.vit) flashVit();
+  if (r) await speak(r.en, p, who);
+  if (tok !== G.tok) return;
+  G.busy = false;
+  if (next) step(p); else renderAct();
+}
+function chooseDecide(p, i, btn) {
+  if (G.busy) return;
+  const n = cur(p), st = nodeState(p), o = n.opts[i];
+  st.used[i] = o.ok ? 'ok' : 'bad';
+  pushLog(p, { k: 'dec', ok: o.ok, tx: o.tx, why: o.why });
+  if (o.ok) {
+    SFX.ok(); G.clOk++; G.score += 15; addTime(COST_OK, false, btn); st.okc++;
+    if (o.stab) p.stab = true;
+  } else {
+    SFX.bad(); G.clBad++; if (n.key) p.keyErr++; addTime(M().clinBad, true, btn);
+    G.mistakes.push({ kind: 'cl', p: p.c.name, wrong: o.tx, err: 'clinical', why: o.why, right: n.opts.filter(x => x.ok).map(x => x.tx), pid: p.id });
+    btn.classList.add('shake');
+  }
+  const need = n.multi ? n.opts.filter(x => x.ok).length : 1;
+  if (st.okc >= need) { p.ni++; step(p); return; }
+  renderAct();
+}
+async function chooseSbar(p, i, btn) {
+  if (G.busy) return;
+  const n = cur(p), st = nodeState(p), part = n.parts[i], tok = G.tok;
+  const want = 'SBAR'[st.pos];
+  G.busy = true; $('#act').classList.add('busy');
+  if (part.tag === want) {
+    st.used[i] = 'ok'; st.pos++; SFX.ok(); G.enOk++; G.score += 10; addTime(COST_OK, false, btn);
+    pushLog(p, { k: 'line', who: 'doc', en: part.en, tr: part.tr });
+    if (st.pos >= 4) {
+      p.ni++;
+      await speak(part.en, p, 'doc');
+      if (n.reply) pushLog(p, { k: 'line', who: n.reply.who, en: n.reply.en, tr: n.reply.tr });
+      if (tok !== G.tok) return;
+      if (n.reply) await speak(n.reply.en, p, n.reply.who);
+      if (tok !== G.tok) return;
+      G.busy = false; step(p); return;
+    }
+    await speak(part.en, p, 'doc');
+  } else {
+    SFX.bad(); G.enBad++; addTime(2, true, btn); btn.classList.add('shake');
+    const exp = n.parts.find(x => x.tag === want);
+    G.mistakes.push({ kind: 'en', p: p.c.name, wrong: part.en, err: 'sbar', why: ['Порядок доклада: S — ситуация, B — предыстория, A — оценка, R — просьба.', 'Баяндама реті: S — жағдай, B — алғышарт, A — бағалау, R — өтініш.'], right: [exp.en], pid: p.id });
+    const r = SBAR_NEXT[want];
+    pushLog(p, { k: 'line', who: 'surg', en: r.en, tr: r.tr });
+    await speak(r.en, p, 'surg');
+  }
+  if (tok !== G.tok) return;
+  G.busy = false;
+  renderAct();
+}
+function useHint() {
+  const p = G.active; if (!p || G.hints <= 0 || G.busy) return;
+  const n = cur(p); if (!n || !n.opts) return;
+  const st = nodeState(p);
+  const cand = n.opts.map((o, i) => i).filter(i => !n.opts[i].ok && !st.used[i]);
+  if (!cand.length) return;
+  st.used[cand[Math.floor(Math.random() * cand.length)]] = 'hint';
+  G.hints--; SFX.click(); renderAct();
+}
+function repeatLast(slow) {
+  const p = G.active; if (!p) return;
+  const e = [...p.log].reverse().find(x => x.k === 'line' && x.who !== 'doc');
+  if (e) { hush(); speak(e.en, p, e.who, slow ? 0.8 : 1); }
+}
+function flashVit() { const v = $('.vit.gl'); if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); } }
+
+function renderAct() {
+  const act = $('#act'); if (!act || !G) return;
+  const p = G.active; if (!p) return;
+  act.classList.remove('busy');
+  const n = cur(p);
+  const tools = `<div class="act-row"><button class="mini" id="hintBtn" ${G.hints ? '' : 'disabled'}>💡 ${t('hint')} · ${G.hints}</button><button class="mini" id="repBtn">↻ ${t('repeat')}</button><button class="mini" id="repSlow">🐢 ${t('slow')}</button></div>`;
+  const backRow = `<button class="big ghost" id="toBoardBtn" style="margin-top:8px">${t('toBoard')}</button>`;
+  if (p.icu || p.closed) {
+    act.innerHTML = isDesk() ? `<div class="note ${p.icu ? 'bad' : 'ok'}">${p.icu ? t('st_icu') : t('done')}</div>` : backRow;
+    bindAct(); return;
+  }
+  if (G.busy) {
+    act.innerHTML = `<div class="listen"><span class="eq"><i></i><i></i><i></i></span>${t('listen')}</div>`;
+    return;
+  }
+  if (!n) return;
+  if (n.t === 'wait') {
+    if (p.status === 'ready') {
+      act.innerHTML = `<button class="big" id="resBtn">${t('results')}</button>`;
+      $('#resBtn').onclick = () => step(p);
+    } else {
+      act.innerHTML = `<div class="waitbox"><div class="task clin"><b>${t('waitTitle')}</b><span>${esc(tx(n.label))} · <span id="waitLeft"></span></span></div>
+        <div class="bar"><i id="waitBar" style="width:0"></i></div><div class="note" style="text-align:left;padding:0">${t('waitText')}</div>${isDesk() ? '' : backRow}</div>`;
+      updateRoomLive();
+    }
+    bindAct(); return;
+  }
+  const st = nodeState(p);
+  if (n.t === 'ask') {
+    const need = (n.need || 1) - st.okc;
+    act.innerHTML = `<div class="task"><b>${t('task')}</b><span>${esc(tx(n.task))}${(n.need || 1) > 1 ? ` · ${t('left')}: ${need}` : ''}</span></div>
+      <div class="opts">${st.order.filter(i => st.used[i] !== 'ok').map((i, k) => {
+        const u = st.used[i];
+        return `<button class="opt ${u === 'bad' ? 'used-bad' : u === 'hint' ? 'used-hint' : ''}" data-i="${i}"><span class="k">${k + 1}</span>${esc(n.opts[i].en)}</button>`;
+      }).join('')}</div>${tools}`;
+    act.querySelectorAll('.opt').forEach(b => b.onclick = () => chooseAsk(p, +b.dataset.i, b));
+  } else if (n.t === 'decide') {
+    const need = n.multi ? n.opts.filter(x => x.ok).length - st.okc : 0;
+    act.innerHTML = `<div class="task clin"><b>${t('decision')}</b><span>${esc(tx(n.task))}${n.multi ? ` · ${t('pickAll')} · ${t('left')}: ${need}` : ''}</span></div>
+      <div class="opts">${st.order.map((i, k) => {
+        const u = st.used[i];
+        return `<button class="opt clin ${u === 'ok' ? 'used-ok' : u === 'bad' ? 'used-bad' : u === 'hint' ? 'used-hint' : ''}" data-i="${i}"><span class="k">${k + 1}</span>${esc(tx(n.opts[i].tx))}</button>`;
+      }).join('')}</div><div class="act-row"><button class="mini" id="hintBtn" ${G.hints ? '' : 'disabled'}>💡 ${t('hint')} · ${G.hints}</button></div>`;
+    act.querySelectorAll('.opt').forEach(b => b.onclick = () => chooseDecide(p, +b.dataset.i, b));
+  } else if (n.t === 'sbar') {
+    const done = n.parts.filter((x, i) => st.used[i] === 'ok');
+    act.innerHTML = `<div class="task"><b>${t('task')}</b><span>${esc(tx(n.task))}</span></div>
+      ${done.length ? `<div class="sbar-done">${'SBAR'.slice(0, st.pos).split('').map(tag => `<div><b>${tag}</b>${esc(n.parts.find(x => x.tag === tag).en)}</div>`).join('')}</div>` : `<div class="note" style="text-align:left;padding:0 0 6px">${t('sbarHint')}</div>`}
+      <div class="opts">${st.order.filter(i => st.used[i] !== 'ok').map((i, k) => `<button class="opt" data-i="${i}"><span class="k">${k + 1}</span>${esc(n.parts[i].en)}</button>`).join('')}</div>
+      <div class="act-row"><button class="mini" id="repBtn">↻ ${t('repeat')}</button></div>`;
+    act.querySelectorAll('.opt').forEach(b => b.onclick = () => chooseSbar(p, +b.dataset.i, b));
+  }
+  bindAct();
+}
+function bindAct() {
+  const h = $('#hintBtn'); if (h) h.onclick = useHint;
+  const r = $('#repBtn'); if (r) r.onclick = () => repeatLast(false);
+  const rs = $('#repSlow'); if (rs) rs.onclick = () => repeatLast(true);
+  const b = $('#toBoardBtn'); if (b) b.onclick = toBoard;
+}
+
+/* ================= ЭКГ ================= */
+let ecgRAF = 0;
+function stopEcg() { cancelAnimationFrame(ecgRAF); ecgRAF = 0; }
+function startEcg() {
+  const cv = $('#ecg'); if (!cv) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const W = cv.clientWidth || 200, H = cv.clientHeight || 40;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  let x = 0, ph = 0, last = performance.now(), py = H * 0.62;
+  const wave = f => {
+    if (f < .08) return 0;
+    if (f < .16) return Math.sin((f - .08) / .08 * Math.PI) * .12;
+    if (f < .22) return 0;
+    if (f < .24) return -.12;
+    if (f < .27) return .95;
+    if (f < .30) return -.28;
+    if (f < .42) return 0;
+    if (f < .58) return Math.sin((f - .42) / .16 * Math.PI) * .22;
+    return 0;
+  };
+  const frame = now => {
+    const p = G && G.active; if (!p || !document.contains(cv)) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const hr = p.icu ? 0 : curHR(p);
+    ph = (ph + dt * hr / 60) % 1;
+    const nx = x + dt * 60;
+    const ny = H * 0.62 - wave(ph) * H * 0.55;
+    g.fillStyle = '#050B12'; g.fillRect(x + 1, 0, 14, H);
+    g.strokeStyle = p.hp < 30 ? '#FF6B6B' : '#3BE08E'; g.lineWidth = 1.6; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(x, py); g.lineTo(nx, ny); g.stroke();
+    x = nx; py = ny;
+    if (x > W) { x = 0; }
+    ecgRAF = requestAnimationFrame(frame);
+  };
+  ecgRAF = requestAnimationFrame(frame);
+}
+
+/* ================= экраны ================= */
+function applyLang() {
+  document.documentElement.lang = S.lang === 'kk' ? 'kk' : 'ru';
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === S.lang));
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('.empty-bed').forEach(e => e.textContent = t('freeBed'));
+  $('#voiceBtn').classList.toggle('off', !S.voice); $('#voiceBtn').textContent = S.voice ? '🔊' : '🔇';
+}
+function setLang(l) {
+  S.lang = l; LS.set('lang', l); applyLang();
+  if (G && G.running) { renderRoom(); updateUI(); }
+  if ($('#scrStart').classList.contains('on')) showStart();
+  if ($('#scrEnd').classList.contains('on')) showEnd(true);
+  if ($('#scrPause').classList.contains('on')) showPause();
+}
+function showStart() {
+  const best = LS.get('best1_' + S.mode, 0);
+  const s = $('#scrStart');
+  s.innerHTML = `<div class="sheet">
+    <div class="kicker">${t('kicker')}</div>
+    <h1>${t('title')}</h1>
+    <p>${t('lead')}</p>
+    <h2>${t('how')}</h2>
+    <div class="howto"><div><b>01</b><span>${t('how1')}</span></div><div><b>02</b><span>${t('how2')}</span></div><div><b>03</b><span>${t('how3')}</span></div><div><b>04</b><span>${t('how4')}</span></div></div>
+    <h2>${t('settings')}</h2>
+    <div class="settings">
+      <div class="seg" id="sLang"><button data-l="ru" class="${S.lang === 'ru' ? 'on' : ''}">РУС</button><button data-l="kk" class="${S.lang === 'kk' ? 'on' : ''}">ҚАЗ</button></div>
+      <button class="tbtn" id="sVoice">${S.voice ? t('voiceOn') : t('voiceOff')}</button>
+      <button class="tbtn" id="sSlow">${S.slow ? t('slowOn') : t('slowOff')}</button>
+      <button class="tbtn" id="sMine">${S.mine ? t('mineOn') : t('mineOff')}</button>
+    </div>
+    <div class="vnote" id="vnote" style="display:none">${t('noVoices')}</div>
+    <h2>${t('modeT')}</h2>
+    <div class="shifts">
+      <div class="shift mode ${S.mode === 'calm' ? 'go' : ''}" data-mode="calm" role="button" tabindex="0"><div><div class="s-t">${t('calm')}</div><div class="s-d">${t('calmD')}</div></div><span class="tag free">A2–B1</span></div>
+      <div class="shift mode ${S.mode === 'rush' ? 'go' : ''}" data-mode="rush" role="button" tabindex="0"><div><div class="s-t">${t('rush')}</div><div class="s-d">${t('rushD')}</div></div><span class="tag pro">B2+</span></div>
+    </div>
+    <h2>${t('shifts')}</h2>
+    <div class="shifts">
+      <div class="shift go" id="go1" role="button" tabindex="0"><div><div class="s-t">${t('s1')}</div><div class="s-d">${t('s1d')}${best ? ` · ${t('best')}: ${best}` : ''}</div></div><span class="tag free">${t('free')}</span></div>
+      <div class="shift"><div><div class="s-t">${t('s2')}</div><div class="s-d">${t('s2d')}</div></div><span class="tag soon">${t('free')} · ${t('soon')}</span></div>
+      <div class="shift"><div><div class="s-t">${t('s3')}</div><div class="s-d">${t('s3d')}</div></div><span class="tag pro">${t('pro')}</span></div>
+    </div>
+    <div class="btns"><button class="big" id="startBtn">${t('start')}</button></div>
+  </div>`;
+  s.classList.add('on');
+  s.querySelectorAll('#sLang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  $('#sVoice').onclick = () => { S.voice = !S.voice; LS.set('voice', S.voice); applyLang(); showStart(); };
+  $('#sSlow').onclick = () => { S.slow = !S.slow; LS.set('slow', S.slow); showStart(); };
+  $('#sMine').onclick = () => { S.mine = !S.mine; LS.set('mine', S.mine); showStart(); };
+  s.querySelectorAll('.mode').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; LS.set('mode', S.mode); showStart(); });
+  const go = () => startShift(1);
+  $('#startBtn').onclick = go; $('#go1').onclick = go; $('#go1').onkeydown = e => { if (e.key === 'Enter') go(); };
+  setTimeout(() => { if (S.voice && !AUD.map && (!('speechSynthesis' in window) || !VO.list.length)) { const v = $('#vnote'); if (v) v.style.display = ''; } }, 900);
+}
+function startShift(n) {
+  ac(); SFX.click(); unlockAudio();
+  if ('speechSynthesis' in window) { loadVoices(); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+  $('#scrStart').classList.remove('on'); $('#scrEnd').classList.remove('on');
+  newGame(n);
+  G.running = true; G.last = performance.now();
+  advance(0);
+  updateUI();
+}
+function showPause() {
+  const s = $('#scrPause');
+  s.innerHTML = `<div class="sheet" style="padding-top:12vh"><div class="kicker">${fmt(G.clock)}</div><h1>${t('paused')}</h1>
+    <div class="settings" style="margin-top:14px"><div class="seg" id="pLang"><button data-l="ru" class="${S.lang === 'ru' ? 'on' : ''}">РУС</button><button data-l="kk" class="${S.lang === 'kk' ? 'on' : ''}">ҚАЗ</button></div>
+    <button class="tbtn" id="pSlow">${S.slow ? t('slowOn') : t('slowOff')}</button><button class="tbtn" id="pMine">${S.mine ? t('mineOn') : t('mineOff')}</button></div>
+    <div class="btns"><button class="big" id="resumeBtn">${t('resume')}</button><button class="big ghost" id="quitBtn">${t('quit')}</button></div></div>`;
+  s.classList.add('on');
+  s.querySelectorAll('#pLang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  $('#pSlow').onclick = () => { S.slow = !S.slow; LS.set('slow', S.slow); showPause(); };
+  $('#pMine').onclick = () => { S.mine = !S.mine; LS.set('mine', S.mine); showPause(); };
+  $('#resumeBtn').onclick = () => { s.classList.remove('on'); G.paused = false; G.last = performance.now(); const p = G.active; if (p && !p.closed && !p.icu) step(p); else renderAct(); };
+  $('#quitBtn').onclick = () => { s.classList.remove('on'); hush(); G.ended = true; G.running = false; showStart(); };
+}
+function pause() {
+  if (!G || !G.running || G.ended) return;
+  G.paused = true; hush(); G.tok++; G.busy = false;
+  showPause();
+}
+function endShift() {
+  if (!G || G.ended) return;
+  G.ended = true; G.running = false; hush(); stopEcg();
+  const timeBonus = Math.max(0, Math.round((240 - G.clock) / 2));
+  G.timeBonus = G.pts.every(p => p.closed) ? timeBonus : 0;
+  G.score += G.timeBonus;
+  const best = LS.get('best' + G.shift + '_' + G.mode, 0);
+  G.newBest = G.score > best;
+  if (G.newBest) LS.set('best' + G.shift + '_' + G.mode, G.score);
+  // словарик: правильные фразы, на которых ошибались
+  const dict = LS.get('dict', {});
+  for (const m of G.mistakes) if (m.kind === 'en') for (const r of m.right) dict[r] = (dict[r] || 0) + 1;
+  LS.set('dict', dict);
+  SFX.done();
+  showEnd();
+}
+function showEnd(keep) {
+  const s = $('#scrEnd');
+  const enTot = G.enOk + G.enBad, enPct = enTot ? Math.round(G.enOk / enTot * 100) : 0;
+  const starPt = G.pts.every(p => !p.icu);
+  const starDx = G.pts.every(p => p.closed && p.keyErr === 0);
+  const starEn = enPct >= 80;
+  const res = G.pts.map(p => {
+    const o = p.icu ? `<span class="o bad">${t('icuOut')}</span>` : p.closed ? `<span class="o">${esc(tx(p.out))}${p.keyErr ? ` · <span style="color:var(--bad)">${p.keyErr} ${t('dxErr')}</span>` : ''}</span>` : `<span class="o bad">${t('unfinished')}</span>`;
+    return `<div class="res-item"><div class="av">${avatar(p)}</div><div><b>${esc(p.c.name)}, ${p.c.age}</b><br>${o}</div></div>`;
+  }).join('');
+  const mis = G.mistakes.length ? G.mistakes.map(m => {
+    const isEn = m.kind === 'en';
+    const wrong = isEn ? m.wrong : tx(m.wrong);
+    const right = m.right.map(r => isEn ? `<div class="v">✓ ${esc(r)} <button data-say="${esc(r)}">▶</button></div>` : `<div class="v">✓ ${esc(tx(r))}</div>`).join('');
+    return `<div class="mis"><div class="p">${esc(m.p)} · ${esc(tx(ERR[m.err] || ['', '']))}</div><div class="x">${esc(wrong)}</div>${right}<div class="w">${esc(tx(m.why))}</div></div>`;
+  }).join('') : `<p>${t('noMist')}</p>`;
+  s.innerHTML = `<div class="sheet">
+    <div class="kicker">${t('endK')} · ${fmt(G.clock)}</div>
+    <h1>${t('endT')}</h1>
+    <div class="total">${t('score')}: <b>${G.score}</b>${G.newBest ? ` · <span style="color:var(--warn)">${t('newBest')}</span>` : ''}</div>
+    <div class="stars">
+      <div class="star ${starPt ? 'on' : ''}"><div class="s">★</div><div class="l">${t('starPt')}</div><div class="v">${G.pts.filter(p => !p.icu).length}/${G.pts.length}</div></div>
+      <div class="star ${starDx ? 'on' : ''}"><div class="s">★</div><div class="l">${t('starDx')}</div><div class="v">${G.clOk}✓ ${G.clBad}✗</div></div>
+      <div class="star ${starEn ? 'on' : ''}"><div class="s">★</div><div class="l">${t('starEn')}</div><div class="v">${enPct}%</div></div>
+    </div>
+    <h2>${t('yourPts')}</h2><div class="res-list">${res}</div>
+    <h2>${t('mistakes')}</h2><div class="res-list">${mis}</div>
+    <div class="btns"><button class="big" id="againBtn">${t('again')}</button>
+      <a class="big ghost" href="/tbltfree/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('lesson')}</a>
+      <a class="big ghost" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('home')}</a></div>
+  </div>`;
+  s.classList.add('on');
+  if (!keep) s.scrollTop = 0;
+  $('#againBtn').onclick = () => startShift(G.shift);
+  s.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { hush(); speak(b.dataset.say, null, 'doc'); });
+}
+
+/* ================= клавиатура и кнопки ================= */
+document.addEventListener('keydown', e => {
+  if (!G || !G.running || G.paused || G.ended) return;
+  if (e.key === 'Escape') { pause(); return; }
+  const act = $('#act'); if (!act) return;
+  if (/^[1-9]$/.test(e.key)) {
+    const bs = [...act.querySelectorAll('.opt')].filter(b => !b.classList.contains('used-bad') && !b.classList.contains('used-hint') && !b.classList.contains('used-ok'));
+    const b = [...act.querySelectorAll('.opt')].find(x => x.querySelector('.k') && x.querySelector('.k').textContent === e.key);
+    if (b && bs.includes(b)) b.click();
+  } else if (e.key === 'r' || e.key === 'к') repeatLast(false);
+  else if (e.key === 'Tab') {
+    e.preventDefault();
+    const list = G.pts.filter(p => p.arrived && !p.closed && !p.icu);
+    if (!list.length) return;
+    const i = list.indexOf(G.active);
+    openPatient(list[(i + 1) % list.length]);
+  }
+});
+$('#langSeg').onclick = e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); };
+$('#voiceBtn').onclick = () => { S.voice = !S.voice; LS.set('voice', S.voice); if (!S.voice) hush(); applyLang(); };
+$('#pauseBtn').onclick = pause;
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+let wasDesk = isDesk();
+addEventListener('resize', () => {
+  const d = isDesk(); if (d === wasDesk || !G) return; wasDesk = d;
+  const keep = G.pts.filter(p => p.card).map(p => p.card);
+  $('#beds').innerHTML = '';
+  keep.forEach(c => $('#beds').appendChild(c));
+  if (d) for (let i = keep.length; i < 6; i++) $('#beds').insertAdjacentHTML('beforeend', `<div class="empty-bed">${t('freeBed')}</div>`);
+  renderRoom();
+});
+
+applyLang();
+G = null;
+renderRoom();
+showStart();
+})();
+</script>
+</body>
+</html>
