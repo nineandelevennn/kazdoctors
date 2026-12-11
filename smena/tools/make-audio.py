@@ -25,6 +25,14 @@ VOICES = {
     'lukas:pt':    ('bm_george', 0.95),  # немец
     'surg':        ('bm_fable', 0.97),   # хирург
     'nurse':       ('af_bella', 0.97),   # медсестра
+    'cardio':      ('am_eric', 0.97),    # кардиолог
+    # смена 2
+    'mei:pt':      ('zf_xiaobei', 0.93), # китайский голос
+    'priya:pt':    ('hf_alpha', 0.95),   # индийский голос
+    'kemal:pt':    ('em_alex', 0.93),    # испанский голос (турецкого нет)
+    'brown:pt':    ('bm_lewis', 0.92),   # пожилой британец
+    'brown:neighbor': ('bf_isabella', 0.95),
+    'novak:pt':    ('am_onyx', 0.93),
 }
 FALLBACK = ('am_michael', 0.95)
 
