@@ -33,6 +33,15 @@ VOICES = {
     'brown:pt':    ('bm_lewis', 0.92),   # пожилой британец
     'brown:neighbor': ('bf_isabella', 0.95),
     'novak:pt':    ('am_onyx', 0.93),
+    # смена 3
+    'gyn':         ('bf_alice', 0.97),   # гинеколог
+    'icu':         ('am_puck', 0.97),    # реаниматолог
+    'sophie:pt':   ('ff_siwis', 0.95),   # французский голос
+    'hassan:pt':   ('bm_daniel', 0.92),
+    'anna:pt':     ('af_nicole', 0.97),
+    'fatima:pt':   ('af_sarah', 0.95),
+    'fatima:husband': ('am_adam', 0.95),
+    'wilson:daughter': ('af_kore', 0.97),
 }
 FALLBACK = ('am_michael', 0.95)
 

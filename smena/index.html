@@ -207,6 +207,10 @@
   .tag.free{background:var(--ok-bg);color:var(--ok)}
   .tag.soon{background:var(--panel-3);color:var(--ink-3)}
   .tag.pro{background:var(--warn-bg);color:var(--warn)}
+  .shift.locked{opacity:.72} .shift.locked.go{opacity:1}
+  .lockmsg{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+  .lockbtns{display:flex;gap:8px;margin-top:10px} .lockbtns .tbtn{text-decoration:none}
+  .big:disabled{opacity:.45;cursor:not-allowed}
   .settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .vnote{font-size:13px;color:var(--warn);margin-top:8px}
   .stars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
@@ -315,6 +319,7 @@
 <script src="common.js"></script>
 <script src="shift1.js"></script>
 <script src="shift2.js"></script>
+<script src="shift3.js"></script>
 <script>
 (() => {
 'use strict';
@@ -352,7 +357,7 @@ const UI = {
     how3: 'Назначайте анализы, ставьте диагноз и решайте, куда пациента. Пока ждёте результаты, займитесь другими.',
     how4: 'Нажмите на любую реплику, чтобы увидеть перевод. Кнопка «Повторить» проговорит её ещё раз.',
     modeT: 'Режим', calm: 'Спокойная смена', calmD: 'Пока вы выбираете ответ, время почти стоит. Пациенты приходят реже. Для A2–B1.', rush: 'Аврал', rushD: 'Время идёт как в жизни, ошибки стоят дороже. Для B2 и выше.',
-    shifts: 'Смены', s1: 'Смена 1', s1d: '5 пациентов · ~7 минут', s2: 'Смена 2', s2d: 'Астма, инфаркт, почечная колика, гипогликемия', s3: 'Смены 3–10', s3d: 'Пневмония, анафилаксия, ДКА, сепсис…',
+    shifts: 'Смены', s1: 'Смена 1', s1d: '5 пациентов · ~7 минут', s2: 'Смена 2', s2d: 'Астма, инфаркт, почечная колика, гипогликемия', s3: 'Смена 3', s3d: 'Анафилаксия, пневмония, внематочная, сепсис', s4: 'Смены 4–10', s4d: 'ДКА, ТЭЛА, ЖКК, травма…', locked: 'Pro · Premium · VIP', checking: 'Проверяем доступ…', needLogin: 'Смена 3 доступна на тарифах Pro, Premium и VIP. Войдите в аккаунт на сайте и откройте игру снова.', needTier: 'Смена 3 доступна на тарифах Pro, Premium и VIP.', toLogin: 'Войти', toTarifs: 'Тарифы',
     free: 'бесплатно', soon: 'скоро', pro: 'Pro · Premium · VIP',
     settings: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', slowOn: 'Речь: медленно', slowOff: 'Речь: обычно', mineOn: 'Озвучивать мои фразы', mineOff: 'Мои фразы без звука',
     noVoices: 'В этом браузере нет английских голосов: реплики будут только текстом.',
@@ -381,7 +386,7 @@ const UI = {
     how3: 'Талдау тағайындап, диагноз қойып, пациентті қайда жіберетініңізді шешіңіз. Нәтижені күткенде басқаларымен айналысыңыз.',
     how4: 'Аудармасын көру үшін кез келген сөйлемді басыңыз. «Қайталау» батырмасы оны қайта оқиды.',
     modeT: 'Режим', calm: 'Сабырлы кезекшілік', calmD: 'Жауап таңдап жатқанда уақыт баяу жүреді. Пациенттер сирек келеді. A2–B1 үшін.', rush: 'Қарбалас', rushD: 'Уақыт өмірдегідей жүреді, қателер қымбатырақ. B2 және одан жоғары.',
-    shifts: 'Кезекшіліктер', s1: '1-кезекшілік', s1d: '5 пациент · ~7 минут', s2: '2-кезекшілік', s2d: 'Демікпе, инфаркт, бүйрек шаншуы, гипогликемия', s3: '3–10 кезекшілік', s3d: 'Пневмония, анафилаксия, ДКА, сепсис…',
+    shifts: 'Кезекшіліктер', s1: '1-кезекшілік', s1d: '5 пациент · ~7 минут', s2: '2-кезекшілік', s2d: 'Демікпе, инфаркт, бүйрек шаншуы, гипогликемия', s3: '3-кезекшілік', s3d: 'Анафилаксия, пневмония, жатырдан тыс жүктілік, сепсис', s4: '4–10 кезекшілік', s4d: 'ДКА, ӨАТЭ, АІЖ қан кетуі, жарақат…', locked: 'Pro · Premium · VIP', checking: 'Қолжетімділікті тексеріп жатырмыз…', needLogin: '3-кезекшілік Pro, Premium және VIP тарифтерінде қолжетімді. Сайттағы аккаунтыңызға кіріп, ойынды қайта ашыңыз.', needTier: '3-кезекшілік Pro, Premium және VIP тарифтерінде қолжетімді.', toLogin: 'Кіру', toTarifs: 'Тарифтер',
     free: 'тегін', soon: 'жақында', pro: 'Pro · Premium · VIP',
     settings: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', slowOn: 'Сөйлеу: баяу', slowOff: 'Сөйлеу: қалыпты', mineOn: 'Менің сөйлемдерімді оқу', mineOff: 'Менің сөйлемдерім дыбыссыз',
     noVoices: 'Бұл браузерде ағылшын дауыстары жоқ: сөйлемдер тек мәтінмен болады.',
@@ -404,12 +409,14 @@ const PEOPLE = {
   res: { langs: ['en-US', 'en-CA', 'en-GB'], g: 'm', pitch: 0.95 },
   nurse: { langs: ['en-AU', 'en-GB', 'en-US'], g: 'f' },
   surg: { langs: ['en-GB', 'en-US'], g: 'm', pitch: 0.85 },
-  cardio: { langs: ['en-US', 'en-GB'], g: 'm' }
+  cardio: { langs: ['en-US', 'en-GB'], g: 'm' },
+  gyn: { langs: ['en-GB', 'en-US'], g: 'f' },
+  icu: { langs: ['en-US', 'en-GB'], g: 'm', pitch: 0.9 }
 };
 const SHARED = who => who in PEOPLE;
 const NAMES = {
   res: ['Dr. Aibek · резидент', 'Dr. Aibek · резидент'], nurse: ['Медсестра Дана', 'Мейірбике Дана'],
-  surg: ['Хирург · по телефону', 'Хирург · телефонмен'], cardio: ['Кардиолог · по телефону', 'Кардиолог · телефонмен'], wife: ['Ayşe · жена', 'Ayşe · әйелі']
+  surg: ['Хирург · по телефону', 'Хирург · телефонмен'], cardio: ['Кардиолог · по телефону', 'Кардиолог · телефонмен'], gyn: ['Гинеколог · по телефону', 'Гинеколог · телефонмен'], icu: ['Реаниматолог · по телефону', 'Реаниматолог · телефонмен'], wife: ['Ayşe · жена', 'Ayşe · әйелі']
 };
 const L = () => (S.lang === 'kk' ? 1 : 0);
 const t = k => UI[S.lang][k] || UI.ru[k] || k;
@@ -1042,6 +1049,47 @@ function setLang(l) {
   if ($('#scrEnd').classList.contains('on')) showEnd(true);
   if ($('#scrPause').classList.contains('on')) showPause();
 }
+/* ================= доступ к платным сменам =================
+   Смены 1–2 открыты всем. Платные (paid: true) — тариф pro и выше с действующей подпиской.
+   Проверка как в /session-guard.js, но мягкая: без входа игра работает, закрыты только платные смены. */
+const SB = { url: 'https://jjfkiqmqoscnodcvdktf.supabase.co', key: 'sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ', auth: 'sb-jjfkiqmqoscnodcvdktf-auth-token' };
+const TIER = { standard: 1, pro: 2, premium: 3, vip: 4 };
+const ACC = { state: 'checking', msg: false };
+const isPaid = n => !!(window.SMENA_SHIFTS[n] && window.SMENA_SHIFTS[n].paid);
+const canPlay = n => !!window.SMENA_SHIFTS[n] && (!isPaid(n) || ACC.state === 'paid');
+function loadSB() {
+  return new Promise((ok, no) => {
+    if (window.supabase) return ok();
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = ok; sc.onerror = no;
+    document.head.appendChild(sc);
+  });
+}
+async function checkAccess() {
+  let st = 'guest';
+  try {
+    if (localStorage.getItem(SB.auth)) {
+      await loadSB();
+      const cl = window.supabase.createClient(SB.url, SB.key);
+      const { data } = await cl.auth.getSession();
+      const u = data && data.session && data.session.user;
+      if (u) {
+        const { data: pr } = await cl.from('profiles').select('tier, subscription_expires_at').eq('id', u.id).maybeSingle();
+        const lvl = TIER[String((pr && pr.tier) || 'standard').toLowerCase().trim()] || 1;
+        const exp = pr && pr.subscription_expires_at ? new Date(pr.subscription_expires_at) : null;
+        st = (lvl >= TIER.pro && exp && exp > new Date()) ? 'paid' : 'free';
+      }
+    }
+  } catch (e) { st = 'guest'; }
+  ACC.state = st;
+  if ($('#scrStart').classList.contains('on')) showStart();
+  if ($('#scrEnd').classList.contains('on') && G.shift) showEnd(true);
+}
+function lockMsg() {
+  if (ACC.state === 'checking') return `<div class="lockmsg">${t('checking')}</div>`;
+  const login = ACC.state === 'guest';
+  return `<div class="lockmsg">${t(login ? 'needLogin' : 'needTier')}<div class="lockbtns">${login ? `<a class="tbtn" href="/login.html">${t('toLogin')}</a>` : ''}<a class="tbtn" href="/tarifs/">${t('toTarifs')}</a></div></div>`;
+}
 function showStart() {
   const best = n => LS.get('best' + n + '_' + S.mode, 0);
   if (!window.SMENA_SHIFTS[S.shift]) S.shift = 1;
@@ -1067,8 +1115,9 @@ function showStart() {
     </div>
     <h2>${t('shifts')}</h2>
     <div class="shifts">
-      ${[1, 2].map(n => `<div class="shift pick ${S.shift === n ? 'go' : ''}" data-shift="${n}" role="button" tabindex="0"><div><div class="s-t">${t('s' + n)}</div><div class="s-d">${t('s' + n + 'd')}${best(n) ? ` · ${t('best')}: ${best(n)}` : ''}</div></div><span class="tag free">${t('free')}</span></div>`).join('')}
-      <div class="shift"><div><div class="s-t">${t('s3')}</div><div class="s-d">${t('s3d')}</div></div><span class="tag pro">${t('pro')}</span></div>
+      ${[1, 2, 3].map(n => `<div class="shift pick ${S.shift === n ? 'go' : ''} ${canPlay(n) ? '' : 'locked'}" data-shift="${n}" role="button" tabindex="0"><div><div class="s-t">${canPlay(n) ? '' : '🔒 '}${t('s' + n)}</div><div class="s-d">${t('s' + n + 'd')}${best(n) ? ` · ${t('best')}: ${best(n)}` : ''}</div></div><span class="tag ${isPaid(n) ? 'pro' : 'free'}">${isPaid(n) ? t('locked') : t('free')}</span></div>`).join('')}
+      ${ACC.msg && !canPlay(S.shift) ? lockMsg() : ''}
+      <div class="shift"><div><div class="s-t">${t('s4')}</div><div class="s-d">${t('s4d')}</div></div><span class="tag soon">${t('soon')}</span></div>
     </div>
     <div class="btns"><button class="big" id="startBtn">${t('start')}</button></div>
   </div>`;
@@ -1078,11 +1127,13 @@ function showStart() {
   $('#sSlow').onclick = () => { S.slow = !S.slow; LS.set('slow', S.slow); showStart(); };
   $('#sMine').onclick = () => { S.mine = !S.mine; LS.set('mine', S.mine); showStart(); };
   s.querySelectorAll('.mode').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; LS.set('mode', S.mode); showStart(); });
-  s.querySelectorAll('.pick').forEach(b => { b.onclick = () => { S.shift = +b.dataset.shift; LS.set('shift', S.shift); showStart(); }; b.onkeydown = e => { if (e.key === 'Enter') b.click(); }; });
-  $('#startBtn').onclick = () => startShift(S.shift);
+  s.querySelectorAll('.pick').forEach(b => { b.onclick = () => { S.shift = +b.dataset.shift; LS.set('shift', S.shift); ACC.msg = !canPlay(S.shift); showStart(); }; b.onkeydown = e => { if (e.key === 'Enter') b.click(); }; });
+  $('#startBtn').disabled = !canPlay(S.shift);
+  $('#startBtn').onclick = () => { if (canPlay(S.shift)) startShift(S.shift); else { ACC.msg = true; showStart(); } };
   setTimeout(() => { if (S.voice && !AUD.map && (!('speechSynthesis' in window) || !VO.list.length)) { const v = $('#vnote'); if (v) v.style.display = ''; } }, 900);
 }
 function startShift(n) {
+  if (!canPlay(n)) { S.shift = n; ACC.msg = true; showStart(); return; }
   ac(); SFX.click(); unlockAudio();
   if ('speechSynthesis' in window) { loadVoices(); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
   $('#scrStart').classList.remove('on'); $('#scrEnd').classList.remove('on');
@@ -1152,14 +1203,14 @@ function showEnd(keep) {
     </div>
     <h2>${t('yourPts')}</h2><div class="res-list">${res}</div>
     <h2>${t('mistakes')}</h2><div class="res-list">${mis}</div>
-    <div class="btns">${window.SMENA_SHIFTS[G.shift + 1] ? `<button class="big" id="nextBtn">${t('nextShift')}</button>` : ''}<button class="big ${window.SMENA_SHIFTS[G.shift + 1] ? 'ghost' : ''}" id="againBtn">${t('again')}</button>
+    <div class="btns">${window.SMENA_SHIFTS[G.shift + 1] ? `<button class="big" id="nextBtn">${canPlay(G.shift + 1) ? '' : '🔒 '}${t('nextShift')}</button>` : ''}<button class="big ${window.SMENA_SHIFTS[G.shift + 1] ? 'ghost' : ''}" id="againBtn">${t('again')}</button>
       <a class="big ghost" href="/tbltfree/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('lesson')}</a>
       <a class="big ghost" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t('home')}</a></div>
   </div>`;
   s.classList.add('on');
   if (!keep) s.scrollTop = 0;
   $('#againBtn').onclick = () => startShift(G.shift);
-  const nb = $('#nextBtn'); if (nb) nb.onclick = () => { S.shift = G.shift + 1; LS.set('shift', S.shift); startShift(S.shift); };
+  const nb = $('#nextBtn'); if (nb) nb.onclick = () => { S.shift = G.shift + 1; LS.set('shift', S.shift); $('#scrEnd').classList.remove('on'); startShift(S.shift); };
   s.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { hush(); speak(b.dataset.say, null, 'doc'); });
 }
 
@@ -1199,6 +1250,7 @@ applyLang();
 G = null;
 renderRoom();
 showStart();
+checkAccess();
 })();
 </script>
 </body>
