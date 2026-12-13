@@ -28,9 +28,10 @@
   .in:focus { border-color: var(--sky-500); background: #fff; }
   .in.bad { border-color: var(--err-mid); }
   input[type="date"].in { display: block; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
   .hint { font-size: .74rem; font-weight: 600; color: var(--ink-3); line-height: 1.4; }
   .hint.err { color: var(--err); }
+  .ig label .opt { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
   .hint button { background: none; border: 0; color: var(--sky-700); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 0; }
   .money { position: relative; }
   .money .in { padding-right: 44px; }
@@ -107,23 +108,24 @@
       <input id="fio" class="in" placeholder="Серікқызы Әйгерім Нұрланқызы" autocapitalize="words">
     </div>
     <div class="ig">
-      <label for="iin">ИИН</label>
+      <label for="iin">ИИН <span class="opt">· необязательно</span></label>
       <input id="iin" class="in" inputmode="numeric" maxlength="12" placeholder="12 цифр">
       <div class="hint err" id="iinWarn" hidden></div>
     </div>
     <div class="ig">
-      <label for="address">Адрес</label>
+      <label for="address">Адрес <span class="opt">· необязательно</span></label>
       <input id="address" class="in" placeholder="г. Алматы, ул. Абая, 10, кв. 5">
     </div>
     <div class="ig">
-      <label for="phone">Телефон (Kaspi / WhatsApp)</label>
+      <label for="phone">Телефон (Kaspi / WhatsApp) <span class="opt">· необязательно</span></label>
       <input id="phone" class="in" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __">
     </div>
     <div class="ig">
-      <label for="email">Email (логин на kazdoctors.com)</label>
+      <label for="email">Email (логин на kazdoctors.com) <span class="opt">· необязательно</span></label>
       <input id="email" class="in" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="doctor@example.com">
       <div class="hint err" id="emailWarn" hidden></div>
     </div>
+    <div class="hint">Необязательные поля, оставленные пустыми, в договор не попадут: строки с ними просто не будет.</div>
 
     <div class="section">Курс</div>
     <div class="ig">
@@ -152,6 +154,17 @@
       </div>
     </div>
     <div class="hint" id="moneyHint"></div>
+    <div class="row2">
+      <div class="ig">
+        <label for="access">Доступ к материалам</label>
+        <div class="money"><input id="access" class="in" inputmode="numeric" placeholder="65 000"><span>₸</span></div>
+      </div>
+      <div class="ig">
+        <label for="group">Групповые занятия</label>
+        <div class="money"><input id="group" class="in" inputmode="numeric" placeholder="34 990"><span>₸</span></div>
+      </div>
+    </div>
+    <div class="hint" id="splitHint">Доступ + занятия = стоимость. Меняете одно — второе пересчитается само.</div>
   </form>
 
   <div class="bar">
@@ -177,13 +190,15 @@
 (function () {
   "use strict";
 
-  var FIELDS = ["date", "num", "city", "fio", "iin", "address", "phone", "email", "start", "schedule", "cert", "price", "deposit"];
-  var DEFAULTS = { city: "Астана", cert: "Курса «Марафон Medical English»", price: "99 990" };
-  var ACCESS = 65000;        // доступ к материалам, тенге (п. 1.2, 3.1, 4.2)
+  var FIELDS = ["date", "num", "city", "fio", "iin", "address", "phone", "email", "start", "schedule", "cert", "price", "deposit", "access", "group"];
+  var DEFAULTS = { city: "Астана", cert: "Курса «Марафон Medical English»", price: "99 990", access: "65 000" };
   var LESSON = 4997.5;       // цена одной встречи Medical Speaking Club (п. 4.2)
   var DEPOSIT_PCT = 30;      // задаток по умолчанию, % от стоимости
-  var LABELS = { num: "номер договора", date: "дата договора", city: "город", fio: "ФИО", iin: "ИИН", address: "адрес",
-                 phone: "телефон", email: "email", start: "дата старта", schedule: "день и время занятий", cert: "сертификат" };
+  // обязательные поля: если пусто, в PDF остаётся строка для ручного заполнения
+  var LABELS = { num: "номер договора", date: "дата договора", city: "город", fio: "ФИО",
+                 start: "дата старта", schedule: "день и время занятий", cert: "сертификат" };
+  // необязательные: если пусто, строки с ними в договоре нет совсем
+  var OPTIONAL = ["iin", "address", "phone", "email"];
   var BLANK = { num: "____", city: "____________", fio: "______________________________", iin: "____________",
                 schedule: "______________________", cert: "______________________" };
   var DATE_BLANK = "«____» ______________ 20___ г.";
@@ -251,22 +266,24 @@
     return out.join(" ");
   }
   function money(v) {
-    var price = toInt(v.price), dep = toInt(v.deposit);
-    var r = { price: price, deposit: dep, ok: true, problems: [] };
+    var price = toInt(v.price), dep = toInt(v.deposit), access = toInt(v.access);
+    var r = { price: price, deposit: dep, access: access, ok: true, problems: [] };
     if (price === null) { r.ok = false; r.problems.push("Укажите стоимость курса."); return r; }
-    if (price < ACCESS) { r.ok = false; r.problems.push("Стоимость не может быть меньше " + fmtMoney(ACCESS) + " ₸ — это цена доступа к материалам."); return r; }
+    if (access === null) { r.ok = false; r.problems.push("Укажите стоимость доступа к материалам."); return r; }
+    if (price <= access) { r.ok = false; r.problems.push("Стоимость должна быть больше цены доступа к материалам (" + fmtMoney(access) + " ₸), иначе на занятия ничего не остаётся."); return r; }
     if (dep === null || dep <= 0) { r.ok = false; r.problems.push("Укажите задаток."); }
     else if (dep > price) { r.ok = false; r.problems.push("Задаток больше стоимости курса."); }
-    var group = price - ACCESS;
+    var group = price - access;
     var pct = dep ? Math.round(dep * 100 / price) : 0;
     var pctExact = dep && Math.round(price * pct / 100) === dep;
     var depFull = dep ? fmtMoney(dep) + " (" + words(dep) + ")" : "____________";
     r.t = {
       price: fmtMoney(price), price_full: fmtMoney(price) + " (" + words(price) + ")",
+      access: fmtMoney(access), access_full: fmtMoney(access) + " (" + words(access) + ")",
       group: fmtMoney(group), group_full: fmtMoney(group) + " (" + words(group) + ")",
       deposit_clause: pctExact ? "в размере " + pct + "% стоимости Курса — " + depFull : "в размере " + depFull,
       lessons: String(Math.round(group / LESSON)),
-      example: fmtMoney(Math.max(0, price - ACCESS - 2 * LESSON))
+      example: fmtMoney(Math.max(0, price - access - 2 * LESSON))
     };
     r.pct = pct; r.pctExact = pctExact;
     return r;
@@ -290,6 +307,11 @@
   // строка шаблона → куски: **жирный** и {поле}
   function segments(str, v) {
     var out = [];
+    // [[ … {поле} … ]] — выпадает целиком, если поле не заполнено
+    str = str.replace(/\[\[(.*?)\]\]/g, function (all, inner) {
+      var keys = inner.match(/\{\w+\}/g) || [];
+      return keys.every(function (k) { return v[k.slice(1, -1)]; }) ? inner : "";
+    });
     str.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
       if (!part) return;
       var bold = /^\*\*.*\*\*$/.test(part);
@@ -327,6 +349,7 @@
     }).join("");
   }
   var CUSTOMER = [["ФИО: ", "fio"], ["ИИН: ", "iin"], ["Адрес: ", "address"], ["Телефон (Kaspi / WhatsApp): ", "phone"], ["Email (логин на kazdoctors.com): ", "email"]];
+  function customerLines(v) { return CUSTOMER.filter(function (l) { return v[l[1]] || OPTIONAL.indexOf(l[1]) < 0; }); }
   function renderPreview() {
     var v = values(), html = [];
     CONTRACT.forEach(function (b) {
@@ -342,7 +365,7 @@
         }).join("") + "</table>");
       } else if (b.t === "sign") {
         var left = "<b>Исполнитель</b><br>" + EXECUTOR.map(esc).join("<br>") + "<br><br>Подпись: ________________";
-        var right = "<b>Заказчик</b><br>" + CUSTOMER.map(function (l) {
+        var right = "<b>Заказчик</b><br>" + customerLines(v).map(function (l) {
           return esc(l[0]) + (v[l[1]] ? "<mark>" + esc(v[l[1]]) + "</mark>" : "____________");
         }).join("<br>") + "<br><br>Подпись: ________________";
         html.push('<table class="sign"><tr><td>' + left + "</td><td>" + right + "</td></tr></table>");
@@ -356,13 +379,15 @@
     var ip = iinProblem(v.iin); $("iinWarn").hidden = !ip; $("iinWarn").textContent = ip; $("iin").classList.toggle("bad", !!ip);
     var ep = emailProblem(v.email); $("emailWarn").hidden = !ep; $("emailWarn").textContent = ep; $("email").classList.toggle("bad", !!ep);
     var m = v.m, h = $("moneyHint");
-    $("price").classList.toggle("bad", m.price === null || m.price < ACCESS);
+    var badSplit = m.price !== null && m.access !== null && m.price <= m.access;
+    $("price").classList.toggle("bad", m.price === null || badSplit);
+    $("access").classList.toggle("bad", m.access === null || badSplit);
+    $("group").classList.toggle("bad", badSplit);
     $("deposit").classList.toggle("bad", m.price !== null && (m.deposit === null || m.deposit <= 0 || m.deposit > m.price));
     if (m.problems.length) { h.className = "hint err"; h.textContent = m.problems.join(" "); return; }
     h.className = "hint";
     h.innerHTML = "Задаток — " + (m.pctExact ? m.pct + "%" : "≈" + m.pct + "%") + " от стоимости" +
-      (depManual ? ' · <button type="button" id="depReset">вернуть ' + DEPOSIT_PCT + "%</button>" : " (считается сам, можно изменить)") +
-      ". Пакет занятий в договоре: " + fmtMoney(m.price - ACCESS).replace(/ /g, "\u00a0") + "\u00a0₸.";
+      (depManual ? ' · <button type="button" id="depReset">вернуть ' + DEPOSIT_PCT + "%</button>" : " (считается сам, можно изменить).");
     var rb = $("depReset");
     if (rb) rb.onclick = function () { depManual = false; syncAuto(); onChange(); };
   }
@@ -443,7 +468,7 @@
         var sigLine = function () { return { text: "Подпись: ______________________", margin: [0, 0, 0, 2] }; };
         var gap = function () { return { canvas: [{ type: "rect", x: 0, y: 0, w: 1, h: 30, lineWidth: 0, color: "#ffffff" }] }; };
         var left = [{ text: "Исполнитель", bold: true, margin: [0, 0, 0, 3] }].concat(EXECUTOR.map(function (t) { return { text: t }; }));
-        var right = [{ text: "Заказчик", bold: true, margin: [0, 0, 0, 3] }].concat(CUSTOMER.map(function (l) {
+        var right = [{ text: "Заказчик", bold: true, margin: [0, 0, 0, 3] }].concat(customerLines(v).map(function (l) {
           return { text: [{ text: l[0] }, { text: v[l[1]] || "____________________" }] };
         }));
         // заголовок 6.7 и таблица подписей — на одной странице
@@ -492,7 +517,7 @@
     if (typeof pdfMake === "undefined") { setStatus("Не загрузилась библиотека PDF. Обновите страницу.", "err"); return false; }
     if (!v.m.ok) { setStatus(v.m.problems.join(" "), "err"); $("price").scrollIntoView({ block: "center", behavior: "smooth" }); return false; }
     var empty = Object.keys(LABELS).filter(function (k) { return !v[k]; }).map(function (k) { return LABELS[k]; });
-    if (empty.length && !confirm("Не заполнено: " + empty.join(", ") + ".\nВ PDF на этих местах останутся пустые строки. Продолжить?")) return false;
+    if (empty.length && !confirm("Не заполнено: " + empty.join(", ") + ".\nВ PDF на этих местах останутся линии, чтобы вписать от руки. Продолжить?")) return false;
     var probs = [iinProblem(v.iin), emailProblem(v.email)].filter(Boolean);
     if (probs.length && !confirm(probs.join("\n") + "\nПродолжить?")) return false;
     return true;
@@ -544,6 +569,12 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("close").click(); });
 
   /* ---------- автополя, сохранение ---------- */
+  // стоимость = доступ + занятия: правите стоимость или доступ — пересчитываются занятия, правите занятия — стоимость
+  function syncSplit(changed) {
+    var price = toInt($("price").value), access = toInt($("access").value), group = toInt($("group").value);
+    if (changed === "group") { if (access !== null && group !== null) $("price").value = fmtMoney(access + group); }
+    else $("group").value = price !== null && access !== null ? fmtMoney(price - access) : "";
+  }
   function syncAuto() {
     if (!numManual) $("num").value = autoNum();
     if (!depManual) { var p = toInt($("price").value); $("deposit").value = p ? fmtMoney(Math.round(p * DEPOSIT_PCT / 100)) : ""; }
@@ -561,11 +592,12 @@
       if (k === "num") numManual = true;
       if (k === "deposit") depManual = true;
       if (k === "iin") { var c = this.value.replace(/\D/g, ""); if (c !== this.value) this.value = c; }
-      if (k === "date" || k === "price") syncAuto();
+      if (k === "price" || k === "access" || k === "group") syncSplit(k);
+      if (k === "date" || k === "price" || k === "group") syncAuto();
       onChange();
     });
   });
-  ["price", "deposit"].forEach(function (k) {
+  ["price", "deposit", "access", "group"].forEach(function (k) {
     $(k).addEventListener("blur", function () { var n = toInt(this.value); if (n !== null) this.value = fmtMoney(n); });
   });
 
@@ -580,8 +612,8 @@
   /* ---------- старт ---------- */
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
-  if (saved) fill(saved);
-  else { fill({ date: todayISO(), city: DEFAULTS.city, cert: DEFAULTS.cert, price: DEFAULTS.price }); syncAuto(); }
+  if (saved) { fill(saved); if (!saved.access) { $("access").value = DEFAULTS.access; syncSplit("price"); } }
+  else { fill({ date: todayISO(), city: DEFAULTS.city, cert: DEFAULTS.cert, price: DEFAULTS.price, access: DEFAULTS.access }); syncSplit("price"); syncAuto(); }
   renderChecks();
   if (typeof pdfMake !== "undefined") loadFonts().catch(function () {});
 })();
