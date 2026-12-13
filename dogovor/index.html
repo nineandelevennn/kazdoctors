@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0070BF">
+<title>Договор с учеником — Doctors Speak</title>
+<style>
+  @font-face { font-family: "PT Serif Doc"; src: url("fonts/PTSerif-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "PT Serif Doc"; src: url("fonts/PTSerif-Bold.ttf") format("truetype"); font-weight: 700; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--ink); min-height: 100dvh; display: flex; justify-content: center; align-items: flex-start; padding: 16px 12px 24px; }
+
+  .card { background: var(--surface); border-radius: 24px; width: 100%; max-width: 520px; box-shadow: 0 12px 32px rgba(0, 119, 163, .1); border: 1px solid var(--line); }
+  .head { background: var(--sky-700); border-bottom: 3px solid var(--sun-500); color: #fff; padding: 22px 20px 22px; text-align: center; position: relative; border-radius: 24px 24px 0 0; }
+  .back-link { position: absolute; left: 14px; top: 14px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); color: #fff; text-decoration: none; font-size: .75rem; font-weight: 700; padding: 6px 12px; border-radius: 16px; }
+  .brand-pill { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 16px; margin: 22px 0 8px; }
+  .head h1 { font-size: 1.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #fff; }
+  .head p { font-size: .8rem; color: var(--sun-500); font-weight: 700; margin-top: 4px; }
+
+  .body { padding: 20px 18px 8px; display: flex; flex-direction: column; gap: 14px; }
+  .section { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sky-700); padding-top: 10px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .section:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .ig { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ig label { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; color: var(--ink); }
+  .in { width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--subtle); font-size: 16px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .2s, background .2s; -webkit-appearance: none; appearance: none; }
+  .in:focus { border-color: var(--sky-500); background: #fff; }
+  .in.bad { border-color: var(--err-mid); }
+  input[type="date"].in { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { font-size: .74rem; font-weight: 600; color: var(--ink-3); line-height: 1.4; }
+  .hint.err { color: var(--err); }
+  .hint button { background: none; border: 0; color: var(--sky-700); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 0; }
+  .money { position: relative; }
+  .money .in { padding-right: 44px; }
+  .money span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-3); pointer-events: none; }
+
+  .bar { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-radius: 0 0 24px 24px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+  .btn-main { width: 100%; min-height: 52px; background: linear-gradient(135deg, #FFC72C 0%, var(--sun-500) 100%); color: var(--ink); border: 1px solid var(--sun-600); border-radius: 16px; font-size: .95rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; box-shadow: 0 6px 16px rgba(217,160,0,.24); }
+  .btn-main:active { transform: scale(.98); }
+  .btn-main:disabled { opacity: .6; cursor: progress; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .btn-2 { min-height: 46px; background: var(--surface); color: var(--sky-700); border: 1.5px solid var(--sky-100); border-radius: 14px; font-size: .82rem; font-weight: 800; cursor: pointer; padding: 6px 8px; }
+  .btn-2:active { background: var(--sky-50); }
+  .status { font-size: .8rem; font-weight: 700; text-align: center; line-height: 1.4; min-height: 0; }
+  .status:empty { display: none; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  .note { font-size: .74rem; color: var(--ink-3); line-height: 1.45; text-align: center; padding: 4px 6px 10px; }
+
+  /* Предпросмотр договора — на весь экран */
+  .sheet { position: fixed; inset: 0; background: rgba(19,36,58,.55); z-index: 20; display: none; flex-direction: column; }
+  .sheet.open { display: flex; }
+  .sheet__top { background: var(--sky-700); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom: 3px solid var(--sun-500); }
+  .sheet__top b { font-size: .95rem; }
+  .sheet__top button { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: .8rem; font-weight: 800; padding: 8px 14px; border-radius: 14px; cursor: pointer; }
+  .sheet__scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 10px calc(20px + env(safe-area-inset-bottom)); }
+  .paper { background: #fff; max-width: 800px; margin: 0 auto; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.2); padding: 22px 18px; font-size: 13.5px; line-height: 1.45; color: #111; text-align: justify; hyphens: auto; }
+  @media (max-width: 699px) { .paper { text-align: left; } }
+  @media (min-width: 700px) { .paper { padding: 54px 62px; font-size: 15px; } }
+  html body #paper, html body #paper * { font-family: "PT Serif Doc", "PT Serif", "Times New Roman", serif; }
+  .paper .title { text-align: center; font-weight: 700; font-size: 1.12em; margin: 0 0 14px; }
+  .paper .place { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 14px; text-align: left; }
+  .paper h3 { font-size: 1em; font-weight: 700; margin: 14px 0 4px; text-align: left; letter-spacing: 0; }
+  .paper p { margin: 0 0 5px; }
+  .paper .li { display: flex; gap: 8px; margin: 0 0 4px 14px; }
+  .paper table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: .92em; text-align: left; }
+  .paper td, .paper th { border: 1px solid #444; padding: 5px 6px; vertical-align: top; }
+  .paper .sign td { width: 50%; }
+  .paper mark { background: #FFF3BF; color: inherit; padding: 0 1px; border-radius: 2px; }
+  .paper .blank { color: #888; }
+  .paper .ver { margin-top: 16px; font-size: 11px; color: #999; text-align: right; }
+  body.sheet-open { overflow: hidden; }
+</style>
+<link rel="stylesheet" href="/assets/ds.css?v=2">
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <a href="/" class="back-link">← На главную</a>
+    <div class="brand-pill">@doctors.speak</div>
+    <h1>Договор с учеником</h1>
+    <p>Марафон Medical English</p>
+  </div>
+
+  <form class="body" id="form" autocomplete="off" onsubmit="return false" novalidate>
+    <div class="section">Договор</div>
+    <div class="ig">
+      <label for="date">Дата договора</label>
+      <input id="date" class="in" type="date">
+    </div>
+    <div class="ig">
+      <label for="num">Номер договора</label>
+      <input id="num" class="in" inputmode="numeric" placeholder="1312202601">
+      <div class="hint" id="numHint">Дата договора + порядковый номер. Можно изменить.</div>
+    </div>
+    <div class="ig">
+      <label for="city">Город</label>
+      <input id="city" class="in" placeholder="Астана">
+    </div>
+
+    <div class="section">Ученик</div>
+    <div class="ig">
+      <label for="fio">ФИО полностью</label>
+      <input id="fio" class="in" placeholder="Серікқызы Әйгерім Нұрланқызы" autocapitalize="words">
+    </div>
+    <div class="ig">
+      <label for="iin">ИИН</label>
+      <input id="iin" class="in" inputmode="numeric" maxlength="12" placeholder="12 цифр">
+      <div class="hint err" id="iinWarn" hidden></div>
+    </div>
+    <div class="ig">
+      <label for="address">Адрес</label>
+      <input id="address" class="in" placeholder="г. Алматы, ул. Абая, 10, кв. 5">
+    </div>
+    <div class="ig">
+      <label for="phone">Телефон (Kaspi / WhatsApp)</label>
+      <input id="phone" class="in" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __">
+    </div>
+    <div class="ig">
+      <label for="email">Email (логин на kazdoctors.com)</label>
+      <input id="email" class="in" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="doctor@example.com">
+      <div class="hint err" id="emailWarn" hidden></div>
+    </div>
+
+    <div class="section">Курс</div>
+    <div class="ig">
+      <label for="start">Дата старта (первое занятие)</label>
+      <input id="start" class="in" type="date">
+    </div>
+    <div class="ig">
+      <label for="schedule">День недели и время занятий</label>
+      <input id="schedule" class="in" placeholder="среда, 20:00">
+      <div class="hint">Время астанинское — это уже написано в договоре.</div>
+    </div>
+    <div class="ig">
+      <label for="cert">Сертификат о прохождении…</label>
+      <input id="cert" class="in">
+    </div>
+
+    <div class="section">Оплата</div>
+    <div class="row2">
+      <div class="ig">
+        <label for="price">Стоимость</label>
+        <div class="money"><input id="price" class="in" inputmode="numeric" placeholder="99 990"><span>₸</span></div>
+      </div>
+      <div class="ig">
+        <label for="deposit">Задаток</label>
+        <div class="money"><input id="deposit" class="in" inputmode="numeric" placeholder="29 997"><span>₸</span></div>
+      </div>
+    </div>
+    <div class="hint" id="moneyHint"></div>
+  </form>
+
+  <div class="bar">
+    <div class="status" id="status" role="status"></div>
+    <button type="button" class="btn-main" id="dl">Скачать PDF</button>
+    <div class="btn-row" id="btnRow">
+      <button type="button" class="btn-2" id="view">Посмотреть договор</button>
+      <button type="button" class="btn-2" id="share" hidden>Отправить</button>
+      <button type="button" class="btn-2" id="next">Новый договор</button>
+    </div>
+  </div>
+  <p class="note">Данные никуда не отправляются: PDF собирается прямо в телефоне. Поля сохраняются, пока не нажата «Новый договор».</p>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Договор">
+  <div class="sheet__top"><b>Так выглядит договор</b><button type="button" id="close">Закрыть</button></div>
+  <div class="sheet__scroll"><article class="paper" id="paper"></article></div>
+</div>
+
+<script src="tekst.js"></script>
+<script src="pdfmake.min.js"></script><!-- pdfmake 0.2.12, MIT -->
+<script>
+(function () {
+  "use strict";
+
+  var FIELDS = ["date", "num", "city", "fio", "iin", "address", "phone", "email", "start", "schedule", "cert", "price", "deposit"];
+  var DEFAULTS = { city: "Астана", cert: "Курса «Марафон Medical English»", price: "99 990" };
+  var ACCESS = 65000;        // доступ к материалам, тенге (п. 1.2, 3.1, 4.2)
+  var LESSON = 4997.5;       // цена одной встречи Medical Speaking Club (п. 4.2)
+  var DEPOSIT_PCT = 30;      // задаток по умолчанию, % от стоимости
+  var LABELS = { num: "номер договора", date: "дата договора", city: "город", fio: "ФИО", iin: "ИИН", address: "адрес",
+                 phone: "телефон", email: "email", start: "дата старта", schedule: "день и время занятий", cert: "сертификат" };
+  var BLANK = { num: "____", city: "____________", fio: "______________________________", iin: "____________",
+                schedule: "______________________", cert: "______________________" };
+  var DATE_BLANK = "«____» ______________ 20___ г.";
+  var MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  var STORE = "dogovor_draft_v2", STORE_SEQ = "dogovor_seq_v2";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var numManual = false, depManual = false;
+
+  /* ---------- даты и номер ---------- */
+  function todayISO() {
+    var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? "«" + m[3] + "» " + MONTHS[+m[2] - 1] + " " + m[1] + " г." : null;
+  }
+  function numPrefix(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[3] + m[2] + m[1] : "";
+  }
+  function seqs() { try { return JSON.parse(localStorage.getItem(STORE_SEQ) || "{}"); } catch (e) { return {}; } }
+  function autoNum() {
+    var p = numPrefix($("date").value);
+    if (!p) return "";
+    var n = (seqs()[p] || 0) + 1;
+    return p + (n < 10 ? "0" + n : String(n));
+  }
+  function rememberNum(num) {
+    var p = numPrefix($("date").value);
+    if (!p || num.indexOf(p) !== 0) return;
+    var n = parseInt(num.slice(p.length), 10);
+    if (!(n > 0)) return;
+    var s = seqs();
+    if (!(s[p] >= n)) { s[p] = n; localStorage.setItem(STORE_SEQ, JSON.stringify(s)); }
+  }
+
+  /* ---------- деньги ---------- */
+  function toInt(s) { var d = String(s || "").replace(/\D/g, ""); return d ? parseInt(d, 10) : null; }
+  function fmtMoney(n) {
+    var neg = n < 0, s = String(Math.abs(Math.round(n * 10) / 10)).replace(".", ",");
+    var parts = s.split(","); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (neg ? "−" : "") + parts.join(",");
+  }
+  // сумма прописью: 99990 → «девяносто девять тысяч девятьсот девяносто»
+  function words(n) {
+    if (n === 0) return "ноль";
+    var U = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"],
+        UF = ["", "одна", "две", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"],
+        T = ["десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"],
+        D = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"],
+        H = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    function three(x, fem) {
+      var r = [], h = Math.floor(x / 100), t = Math.floor(x % 100 / 10), u = x % 10;
+      if (h) r.push(H[h]);
+      if (t === 1) r.push(T[u]); else { if (t) r.push(D[t]); if (u) r.push((fem ? UF : U)[u]); }
+      return r;
+    }
+    function form(x, a, b, c) { var t = x % 100, u = x % 10; if (t > 10 && t < 20) return c; if (u === 1) return a; if (u > 1 && u < 5) return b; return c; }
+    var out = [], mil = Math.floor(n / 1e6), th = Math.floor(n % 1e6 / 1000), rest = n % 1000;
+    if (mil) out = out.concat(three(mil, false), [form(mil, "миллион", "миллиона", "миллионов")]);
+    if (th) out = out.concat(three(th, true), [form(th, "тысяча", "тысячи", "тысяч")]);
+    out = out.concat(three(rest, false));
+    return out.join(" ");
+  }
+  function money(v) {
+    var price = toInt(v.price), dep = toInt(v.deposit);
+    var r = { price: price, deposit: dep, ok: true, problems: [] };
+    if (price === null) { r.ok = false; r.problems.push("Укажите стоимость курса."); return r; }
+    if (price < ACCESS) { r.ok = false; r.problems.push("Стоимость не может быть меньше " + fmtMoney(ACCESS) + " ₸ — это цена доступа к материалам."); return r; }
+    if (dep === null || dep <= 0) { r.ok = false; r.problems.push("Укажите задаток."); }
+    else if (dep > price) { r.ok = false; r.problems.push("Задаток больше стоимости курса."); }
+    var group = price - ACCESS;
+    var pct = dep ? Math.round(dep * 100 / price) : 0;
+    var pctExact = dep && Math.round(price * pct / 100) === dep;
+    var depFull = dep ? fmtMoney(dep) + " (" + words(dep) + ")" : "____________";
+    r.t = {
+      price: fmtMoney(price), price_full: fmtMoney(price) + " (" + words(price) + ")",
+      group: fmtMoney(group), group_full: fmtMoney(group) + " (" + words(group) + ")",
+      deposit_clause: pctExact ? "в размере " + pct + "% стоимости Курса — " + depFull : "в размере " + depFull,
+      lessons: String(Math.round(group / LESSON)),
+      example: fmtMoney(Math.max(0, price - ACCESS - 2 * LESSON))
+    };
+    r.pct = pct; r.pctExact = pctExact;
+    return r;
+  }
+
+  /* ---------- данные формы ---------- */
+  function values() {
+    var v = {};
+    FIELDS.forEach(function (k) { v[k] = $(k).value.replace(/\s+/g, " ").trim(); });
+    v.m = money(v);
+    return v;
+  }
+  function fieldText(v, k) {
+    if (k === "date" || k === "start") {
+      var d = fmtDate(v[k]);
+      return d ? { text: d } : { text: DATE_BLANK, empty: true };
+    }
+    if (v.m.t && Object.prototype.hasOwnProperty.call(v.m.t, k)) return { text: v.m.t[k], money: true };
+    return v[k] ? { text: v[k] } : { text: BLANK[k] || "______", empty: true };
+  }
+  // строка шаблона → куски: **жирный** и {поле}
+  function segments(str, v) {
+    var out = [];
+    str.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+      if (!part) return;
+      var bold = /^\*\*.*\*\*$/.test(part);
+      if (bold) part = part.slice(2, -2);
+      part.split(/(\{\w+\})/).forEach(function (p) {
+        if (!p) return;
+        var m = /^\{(\w+)\}$/.exec(p);
+        if (m) { var f = fieldText(v, m[1]); out.push({ text: f.text, bold: bold, field: !f.money, empty: !!f.empty }); }
+        else out.push({ text: p, bold: bold });
+      });
+    });
+    return out;
+  }
+
+  /* ---------- проверки ---------- */
+  function iinProblem(iin) {
+    if (!iin) return "";
+    if (!/^\d{12}$/.test(iin)) return "В ИИН должно быть 12 цифр (сейчас " + iin.replace(/\D/g, "").length + ").";
+    var d = iin.split("").map(Number), s = 0, i;
+    for (i = 0; i < 11; i++) s += d[i] * (i + 1);
+    var c = s % 11;
+    if (c === 10) { s = 0; for (i = 0; i < 11; i++) s += d[i] * (((i + 2) % 11) + 1); c = s % 11; }
+    if (c === 10 || c !== d[11]) return "ИИН не сходится по контрольной цифре — проверьте, нет ли опечатки.";
+    return "";
+  }
+  function emailProblem(e) { return e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? "Похоже, в email опечатка." : ""; }
+
+  /* ---------- предпросмотр ---------- */
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function segHTML(segs) {
+    return segs.map(function (s) {
+      var h = esc(s.text);
+      if (s.field) h = s.empty ? '<span class="blank">' + h + "</span>" : "<mark>" + h + "</mark>";
+      return s.bold ? "<b>" + h + "</b>" : h;
+    }).join("");
+  }
+  var CUSTOMER = [["ФИО: ", "fio"], ["ИИН: ", "iin"], ["Адрес: ", "address"], ["Телефон (Kaspi / WhatsApp): ", "phone"], ["Email (логин на kazdoctors.com): ", "email"]];
+  function renderPreview() {
+    var v = values(), html = [];
+    CONTRACT.forEach(function (b) {
+      if (b.t === "title") html.push('<div class="title">ДОГОВОР № ' + segHTML(segments("{num}", v)) + "<br>об оказании услуг по обучению</div>");
+      else if (b.t === "place") html.push('<div class="place"><span>г. ' + segHTML(segments("{city}", v)) + "</span><span>" + segHTML(segments("{date}", v)) + "</span></div>");
+      else if (b.t === "h") html.push("<h3>" + segHTML(segments(b.s, v)) + "</h3>");
+      else if (b.t === "p") html.push("<p>" + segHTML(segments(b.s, v)) + "</p>");
+      else if (b.t === "li") html.push('<div class="li"><span>–</span><span>' + segHTML(segments(b.s, v)) + "</span></div>");
+      else if (b.t === "refund") {
+        html.push("<table>" + b.rows.map(function (r, i) {
+          var tag = i === 0 ? "th" : "td";
+          return "<tr>" + r.map(function (c) { return "<" + tag + ">" + segHTML(segments(c, v)) + "</" + tag + ">"; }).join("") + "</tr>";
+        }).join("") + "</table>");
+      } else if (b.t === "sign") {
+        var left = "<b>Исполнитель</b><br>" + EXECUTOR.map(esc).join("<br>") + "<br><br>Подпись: ________________";
+        var right = "<b>Заказчик</b><br>" + CUSTOMER.map(function (l) {
+          return esc(l[0]) + (v[l[1]] ? "<mark>" + esc(v[l[1]]) + "</mark>" : "____________");
+        }).join("<br>") + "<br><br>Подпись: ________________";
+        html.push('<table class="sign"><tr><td>' + left + "</td><td>" + right + "</td></tr></table>");
+      }
+    });
+    html.push('<div class="ver">редакция: ' + esc(CONTRACT_VERSION) + "</div>");
+    $("paper").innerHTML = html.join("");
+  }
+  function renderChecks() {
+    var v = values();
+    var ip = iinProblem(v.iin); $("iinWarn").hidden = !ip; $("iinWarn").textContent = ip; $("iin").classList.toggle("bad", !!ip);
+    var ep = emailProblem(v.email); $("emailWarn").hidden = !ep; $("emailWarn").textContent = ep; $("email").classList.toggle("bad", !!ep);
+    var m = v.m, h = $("moneyHint");
+    $("price").classList.toggle("bad", m.price === null || m.price < ACCESS);
+    $("deposit").classList.toggle("bad", m.price !== null && (m.deposit === null || m.deposit <= 0 || m.deposit > m.price));
+    if (m.problems.length) { h.className = "hint err"; h.textContent = m.problems.join(" "); return; }
+    h.className = "hint";
+    h.innerHTML = "Задаток — " + (m.pctExact ? m.pct + "%" : "≈" + m.pct + "%") + " от стоимости" +
+      (depManual ? ' · <button type="button" id="depReset">вернуть ' + DEPOSIT_PCT + "%</button>" : " (считается сам, можно изменить)") +
+      ". Пакет занятий в договоре: " + fmtMoney(m.price - ACCESS).replace(/ /g, "\u00a0") + "\u00a0₸.";
+    var rb = $("depReset");
+    if (rb) rb.onclick = function () { depManual = false; syncAuto(); onChange(); };
+  }
+
+  /* ---------- PDF ---------- */
+  var fontsReady = null;
+  function loadFonts() {
+    if (fontsReady) return fontsReady;
+    function b64(buf) {
+      var bytes = new Uint8Array(buf), s = "", step = 0x8000;
+      for (var i = 0; i < bytes.length; i += step) s += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      return btoa(s);
+    }
+    function get(name) {
+      return fetch(new URL("fonts/" + name, location.href)).then(function (r) {
+        if (!r.ok) throw new Error("шрифт " + name + " не загрузился");
+        return r.arrayBuffer();
+      }).then(function (buf) { pdfMake.vfs[name] = b64(buf); });
+    }
+    pdfMake.vfs = pdfMake.vfs || {};
+    fontsReady = Promise.all([get("PTSerif-Regular.ttf"), get("PTSerif-Bold.ttf")]).then(function () {
+      pdfMake.fonts = { PTSerif: { normal: "PTSerif-Regular.ttf", bold: "PTSerif-Bold.ttf", italics: "PTSerif-Regular.ttf", bolditalics: "PTSerif-Bold.ttf" } };
+    });
+    fontsReady.catch(function () { fontsReady = null; });
+    return fontsReady;
+  }
+  // типографика для PDF: без переносов внутри «онлайн-группе», «55–65», «65 000», «п. 2.3»
+  function tidy(t) {
+    return t.replace(/([A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі])-(?=[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі])/g, "$1‑")
+      .replace(/(\d) (?=\d{3}(?!\d))/g, "$1 ").replace(/(\d) (?=\d{3}(?!\d))/g, "$1 ")
+      .replace(/(^|\s)(п\.|№|г\.) (?=\S)/g, "$1$2 ")
+      .replace(/ (—|−|×|=) /g, " $1 ");
+  }
+  function segPDF(segs) {
+    var out = [];
+    segs.forEach(function (s) {
+      tidy(s.text).split(/(\S*\d–\d\S*\s?)/).forEach(function (piece, i) {
+        if (!piece) return;
+        var bold = !!s.bold, nw = i % 2 === 1, last = out[out.length - 1];
+        // соседние куски одного вида склеиваем: на стыках pdfmake растягивает пробелы
+        if (last && !!last.bold === bold && !!last.noWrap === nw && !nw) { last.text += piece; return; }
+        var o = { text: piece };
+        if (bold) o.bold = true;
+        if (nw) o.noWrap = true;
+        out.push(o);
+      });
+    });
+    // пробел на стыке кусков переносим в конец предыдущего — иначе в строке выходит двойной пробел
+    for (var i = 1; i < out.length; i++) {
+      var m = /^\s+/.exec(out[i].text);
+      if (m && !out[i].noWrap) { out[i - 1].text += m[0]; out[i].text = out[i].text.slice(m[0].length); }
+    }
+    return out.filter(function (o) { return o.text; });
+  }
+  function layout(noInnerH) {
+    return {
+      hLineWidth: function (i) { return noInnerH && i === 1 ? 0 : 0.6; }, vLineWidth: function () { return 0.6; },
+      hLineColor: function () { return "#444"; }, vLineColor: function () { return "#444"; },
+      paddingLeft: function () { return 5; }, paddingRight: function () { return 5; },
+      paddingTop: function () { return 3; }, paddingBottom: function () { return 3; }
+    };
+  }
+  function buildDoc(v) {
+    var content = [];
+    CONTRACT.forEach(function (b) {
+      if (b.t === "title") content.push({ text: [{ text: "ДОГОВОР № " }].concat(segPDF(segments("{num}", v)), [{ text: "\nоб оказании услуг по обучению" }]), alignment: "center", bold: true, fontSize: 13.5, margin: [0, 0, 0, 12] });
+      else if (b.t === "place") content.push({ columns: [{ text: [{ text: "г. " }].concat(segPDF(segments("{city}", v))) }, { text: segPDF(segments("{date}", v)), alignment: "right" }], margin: [0, 0, 0, 12] });
+      else if (b.t === "h") content.push({ text: segPDF(segments(b.s, v)), bold: true, alignment: "left", margin: [0, 8, 0, 3], headlineLevel: 1 });
+      else if (b.t === "p") content.push({ text: segPDF(segments(b.s, v)), margin: [0, 0, 0, 3] });
+      else if (b.t === "li") content.push({ columns: [{ text: "–", width: 10 }, { text: segPDF(segments(b.s, v)), width: "*" }], columnGap: 2, margin: [14, 0, 0, 2] });
+      else if (b.t === "refund") {
+        content.push({
+          table: { widths: ["38%", "62%"], headerRows: 1, dontBreakRows: true,
+            body: b.rows.map(function (r, i) { return r.map(function (c) { var t = segPDF(segments(c, v)); return i === 0 ? { text: t, bold: true, alignment: "center" } : { text: t }; }); }) },
+          layout: layout(false), fontSize: 10, alignment: "left", margin: [0, 2, 0, 6]
+        });
+      } else if (b.t === "sign") {
+        var sigLine = function () { return { text: "Подпись: ______________________", margin: [0, 0, 0, 2] }; };
+        var gap = function () { return { canvas: [{ type: "rect", x: 0, y: 0, w: 1, h: 30, lineWidth: 0, color: "#ffffff" }] }; };
+        var left = [{ text: "Исполнитель", bold: true, margin: [0, 0, 0, 3] }].concat(EXECUTOR.map(function (t) { return { text: t }; }));
+        var right = [{ text: "Заказчик", bold: true, margin: [0, 0, 0, 3] }].concat(CUSTOMER.map(function (l) {
+          return { text: [{ text: l[0] }, { text: v[l[1]] || "____________________" }] };
+        }));
+        // заголовок 6.7 и таблица подписей — на одной странице
+        var head = content.pop();
+        content.push({ stack: [head, { table: { widths: ["*", "*"], body: [[{ stack: left }, { stack: right }], [{ stack: [gap(), sigLine()] }, { stack: [gap(), sigLine()] }]] },
+          layout: layout(true), fontSize: 10.5, alignment: "left" }], unbreakable: true });
+      }
+    });
+    var numTxt = v.num ? "Договор № " + v.num : "Договор";
+    return {
+      pageSize: "A4",
+      pageMargins: [57, 48, 50, 50],
+      info: { title: numTxt + (v.fio ? " — " + v.fio : ""), author: "ИП «ProSpeak»", subject: "Договор об оказании услуг по обучению" },
+      defaultStyle: { font: "PTSerif", fontSize: 11, lineHeight: 1.18, alignment: "justify" },
+      content: content,
+      pageBreakBefore: function (node, nextOnPage) { return node.headlineLevel === 1 && nextOnPage.length === 0; },
+      footer: function (cur, total) {
+        return { columns: [{ text: numTxt + " · редакция: " + CONTRACT_VERSION }, { text: "стр. " + cur + " из " + total, alignment: "right" }],
+                 fontSize: 8, color: "#777", margin: [57, 18, 50, 0] };
+      }
+    };
+  }
+  function fileName(v) {
+    var parts = ["Договор"];
+    if (v.num) parts.push("№" + v.num);
+    if (v.fio) {
+      var w = v.fio.split(" ");
+      parts.push(w[0] + (w[1] ? " " + w[1][0] + "." : "") + (w[2] ? w[2][0] + "." : ""));
+    }
+    return parts.join(" ").replace(/[\\/:*?"<>|]/g, "").replace(/\.+$/, "") + ".pdf";
+  }
+
+  // готовый PDF держим, пока поля не менялись: «Отправить» на телефоне должен сработать сразу после нажатия
+  var cache = { key: null, blob: null };
+  function makeBlob(v) {
+    var key = JSON.stringify(v);
+    if (cache.key === key && cache.blob) return Promise.resolve(cache.blob);
+    return loadFonts().then(function () {
+      return new Promise(function (res, rej) {
+        try { pdfMake.createPdf(buildDoc(v)).getBlob(function (b) { cache = { key: key, blob: b }; res(b); }); } catch (e) { rej(e); }
+      });
+    });
+  }
+  function setStatus(t, cls) { $("status").textContent = t; $("status").className = "status" + (cls ? " " + cls : ""); }
+  function precheck(v) {
+    if (typeof pdfMake === "undefined") { setStatus("Не загрузилась библиотека PDF. Обновите страницу.", "err"); return false; }
+    if (!v.m.ok) { setStatus(v.m.problems.join(" "), "err"); $("price").scrollIntoView({ block: "center", behavior: "smooth" }); return false; }
+    var empty = Object.keys(LABELS).filter(function (k) { return !v[k]; }).map(function (k) { return LABELS[k]; });
+    if (empty.length && !confirm("Не заполнено: " + empty.join(", ") + ".\nВ PDF на этих местах останутся пустые строки. Продолжить?")) return false;
+    var probs = [iinProblem(v.iin), emailProblem(v.email)].filter(Boolean);
+    if (probs.length && !confirm(probs.join("\n") + "\nПродолжить?")) return false;
+    return true;
+  }
+  function done(v, how) {
+    rememberNum(v.num);
+    setStatus(how + ": " + fileName(v) + ". Отправьте его Алихану на подпись.", "ok");
+  }
+
+  $("dl").addEventListener("click", function () {
+    var v = values();
+    if (!precheck(v)) return;
+    $("dl").disabled = true; setStatus("Собираю PDF…");
+    makeBlob(v).then(function (blob) {
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = fileName(v); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      $("dl").disabled = false; done(v, "Скачан");
+    }).catch(function (e) {
+      $("dl").disabled = false; setStatus("Не получилось собрать PDF: " + (e && e.message ? e.message : e), "err");
+    });
+  });
+
+  // «Отправить» — меню телефона «Поделиться» (WhatsApp, Telegram, почта…)
+  var canShareFiles = false;
+  try { canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) {}
+  if (canShareFiles) { $("share").hidden = false; $("btnRow").classList.add("three"); }
+  $("share").addEventListener("click", function () {
+    var v = values();
+    if (!precheck(v)) return;
+    var key = JSON.stringify(v);
+    function share(blob) {
+      var file = new File([blob], fileName(v), { type: "application/pdf" });
+      return navigator.share({ files: [file], title: fileName(v) }).then(function () { done(v, "Отправлен"); });
+    }
+    function fail(e) {
+      if (e && e.name === "AbortError") { setStatus(""); return; }
+      if (e && e.name === "NotAllowedError") { setStatus("Файл готов — нажмите «Отправить» ещё раз.", "ok"); return; }
+      setStatus("Не получилось отправить: " + (e && e.message ? e.message : e), "err");
+    }
+    if (cache.key === key && cache.blob) { share(cache.blob).catch(fail); return; }
+    setStatus("Собираю PDF…");
+    makeBlob(v).then(share).catch(fail);
+  });
+
+  /* ---------- предпросмотр на весь экран ---------- */
+  $("view").addEventListener("click", function () { renderPreview(); $("sheet").classList.add("open"); document.body.classList.add("sheet-open"); $("sheet").querySelector(".sheet__scroll").scrollTop = 0; });
+  $("close").addEventListener("click", function () { $("sheet").classList.remove("open"); document.body.classList.remove("sheet-open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("close").click(); });
+
+  /* ---------- автополя, сохранение ---------- */
+  function syncAuto() {
+    if (!numManual) $("num").value = autoNum();
+    if (!depManual) { var p = toInt($("price").value); $("deposit").value = p ? fmtMoney(Math.round(p * DEPOSIT_PCT / 100)) : ""; }
+  }
+  function save() {
+    var d = { numManual: numManual, depManual: depManual };
+    FIELDS.forEach(function (k) { d[k] = $(k).value; });
+    localStorage.setItem(STORE, JSON.stringify(d));
+  }
+  function onChange() { if ($("status").classList.contains("err")) setStatus(""); save(); renderChecks(); if ($("sheet").classList.contains("open")) renderPreview(); }
+  function fill(d) { FIELDS.forEach(function (k) { $(k).value = d[k] != null ? d[k] : ""; }); numManual = !!d.numManual; depManual = !!d.depManual; }
+
+  FIELDS.forEach(function (k) {
+    $(k).addEventListener("input", function () {
+      if (k === "num") numManual = true;
+      if (k === "deposit") depManual = true;
+      if (k === "iin") { var c = this.value.replace(/\D/g, ""); if (c !== this.value) this.value = c; }
+      if (k === "date" || k === "price") syncAuto();
+      onChange();
+    });
+  });
+  ["price", "deposit"].forEach(function (k) {
+    $(k).addEventListener("blur", function () { var n = toInt(this.value); if (n !== null) this.value = fmtMoney(n); });
+  });
+
+  $("next").addEventListener("click", function () {
+    var v = values();
+    if (v.fio && !confirm("Очистить данные ученика «" + v.fio + "» и начать новый договор?\nГород, курс и оплата останутся.")) return;
+    ["fio", "iin", "address", "phone", "email"].forEach(function (k) { $(k).value = ""; });
+    $("date").value = todayISO(); numManual = false; syncAuto();
+    onChange(); setStatus(""); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------- старт ---------- */
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+  if (saved) fill(saved);
+  else { fill({ date: todayISO(), city: DEFAULTS.city, cert: DEFAULTS.cert, price: DEFAULTS.price }); syncAuto(); }
+  renderChecks();
+  if (typeof pdfMake !== "undefined") loadFonts().catch(function () {});
+})();
+</script>
+</body>
+</html>
