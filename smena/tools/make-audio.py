@@ -15,6 +15,13 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'audio')
 
 # голос Kokoro, скорость
+# Как читать сокращения: на экране текст остаётся прежним, меняется только произношение.
+PRON = {'COPD': 'C.O.P.D.'}
+def say(text):
+    for k, v in PRON.items():
+        text = text.replace(k, v)
+    return text
+
 VOICES = {
     'doc':         ('af_heart', 0.97),   # вы, дежурный врач
     'raj:pt':      ('hm_omega', 0.95),   # индийский голос
@@ -42,6 +49,27 @@ VOICES = {
     'fatima:pt':   ('af_sarah', 0.95),
     'fatima:husband': ('am_adam', 0.95),
     'wilson:daughter': ('af_kore', 0.97),
+    # смена 4
+    'gastro':      ('af_aoede', 0.97),   # гастроэнтеролог
+    'leo:mother':  ('bf_lily', 0.95),
+    'daniel:pt':   ('am_liam', 0.97),
+    'jake:pt':     ('am_echo', 0.97),
+    'jake:friend': ('af_river', 0.97),
+    'giulia:pt':   ('if_sara', 0.93),    # итальянский голос
+    'tanaka:pt':   ('jm_kumo', 0.92),    # японский голос
+    # смена 5
+    'neuro':       ('bm_daniel', 0.97),  # нейрохирург
+    'andersson:pt': ('af_sky', 0.95),
+    'hofer:pt':    ('bm_george', 0.93),
+    'maria:pt':    ('ef_dora', 0.93),    # испанский голос
+    'obrien:pt':   ('bm_lewis', 0.92),
+    'emily:pt':    ('af_jessica', 0.97),
+    # смена 6
+    'aarav:father': ('hm_omega', 0.95),  # индийский голос
+    'mateo:pt':    ('em_alex', 0.95),    # испанский голос
+    'mark:pt':     ('am_adam', 0.97),
+    'kowalska:pt': ('bf_isabella', 0.92),
+    'aisha:pt':    ('af_kore', 0.97),
 }
 FALLBACK = ('am_michael', 0.95)
 
@@ -61,7 +89,7 @@ def main():
             voice, speed = VOICES.get(l['voice'], FALLBACK)
             lang = 'b' if voice[0] == 'b' else 'a'   # британские голоса — британское произношение
             pipe = pipes.get(lang) or pipes.setdefault(lang, KPipeline(lang_code=lang, repo_id='hexgrad/Kokoro-82M', model=model))
-            audio = torch.cat([r.audio for r in pipe(l['text'], voice=voice, speed=speed)])
+            audio = torch.cat([r.audio for r in pipe(say(l['text']), voice=voice, speed=speed)])
             with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
                 sf.write(tmp.name, audio.numpy(), 24000)
             # короткая тишина в начале, мягкий хвост, моно mp3
