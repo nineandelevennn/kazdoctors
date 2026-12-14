@@ -14,7 +14,7 @@ OUT = os.path.join(ROOT, 'audio')
 
 # голос Kokoro, скорость
 # Как читать сокращения: на экране текст остаётся прежним, меняется только произношение.
-PRON = {'LGE': 'L.G.E.'}
+PRON = {'LGE': 'L.G.E.', 'LTFU': 'L.T.F.U.', 'SSI': 'S.S.I.', 'IQR': 'I.Q.R.', 'qSOFA': 'q-SOFA', ' PP ': ' P.P. ', 'Sepsis-3': 'Sepsis three'}
 def say(text):
     for k, v in PRON.items():
         text = text.replace(k, v)

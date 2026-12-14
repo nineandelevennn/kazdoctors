@@ -155,7 +155,14 @@
   .mode{text-align:left;border:1px solid var(--line-2);border-radius:var(--r);padding:12px;background:var(--panel)}
   .mode.on{border-color:var(--brand);background:var(--brand-bg)}
   .mode b{display:block;color:var(--navy)} .mode span{font-size:13px;color:var(--ink-3)}
-  .talk{border:2px solid var(--brand);border-radius:var(--r);padding:14px 16px;background:var(--panel)}
+  .talks{display:flex;flex-direction:column;gap:8px}
+  .talk{border:1px solid var(--line-2);border-radius:var(--r);padding:12px 16px;background:var(--panel);text-align:left;display:flex;gap:12px;align-items:center;width:100%;cursor:pointer}
+  .talk .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+  .talk.on{border:2px solid var(--brand);padding:11px 15px}
+  .talk.locked{opacity:.6}
+  .talk .lk{font-size:18px}
+  .lockmsg{border:1px solid var(--line);background:var(--panel-2,#F1F5F9);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:8px}
+  .lockbtns{display:flex;gap:8px;margin-top:10px} .lockbtns a{border:1px solid var(--brand);color:var(--brand);border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none}
   .talk b{display:block;font-family:var(--head);color:var(--navy)} .talk span{color:var(--ink-3);font-size:14px} .talk i{display:block;font-style:normal;color:var(--brand);margin-top:4px}
   .big{background:var(--brand);color:#fff;font-weight:800;border-radius:12px;padding:14px 22px;font-size:16px}
   .big:hover{background:var(--brand-dark)}
@@ -214,18 +221,21 @@
 <div class="toast" id="toast"></div>
 
 <script src="talk1.js"></script>
+<script src="talk2.js"></script>
+<script src="talk3.js"></script>
+<script src="talk4.js"></script>
 <script>
 'use strict';
 /* ================= тексты интерфейса ================= */
 const UI = {
   ru: {
     kicker: 'Doctors Speak · игра', h1: 'Доклад на конференции',
-    lead: 'Вы выступаете на конференции с клиническим случаем. 6 минут доклада, потом вопросы из зала. Зал живой: если скучно, непонятно или грубо, люди уходят в телефон, засыпают или встают и уходят.',
+    lead: 'Вы выступаете на конференции с клиническим случаем или исследованием. 6–7 минут доклада, потом вопросы из зала. Зал живой: если скучно, непонятно или грубо, люди уходят в телефон, засыпают или встают и уходят.',
     howT: 'Как играть',
     how: ['На каждом слайде выберите, как сказать. Подробно — значит дольше: следите за таймером.', 'Ошибки в докладе не забываются: профессор, соперник и иностранный гость спросят о них после доклада.', 'На вопросы отвечайте по смыслу правильно и вежливо.', 'Нажмите на любую реплику, чтобы увидеть перевод. Нажмите на слушателя в зале, чтобы узнать, что он любит.'],
     setT: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', rateT: 'Скорость речи', progTalk: 'Доклад', progQA: 'Вопросы', progQ: 'Вопрос', progOf: 'из', spkT: 'Ваш голос', spkF: 'Женский', spkM: 'Мужской',
     modeT: 'Режим', calm: 'Спокойный', calmD: 'Пока вы думаете, время доклада стоит. Зал терпеливее. Для A2–B1.', strict: 'Строгий зал', strictD: 'Время идёт и пока вы думаете. Ошибки стоят дороже.',
-    talkT: 'Доклад', start: 'Выйти на трибуну', best: 'Рекорд',
+    talkT: 'Доклады', start: 'Выйти на трибуну', nextTalk: 'Следующий доклад', checking: 'Проверяем доступ…', needLogin: 'Этот доклад открыт на тарифах Pro, Premium и VIP. Войдите в аккаунт на сайте и откройте игру снова.', needTier: 'Этот доклад открыт на тарифах Pro, Premium и VIP.', toLogin: 'Войти', toTarifs: 'Тарифы', best: 'Рекорд',
     attn: 'Внимание', present: 'В зале', chair: 'Председатель', you: 'Вы', next: 'Дальше →', toQA: 'К вопросам →', toEnd: 'Итоги →',
     better: 'Лучше сказать:', why: 'Почему', listen: 'Слушайте…', qaT: 'Вопрос из зала', gapT: 'Мини-задание',
     endK: 'Доклад окончен', stPresent: 'в зале, было',  stAttn: 'внимание зала', stQA: 'хороших ответов',
@@ -236,12 +246,12 @@ const UI = {
   },
   kk: {
     kicker: 'Doctors Speak · ойын', h1: 'Конференциядағы баяндама',
-    lead: 'Сіз конференцияда клиникалық жағдаймен сөйлейсіз. 6 минут баяндама, сосын залдан сұрақтар. Зал тірі: іш пыстырса, түсініксіз немесе дөрекі болса, адамдар телефонға үңіледі, ұйықтап қалады немесе тұрып кетеді.',
+    lead: 'Сіз конференцияда клиникалық жағдаймен немесе зерттеумен сөйлейсіз. 6–7 минут баяндама, сосын залдан сұрақтар. Зал тірі: іш пыстырса, түсініксіз немесе дөрекі болса, адамдар телефонға үңіледі, ұйықтап қалады немесе тұрып кетеді.',
     howT: 'Қалай ойнау керек',
     how: ['Әр слайдта қалай айтатыныңызды таңдаңыз. Толық айтсаңыз — ұзағырақ: таймерді қадағалаңыз.', 'Баяндамадағы қателер ұмытылмайды: профессор, бәсекелес және шетелдік қонақ олар туралы кейін сұрайды.', 'Сұрақтарға мағынасы дұрыс әрі сыпайы жауап беріңіз.', 'Аудармасын көру үшін кез келген сөйлемді басыңыз. Тыңдаушының не ұнататынын білу үшін оны залда басыңыз.'],
     setT: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', rateT: 'Сөйлеу жылдамдығы', progTalk: 'Баяндама', progQA: 'Сұрақтар', progQ: 'Сұрақ', progOf: '/', spkT: 'Сіздің дауысыңыз', spkF: 'Әйел', spkM: 'Ер',
     modeT: 'Режим', calm: 'Байыпты', calmD: 'Ойланып тұрғанда баяндама уақыты тоқтайды. Зал шыдамдырақ. A2–B1 үшін.', strict: 'Қатал зал', strictD: 'Ойланып тұрғанда да уақыт өтеді. Қателер қымбатқа түседі.',
-    talkT: 'Баяндама', start: 'Мінбеге шығу', best: 'Рекорд',
+    talkT: 'Баяндамалар', start: 'Мінбеге шығу', nextTalk: 'Келесі баяндама', checking: 'Қолжетімділікті тексеріп жатырмыз…', needLogin: 'Бұл баяндама Pro, Premium және VIP тарифтерінде қолжетімді. Сайттағы аккаунтыңызға кіріп, ойынды қайта ашыңыз.', needTier: 'Бұл баяндама Pro, Premium және VIP тарифтерінде қолжетімді.', toLogin: 'Кіру', toTarifs: 'Тарифтер', best: 'Рекорд',
     attn: 'Назар', present: 'Залда', chair: 'Төраға', you: 'Сіз', next: 'Әрі қарай →', toQA: 'Сұрақтарға →', toEnd: 'Қорытынды →',
     better: 'Дұрысы:', why: 'Неге', listen: 'Тыңдаңыз…', qaT: 'Залдан сұрақ', gapT: 'Шағын тапсырма',
     endK: 'Баяндама аяқталды', stPresent: 'залда, басында',  stAttn: 'зал назары', stQA: 'жақсы жауап',
@@ -449,6 +459,7 @@ async function spendTime(sec) {
 
 /* ================= слайды ================= */
 function chartSVG(kind) {
+  if (kind && typeof kind === 'object') return chartData(kind);
   if (kind === 'troponin') {
     const v = [40, 620, 1250, 910, 520, 300, 160, 90];
     const X = i => 50 + i * 50, Y = y => 160 - y / 1400 * 140;
@@ -468,6 +479,60 @@ function chartSVG(kind) {
       <path d="M240 140 Q250 136 256 128" stroke="#E8E8E8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
       <line x1="330" y1="60" x2="276" y2="88" stroke="#F5B700" stroke-width="2"/><text x="334" y="58" font-size="12" font-weight="700" fill="#0B3555">LGE</text>
       <text x="210" y="176" font-size="9" fill="#94A3B8" text-anchor="middle">short axis</text></svg>`;
+  }
+  return '';
+}
+/* общие графики для докладов 2+: bars · flow · table · ci */
+function chartData(c) {
+  const tx = (x, y, str, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 11}" fill="${o.fill || '#475569'}" text-anchor="${o.a || 'middle'}" font-weight="${o.fw || 400}">${esc(String(str))}</text>`;
+  if (c.type === 'bars') {   // { labels, series:[{name, values, color}], max, unit }
+    const n = c.labels.length, m = c.series.length, W = 360 / n, bw = Math.min(46, (W - 18) / m), max = c.max || Math.max(...c.series.flatMap(s => s.values)) * 1.15;
+    const Y = v => 160 - v / max * 132;
+    let h = `<svg viewBox="0 0 420 200"><line x1="44" y1="160" x2="410" y2="160" stroke="#94A3B8"/>`;
+    c.labels.forEach((l, i) => {
+      const x0 = 50 + i * W + (W - bw * m) / 2;
+      c.series.forEach((sr, j) => {
+        const v = sr.values[i], x = x0 + j * bw;
+        h += `<rect x="${x + 2}" y="${Y(v)}" width="${bw - 4}" height="${160 - Y(v)}" rx="3" fill="${sr.color || ['#0077A8', '#F5B700', '#7C4DBA'][j]}"/>` + tx(x + bw / 2, Y(v) - 5, v + (c.unit || ''), { fw: 700, fill: '#0B3555' });
+      });
+      h += tx(50 + i * W + W / 2, 176, l);
+    });
+    if (m > 1) h += c.series.map((sr, j) => `<rect x="${60 + j * 130}" y="186" width="10" height="10" rx="2" fill="${sr.color || ['#0077A8', '#F5B700', '#7C4DBA'][j]}"/>` + tx(74 + j * 130, 195, sr.name, { a: 'start', fs: 10 })).join('');
+    else if (c.xlabel) h += tx(230, 195, c.xlabel, { fs: 10 });
+    return h + '</svg>';
+  }
+  if (c.type === 'flow') {   // { boxes:[text], side:[text|null] }
+    const n = c.boxes.length, H = 180 / n;
+    let h = `<svg viewBox="0 0 420 ${n * H + 10}">`;
+    c.boxes.forEach((b, i) => {
+      const y = 6 + i * H;
+      h += `<rect x="40" y="${y}" width="210" height="${H - 16}" rx="6" fill="#E6F2F8" stroke="#0077A8"/>` + tx(145, y + (H - 16) / 2 + 4, b, { fw: 700, fill: '#0B3555' });
+      if (i < n - 1) h += `<line x1="145" y1="${y + H - 16}" x2="145" y2="${y + H}" stroke="#0077A8" stroke-width="2"/>`;
+      if (c.side && c.side[i]) h += `<line x1="145" y1="${y + H - 8}" x2="270" y2="${y + H - 8}" stroke="#94A3B8" stroke-dasharray="3 3"/><rect x="270" y="${y + H - 20}" width="140" height="24" rx="5" fill="#FFF7E0" stroke="#F5B700"/>` + tx(340, y + H - 4, c.side[i], { fs: 10 });
+    });
+    return h + '</svg>';
+  }
+  if (c.type === 'table') {  // { head:[..], rows:[[..]], hl: rowIndex }
+    const cols = c.head.length, cw = 400 / cols, rh = 26;
+    let h = `<svg viewBox="0 0 420 ${(c.rows.length + 1) * rh + 12}"><rect x="10" y="6" width="400" height="${rh}" rx="4" fill="#0B3555"/>`;
+    c.head.forEach((x, j) => h += tx(10 + cw * j + cw / 2, 6 + rh / 2 + 4, x, { fill: '#fff', fw: 700 }));
+    c.rows.forEach((r, i) => {
+      const y = 6 + (i + 1) * rh;
+      h += `<rect x="10" y="${y}" width="400" height="${rh}" fill="${i === c.hl ? '#FFF7E0' : i % 2 ? '#F8FAFC' : '#fff'}"/>`;
+      r.forEach((x, j) => h += tx(10 + cw * j + cw / 2, y + rh / 2 + 4, x, { fw: j === 0 || i === c.hl ? 700 : 400, fill: '#0B3555' }));
+    });
+    return h + `<rect x="10" y="6" width="400" height="${(c.rows.length + 1) * rh}" rx="4" fill="none" stroke="#CBD5E1"/></svg>`;
+  }
+  if (c.type === 'ci') {     // { rows:[{name, est, lo, hi}], min, max, ref, xlabel }
+    const X = v => 150 + (v - c.min) / (c.max - c.min) * 250, rh = 30;
+    let h = `<svg viewBox="0 0 420 ${c.rows.length * rh + 50}"><line x1="${X(c.ref)}" y1="8" x2="${X(c.ref)}" y2="${c.rows.length * rh + 12}" stroke="#94A3B8" stroke-dasharray="4 3"/>`;
+    c.rows.forEach((r, i) => {
+      const y = 24 + i * rh;
+      h += tx(140, y + 4, r.name, { a: 'end', fw: 700, fill: '#0B3555' }) + `<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="#0077A8" stroke-width="2.5"/><rect x="${X(r.est) - 5}" y="${y - 5}" width="10" height="10" fill="#0077A8"/>` + tx(X(r.hi) + 6, y + 4, `${r.est} (${r.lo}–${r.hi})`, { a: 'start', fs: 9 });
+    });
+    const yb = c.rows.length * rh + 14;
+    h += `<line x1="150" x2="400" y1="${yb}" y2="${yb}" stroke="#94A3B8"/>` + [c.min, c.ref, c.max].map(v => tx(X(v), yb + 14, v, { fs: 10 })).join('') + tx(275, yb + 30, c.xlabel || '', { fs: 10 });
+    return h + '</svg>';
   }
   return '';
 }
@@ -635,7 +700,7 @@ async function doGap(s) {
 function pickQuestions() {
   const qs = G.talk.questions, max = G.over ? 3 : 4;
   const list = qs.filter(q => q.flag && G.flags.has(q.flag)).slice(0, 3);
-  for (const q of qs.filter(q => q.base)) if (list.length < max) list.push(q);
+  for (const q of shuffle(qs.filter(q => q.base))) if (list.length < max) list.push(q);
   if (!G.flags.size && attention() >= 66) list[list.length - 1] = qs.find(q => q.gift);
   return list;
 }
@@ -675,7 +740,8 @@ function finish() {
   const a = attention(), pr = present();
   const score = Math.round(a * 10 + pr * 20 + G.qaGood * 60);
   const rec = score > best(S.talk); if (rec) localStorage.setItem('doklad.best.' + S.talk, score);
-  const verdict = a >= 75 && pr >= G.start - 1 ? t('v1') : a >= 55 ? t('v2') : pr >= G.start * .6 ? t('v3') : t('v4');
+  const errs = G.log.filter(x => x.kind !== 'qa' && x.o.q !== 'good').length;
+  const verdict = a >= 75 && pr >= G.start - 1 && errs <= 1 ? t('v1') : a >= 55 ? t('v2') : pr >= G.start * .6 ? t('v3') : t('v4');
   const R = G.talk.reviews;
   const revs = Object.keys(MAIN).map(id => {
     const p = G.people.find(x => x.id === id), r = R[id];
@@ -701,7 +767,7 @@ function finish() {
     <h2>${esc(t('cheatT'))}</h2><div class="cheat"><h3>${esc(t('cheatTalk'))}</h3>${cheatTalk.map(chunkRow).join('')}${cheatQA.length ? `<h3>${esc(t('cheatQA'))}</h3>${cheatQA.map(chunkRow).join('')}` : ''}</div>
     <h2>${esc(t('proT'))}</h2><button class="big ghost" id="playAll" style="padding:8px 14px;font-size:14px;margin-bottom:8px">${esc(t('playAll'))}</button>
     <div class="pro">${pro.map((x, i) => `<div class="pl" data-i="${i}"><button aria-label="play">▶</button><span>${esc(x)}</span></div>`).join('')}</div>
-    <div class="btns"><button class="big" id="againBtn">${esc(t('again'))}</button><a class="big ghost" href="/" style="text-decoration:none">${esc(t('home'))}</a></div>
+    <div class="btns" id="endBtns"><button class="big" id="againBtn">${esc(t('again'))}</button><a class="big ghost" href="/" style="text-decoration:none">${esc(t('home'))}</a></div>
   </div>`;
   e.classList.add('on'); e.scrollTop = 0;
   e.querySelectorAll('.pl button').forEach(b => b.onclick = () => speak(pro[+b.parentNode.dataset.i], spkVoice()));
@@ -715,11 +781,62 @@ function finish() {
     e.querySelectorAll('.pl').forEach(x => x.classList.remove('on'));
   };
   $('#againBtn').onclick = () => { hush(); startGame(); };
+  finishBtns();
+}
+
+/* ================= доступ к платным докладам =================
+   Доклад 1 открыт всем. Платные (paid: true) — тариф pro и выше с действующей подпиской (как в «Неотложке»). */
+const SB = { url: 'https://jjfkiqmqoscnodcvdktf.supabase.co', key: 'sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ', auth: 'sb-jjfkiqmqoscnodcvdktf-auth-token' };
+const TIER = { standard: 1, pro: 2, premium: 3, vip: 4 };
+const ACC = { state: 'checking', msg: false };
+const isPaid = n => !!(window.DOKLAD_TALKS[n] && window.DOKLAD_TALKS[n].paid);
+const canPlay = n => !!window.DOKLAD_TALKS[n] && (!isPaid(n) || ACC.state === 'paid');
+function loadSB() {
+  return new Promise((ok, no) => {
+    if (window.supabase) return ok();
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = ok; sc.onerror = no;
+    document.head.appendChild(sc);
+  });
+}
+async function checkAccess() {
+  let st = 'guest';
+  try {
+    if (localStorage.getItem(SB.auth)) {
+      await loadSB();
+      const cl = window.supabase.createClient(SB.url, SB.key);
+      const { data } = await cl.auth.getSession();
+      const u = data && data.session && data.session.user;
+      if (u) {
+        const { data: pr } = await cl.from('profiles').select('tier, subscription_expires_at').eq('id', u.id).maybeSingle();
+        const lvl = TIER[String((pr && pr.tier) || 'standard').toLowerCase().trim()] || 1;
+        const exp = pr && pr.subscription_expires_at ? new Date(pr.subscription_expires_at) : null;
+        st = (lvl >= TIER.pro && exp && exp > new Date()) ? 'paid' : 'free';
+      }
+    }
+  } catch (e) { st = 'guest'; }
+  ACC.state = st;
+  if ($('#scrStart').classList.contains('on')) renderStart();
+  if ($('#scrEnd').classList.contains('on')) finishBtns();
+}
+function lockMsg() {
+  if (ACC.state === 'checking') return `<div class="lockmsg">${esc(t('checking'))}</div>`;
+  const login = ACC.state === 'guest';
+  return `<div class="lockmsg">${esc(t(login ? 'needLogin' : 'needTier'))}<div class="lockbtns">${login ? `<a href="/login.html">${esc(t('toLogin'))}</a>` : ''}<a href="/tarifs/">${esc(t('toTarifs'))}</a></div></div>`;
 }
 
 /* ================= старт ================= */
+function finishBtns() {
+  const n = S.talk + 1, box = $('#endBtns');
+  if (!box || !window.DOKLAD_TALKS[n]) return;
+  let b = $('#nextTalkBtn');
+  if (!b) { b = document.createElement('button'); b.className = 'big'; b.id = 'nextTalkBtn'; box.prepend(b); $('#againBtn').classList.add('ghost'); }
+  b.textContent = (canPlay(n) ? '' : '🔒 ') + t('nextTalk');
+  b.onclick = () => { hush(); S.talk = n; save(); if (canPlay(n)) startGame(); else { ACC.msg = true; $('#scrEnd').classList.remove('on'); $('#scrStart').classList.add('on'); renderStart(); } };
+}
 function renderStart() {
-  const talk = window.DOKLAD_TALKS[S.talk];
+  if (!window.DOKLAD_TALKS[S.talk]) S.talk = 1;
+  const nums = Object.keys(window.DOKLAD_TALKS).map(Number).sort((a, b) => a - b);
   $('#scrStart').innerHTML = `<div class="wrap">
     <a class="back" href="/">← ${esc(t('home'))}</a>
     <div class="kicker">${esc(t('kicker'))}</div><h1>${esc(t('h1'))}</h1><p class="lead">${esc(t('lead'))}</p>
@@ -735,16 +852,18 @@ function renderStart() {
     <div class="modes"><button class="mode ${S.mode === 'calm' ? 'on' : ''}" data-mode="calm"><b>${esc(t('calm'))}</b><span>${esc(t('calmD'))}</span></button>
       <button class="mode ${S.mode === 'strict' ? 'on' : ''}" data-mode="strict"><b>${esc(t('strict'))}</b><span>${esc(t('strictD'))}</span></button></div>
     <h2>${esc(t('talkT'))}</h2>
-    <div class="talk"><b>${esc(L2(talk.title))}</b><span>${esc(L2(talk.conf))}</span><i>${esc(talk.en)}</i>${best(S.talk) ? `<span>${esc(t('best'))}: ${best(S.talk)}</span>` : ''}</div>
+    <div class="talks">${nums.map(n => { const k = window.DOKLAD_TALKS[n]; return `<button class="talk ${S.talk === n ? 'on' : ''} ${canPlay(n) ? '' : 'locked'}" data-talk="${n}"><span class="tx"><b>${esc(L2(k.title))}</b><span>${esc(L2(k.conf))}</span><i>${esc(k.en)}</i>${best(n) ? `<span>${esc(t('best'))}: ${best(n)}</span>` : ''}</span>${canPlay(n) ? '' : '<span class="lk">🔒</span>'}</button>`; }).join('')}</div>
+    ${ACC.msg && !canPlay(S.talk) ? lockMsg() : ''}
     <div class="btns"><button class="big" id="startBtn">${esc(t('start'))}</button></div>
   </div>`;
   const sc = $('#scrStart');
   sc.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); topUI(); renderStart(); });
   sc.querySelectorAll('[data-spk]').forEach(b => b.onclick = () => { S.spk = b.dataset.spk; save(); renderStart(); });
+  sc.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { S.talk = +b.dataset.talk; ACC.msg = !canPlay(S.talk); save(); renderStart(); });
   sc.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { S.rate = +b.dataset.rate; save(); renderStart(); });
   sc.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); renderStart(); });
   $('#sVoice').onclick = () => { S.voice = !S.voice; save(); topUI(); renderStart(); };
-  $('#startBtn').onclick = startGame;
+  $('#startBtn').onclick = () => { if (canPlay(S.talk)) startGame(); else { ACC.msg = true; renderStart(); } };
 }
 function topUI() {
   $('#mLbl').textContent = t('attn'); $('#pLbl').textContent = t('present');
@@ -759,7 +878,7 @@ let toastT = null;
 function toast(html, ms) { const e = $('#toast'); e.innerHTML = html; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2500); }
 document.addEventListener('click', e => { const b = e.target.closest('.say'); if (b) { e.stopPropagation(); const v = S.voice; S.voice = true; speak(b.dataset.say, 'ch'); S.voice = v; } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && G && G.nextBtn && document.body.contains(G.nextBtn)) { e.preventDefault(); G.nextBtn.click(); } });
-topUI(); renderStart();
+topUI(); renderStart(); checkAccess();
 </script>
 </body>
 </html>
