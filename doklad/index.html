@@ -93,6 +93,11 @@
   .line.open .tr{display:block}
   .line.q{border-left:4px solid var(--brand)}
   .line.me{border-left:4px solid var(--gold);background:#FFFDF5}
+  .prog{display:flex;align-items:center;gap:8px;margin-bottom:2px;font-size:12px;color:var(--ink-3);font-weight:600}
+  .prog .segs{display:flex;gap:3px;flex:1}
+  .prog .segs i{flex:1;height:6px;border-radius:3px;background:var(--line-2)}
+  .prog .segs i.d{background:var(--brand)} .prog .segs i.c{background:var(--gold)} .prog .segs i.q{background:#E7D9F5} .prog .segs i.q.d{background:#7C4DBA}
+  .prog .segs .gapq{width:6px;flex:none;background:none}
   .task{font-weight:700;color:var(--navy);font-size:15px}
   .task small{display:block;font-weight:500;color:var(--ink-3);font-size:12px}
   .opts{display:flex;flex-direction:column;gap:8px}
@@ -116,6 +121,16 @@
   .fb .why{margin-top:4px;font-size:14px;color:var(--ink-2)}
   .fb .best{margin-top:8px;font-size:14px}
   .fb .best i{color:var(--ink-3);font-style:normal;display:block;font-size:13px}
+  mark{background:#FFE58A;color:inherit;padding:0 2px;border-radius:3px}
+  .chunks{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line-2)}
+  .chunks .ch-h{font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .chunks .sent{font-size:15px;margin-bottom:8px}
+  .ch{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+  .ch b{color:var(--navy)} .ch span{color:var(--ink-3)}
+  .say{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand-bg);color:var(--brand);font-size:10px;margin-top:-1px}
+  .say:hover{background:var(--brand);color:#fff}
+  .cheat{display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+  .cheat h3{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 4px}
   .next{align-self:flex-end;background:var(--brand);color:#fff;font-weight:700;border-radius:10px;padding:10px 18px}
   .next:hover{background:var(--brand-dark)}
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -186,6 +201,7 @@
     <div class="meter"><span class="ml" id="pLbl"></span><span class="mic">👥</span><b id="pVal">26</b></div>
     <div class="clock" id="clock">6:00</div>
     <div class="seg" id="langSeg"><button data-l="ru">РУС</button><button data-l="kk">ҚАЗ</button></div>
+    <button class="tbtn" id="rateBtn" title="Скорость речи"></button>
     <button class="tbtn" id="voiceBtn"></button>
   </div>
   <div class="game" id="game">
@@ -207,7 +223,7 @@ const UI = {
     lead: 'Вы выступаете на конференции с клиническим случаем. 6 минут доклада, потом вопросы из зала. Зал живой: если скучно, непонятно или грубо, люди уходят в телефон, засыпают или встают и уходят.',
     howT: 'Как играть',
     how: ['На каждом слайде выберите, как сказать. Подробно — значит дольше: следите за таймером.', 'Ошибки в докладе не забываются: профессор, соперник и иностранный гость спросят о них после доклада.', 'На вопросы отвечайте по смыслу правильно и вежливо.', 'Нажмите на любую реплику, чтобы увидеть перевод. Нажмите на слушателя в зале, чтобы узнать, что он любит.'],
-    setT: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', spkT: 'Ваш голос', spkF: 'Женский', spkM: 'Мужской',
+    setT: 'Настройки', voiceOn: 'Голос: вкл', voiceOff: 'Голос: выкл', rateT: 'Скорость речи', progTalk: 'Доклад', progQA: 'Вопросы', progQ: 'Вопрос', progOf: 'из', spkT: 'Ваш голос', spkF: 'Женский', spkM: 'Мужской',
     modeT: 'Режим', calm: 'Спокойный', calmD: 'Пока вы думаете, время доклада стоит. Зал терпеливее. Для A2–B1.', strict: 'Строгий зал', strictD: 'Время идёт и пока вы думаете. Ошибки стоят дороже.',
     talkT: 'Доклад', start: 'Выйти на трибуну', best: 'Рекорд',
     attn: 'Внимание', present: 'В зале', chair: 'Председатель', you: 'Вы', next: 'Дальше →', toQA: 'К вопросам →', toEnd: 'Итоги →',
@@ -216,14 +232,14 @@ const UI = {
     v1: 'Блестящий доклад! Зал ваш.', v2: 'Хороший доклад. Есть что отшлифовать.', v3: 'Тяжёлая сессия. Вот что улучшить.', v4: 'Зал почти опустел. Попробуйте ещё раз — ловушки вы уже знаете.',
     revT: 'Что сказали слушатели', mistT: 'Работа над ошибками', noMist: 'Ни одной ошибки. Отличный доклад!', proT: 'Как сказал бы опытный докладчик', playAll: '▶ Прослушать все',
     again: 'Сыграть ещё раз', home: 'На главную сайта', yourA: 'Вы сказали', bestA: 'Лучше', overtime: 'Время вышло: часть слайдов пропущена.',
-    likes: 'Любит', hates: 'Не выносит', newRec: 'Новый рекорд!'
+    likes: 'Любит', hates: 'Не выносит', newRec: 'Новый рекорд!', chunksT: '📌 Запомните', cheatT: 'Шпаргалка: фразы из доклада', cheatTalk: 'Доклад', cheatQA: 'Ответы на вопросы'
   },
   kk: {
     kicker: 'Doctors Speak · ойын', h1: 'Конференциядағы баяндама',
     lead: 'Сіз конференцияда клиникалық жағдаймен сөйлейсіз. 6 минут баяндама, сосын залдан сұрақтар. Зал тірі: іш пыстырса, түсініксіз немесе дөрекі болса, адамдар телефонға үңіледі, ұйықтап қалады немесе тұрып кетеді.',
     howT: 'Қалай ойнау керек',
     how: ['Әр слайдта қалай айтатыныңызды таңдаңыз. Толық айтсаңыз — ұзағырақ: таймерді қадағалаңыз.', 'Баяндамадағы қателер ұмытылмайды: профессор, бәсекелес және шетелдік қонақ олар туралы кейін сұрайды.', 'Сұрақтарға мағынасы дұрыс әрі сыпайы жауап беріңіз.', 'Аудармасын көру үшін кез келген сөйлемді басыңыз. Тыңдаушының не ұнататынын білу үшін оны залда басыңыз.'],
-    setT: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', spkT: 'Сіздің дауысыңыз', spkF: 'Әйел', spkM: 'Ер',
+    setT: 'Баптаулар', voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', rateT: 'Сөйлеу жылдамдығы', progTalk: 'Баяндама', progQA: 'Сұрақтар', progQ: 'Сұрақ', progOf: '/', spkT: 'Сіздің дауысыңыз', spkF: 'Әйел', spkM: 'Ер',
     modeT: 'Режим', calm: 'Байыпты', calmD: 'Ойланып тұрғанда баяндама уақыты тоқтайды. Зал шыдамдырақ. A2–B1 үшін.', strict: 'Қатал зал', strictD: 'Ойланып тұрғанда да уақыт өтеді. Қателер қымбатқа түседі.',
     talkT: 'Баяндама', start: 'Мінбеге шығу', best: 'Рекорд',
     attn: 'Назар', present: 'Залда', chair: 'Төраға', you: 'Сіз', next: 'Әрі қарай →', toQA: 'Сұрақтарға →', toEnd: 'Қорытынды →',
@@ -232,7 +248,7 @@ const UI = {
     v1: 'Керемет баяндама! Зал сіздікі.', v2: 'Жақсы баяндама. Жетілдіретін жері бар.', v3: 'Ауыр сессия. Міне, нені жақсарту керек.', v4: 'Зал босап қалды. Қайта көріңіз — тұзақтарды енді білесіз.',
     revT: 'Тыңдаушылар не деді', mistT: 'Қатемен жұмыс', noMist: 'Бірде-бір қате жоқ. Тамаша баяндама!', proT: 'Тәжірибелі баяндамашы қалай айтар еді', playAll: '▶ Барлығын тыңдау',
     again: 'Қайта ойнау', home: 'Сайттың басты бетіне', yourA: 'Сіз айттыңыз', bestA: 'Дұрысы', overtime: 'Уақыт бітті: кей слайдтар өткізілді.',
-    likes: 'Ұнатады', hates: 'Ұнатпайды', newRec: 'Жаңа рекорд!'
+    likes: 'Ұнатады', hates: 'Ұнатпайды', newRec: 'Жаңа рекорд!', chunksT: '📌 Есте сақтаңыз', cheatT: 'Шпаргалка: баяндамадағы сөз тіркестері', cheatTalk: 'Баяндама', cheatQA: 'Сұрақтарға жауап'
   }
 };
 /* типы ответов: подпись, цвет, как влияет на зал */
@@ -273,7 +289,7 @@ const MAIN = {
 const VOICE_OF = { chair: 'chair', prof: 'prof', guest: 'guest', rival: 'rival', res: 'res', pharma: 'pharma' };
 
 /* ================= настройки ================= */
-const S = Object.assign({ lang: 'ru', voice: true, spk: 'f', mode: 'calm', talk: 1 }, JSON.parse(localStorage.getItem('doklad.s') || '{}'));
+const S = Object.assign({ lang: 'ru', voice: true, spk: 'f', mode: 'calm', talk: 1, rate: 1 }, JSON.parse(localStorage.getItem('doklad.s') || '{}'));
 const save = () => localStorage.setItem('doklad.s', JSON.stringify(S));
 const t = k => UI[S.lang][k];
 const L2 = a => Array.isArray(a) ? a[S.lang === 'kk' ? 1 : 0] : (a && a[S.lang]) || '';
@@ -295,6 +311,7 @@ function speak(text, voice) {
     if (!S.voice || !f) { setTimeout(() => { if (AUD.done === res) { AUD.done = null; res(); } }, S.voice ? 200 : 350); return; }
     if (!AUD.el) AUD.el = new Audio();
     AUD.el.src = 'audio/' + f;
+    AUD.el.playbackRate = S.rate || 1;
     AUD.el.onended = () => { if (AUD.done === res) { AUD.done = null; res(); } };
     AUD.el.play().catch(() => { if (AUD.done === res) { AUD.done = null; res(); } });
   });
@@ -475,6 +492,17 @@ async function chairSays(key) {
   scrollSide();
   await speak(l.en, 'chair');
 }
+function progHTML() {
+  const st = G.talk.steps.length, qn = G.qn || (G.over ? 3 : 4);
+  const inQA = G.phase === 'qa', cur = inQA ? st + (G.qi || 0) : (G.si || 0);
+  let segs = '';
+  for (let i = 0; i < st + qn; i++) {
+    if (i === st) segs += '<i class="gapq"></i>';
+    segs += `<i class="${i >= st ? 'q ' : ''}${i < cur ? 'd' : i === cur ? 'c' : ''}"></i>`;
+  }
+  const lbl = inQA ? `${t('progQ')} ${(G.qi || 0) + 1} ${t('progOf')} ${qn}` : `${t('progTalk')} ${(G.si || 0) + 1} ${t('progOf')} ${st}`;
+  return `<div class="prog"><span>${esc(lbl)}</span><div class="segs">${segs}</div></div>`;
+}
 function fresh(html) { side().innerHTML = (G.carry || '') + html; G.carry = ''; }
 function scrollSide() { const s = side(); s.scrollTop = s.scrollHeight; }
 function waitClick(sel) { return new Promise(r => { const b = $(sel); b.onclick = () => { hush(); r(); }; G.nextBtn = b; }); }
@@ -501,6 +529,7 @@ async function run() {
   for (let i = 0; i < st.length; i++) {
     const s = st[i];
     if (G.over && !s.final) continue;
+    G.si = i;
     if (s.t === 'slide') await doSlide(s); else await doGap(s);
     if (!G.warned && G.time <= 120 && G.time > 0 && i < st.length - 1) { G.warned = true; await chairSays('warn'); }
     if (!G.over && G.time <= 0 && i < st.length - 1 && !st[i + 1].final) {
@@ -535,6 +564,24 @@ function choose(opts) {
     document.onkeydown = e => { const n = +e.key; if (n >= 1 && n <= opts.length) pick(n - 1); };
   });
 }
+function hl(text, chunks) {
+  const marks = [];
+  for (const c of chunks || []) {
+    if (c[0].includes('…')) continue;
+    const i = text.toLowerCase().indexOf(c[0].toLowerCase());
+    if (i >= 0 && !marks.some(m => i < m[1] && i + c[0].length > m[0])) marks.push([i, i + c[0].length]);
+  }
+  marks.sort((a, b) => a[0] - b[0]);
+  let out = '', at = 0;
+  for (const [a, b] of marks) { out += esc(text.slice(at, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; at = b; }
+  return out + esc(text.slice(at));
+}
+const chunkRow = c => `<div class="ch"><button class="say" data-say="${esc(c[0])}" aria-label="play">▶</button><div><b>${esc(c[0])}</b> <span>— ${esc(S.lang === 'kk' ? c[2] : c[1])}</span></div></div>`;
+function chunksHTML(bestO, gap, showSent) {
+  if (!bestO || !bestO.chunks) return '';
+  const sent = gap ? gap : bestO.en;
+  return `<div class="chunks"><div class="ch-h">${esc(t('chunksT'))}</div>${showSent ? `<div class="sent">${hl(sent, bestO.chunks)}</div>` : ''}${bestO.chunks.map(chunkRow).join('')}</div>`;
+}
 function fbHTML(o, bestO, gap) {
   const type = gap ? (o.ok ? 'good' : 'gap') : o.q;
   const c = gap ? (o.ok ? 'good' : 'bad') : ERR[o.q].c;
@@ -542,14 +589,15 @@ function fbHTML(o, bestO, gap) {
   let h = `<div class="fb ${c}"><span class="tag ${c}">${esc(L2(label))}</span>`;
   if (!gap) h += `<span style="color:var(--ink-3);font-size:13px">${esc(L2(o.tr))}</span>`;
   h += `<div class="why">${esc(L2(o.why))}</div>`;
-  if (type !== 'good' && bestO) h += `<div class="best"><b>${esc(t('better'))}</b> ${esc(gap ? bestO.w : bestO.en)}${gap ? '' : `<i>${esc(L2(bestO.tr))}</i>`}</div>`;
+  if (type !== 'good' && bestO) h += `<div class="best"><b>${esc(t('better'))}</b> ${gap ? esc(bestO.w) : hl(bestO.en, bestO.chunks)}${gap ? '' : `<i>${esc(L2(bestO.tr))}</i>`}</div>`;
+  h += chunksHTML(bestO, gap && G.gapFull, type === 'good');
   return h + '</div>';
 }
 
 async function doSlide(s) {
   setScreen(s.slide);
   const opts = shuffle(s.opts);
-  fresh(slideHTML(s.slide) + `<div class="task">${esc(L2(s.task))}</div>` + optsHTML(opts));
+  fresh(progHTML() + slideHTML(s.slide) + `<div class="task">${esc(L2(s.task))}</div>` + optsHTML(opts));
   const { o, b } = await choose(opts);
   const bestO = s.opts.find(x => x.q === 'good');
   b.classList.add(ERR[o.q].c === 'good' ? 'good' : ERR[o.q].c === 'meh' ? 'meh' : 'bad');
@@ -571,12 +619,12 @@ async function doSlide(s) {
 async function doGap(s) {
   const opts = shuffle(s.opts);
   const show = s.show ? `<span class="show">${esc(s.show)}</span>` : '';
-  fresh(`<div class="task">${esc(t('gapT'))}<small>${esc(L2(s.task))}</small></div><div class="gaptext">${show}${esc(s.text)}</div>` + optsHTML(opts, true));
+  fresh(progHTML() + `<div class="task">${esc(t('gapT'))}<small>${esc(L2(s.task))}</small></div><div class="gaptext">${show}${esc(s.text)}</div>` + optsHTML(opts, true));
   const { o, b } = await choose(opts);
   const bestO = s.opts.find(x => x.ok);
   b.classList.add(o.ok ? 'good' : 'bad');
   applyFx(o.ok ? 'good' : 'grammar', o.ok ? { all: 3 } : { guest: -6, crowd: -4, prof: -2 });
-  const full = s.text.replace('___', bestO.w);
+  const full = s.text.replace('___', bestO.w); G.gapFull = full;
   G.log.push({ kind: 'gap', task: s.task, o: { q: o.ok ? 'good' : 'grammar', en: s.text.replace('___', o.w), why: o.why }, best: { en: full } });
   side().insertAdjacentHTML('beforeend', fbHTML(o, bestO, true) + `<button class="next" id="nextBtn">${esc(t('next'))}</button>`);
   scrollSide();
@@ -592,11 +640,11 @@ function pickQuestions() {
   return list;
 }
 async function qa() {
-  const list = pickQuestions();
+  const list = pickQuestions(); G.qn = list.length; G.qi = 0;
   for (const q of list) {
     const asker = G.people.find(p => p.id === q.who);
     asker.g.classList.add('ask');
-    fresh(`<div class="task">${esc(t('qaT'))} · ${esc(MAIN[q.who].name)}</div>` + lineHTML(MAIN[q.who].name, q.en, q.tr, 'q'));
+    fresh(progHTML() + `<div class="task">${esc(t('qaT'))} · ${esc(MAIN[q.who].name)}</div>` + lineHTML(MAIN[q.who].name, q.en, q.tr, 'q'));
     await speak(q.en, q.who);
     const opts = shuffle(q.opts);
     side().insertAdjacentHTML('beforeend', optsHTML(opts));
@@ -604,7 +652,7 @@ async function qa() {
     const { o, b } = await choose(opts);
     const bestO = q.opts.find(x => x.q === 'good');
     b.classList.add(ERR[o.q].c === 'good' ? 'good' : ERR[o.q].c === 'meh' ? 'meh' : 'bad');
-    G.qaN++; if (o.q === 'good') { G.qaGood++; if (q.flag) G.fixed.add(q.flag); }
+    G.qaN++; G.qi++; if (o.q === 'good') { G.qaGood++; if (q.flag) G.fixed.add(q.flag); }
     side().insertAdjacentHTML('beforeend', lineHTML(t('you'), o.en, o.tr, 'me')); scrollSide();
     G.spk.classList.add('talk');
     await speak(o.en, spkVoice());
@@ -638,6 +686,9 @@ function finish() {
     return `<div class="rev"><div class="dot" style="background:${MAIN[id].col}">${MAIN[id].name.split(' ')[1][0]}</div><div><b>${MAIN[id].name} · ${p.v}%</b><div class="en">${esc(l.en)}</div><div class="tr">${esc(L2(l.tr))}</div></div></div>`;
   }).join('');
   const mist = G.log.filter(x => x.o.q !== 'good').map(x => `<div class="mi"><div class="t">${esc(L2(x.task))} · ${esc(L2((ERR[x.o.q] || ERR.grammar).l))}</div><div class="y">✗ ${esc(x.o.en)}</div><div class="g">✓ ${esc(x.best.en)}</div><div class="w">${esc(L2(x.o.why))}</div></div>`).join('');
+  const seen = new Set(), uniq = a => a.filter(c => !c[0].includes('…') && !seen.has(c[0].toLowerCase()) && seen.add(c[0].toLowerCase()));
+  const cheatTalk = uniq(G.talk.steps.flatMap(s => (s.opts.find(o => o.q === 'good' || o.ok).chunks || [])));
+  const cheatQA = uniq(G.log.filter(x => x.kind === 'qa').flatMap(x => x.best.chunks || []));
   const pro = G.talk.steps.map(s => s.t === 'slide' ? s.opts.find(o => o.q === 'good').en : s.text.replace('___', s.opts.find(o => o.ok).w));
   const e = $('#scrEnd');
   e.innerHTML = `<div class="wrap">
@@ -647,6 +698,7 @@ function finish() {
     <p style="margin-top:10px;color:var(--ink-3)">${score}${rec ? ' · ' + esc(t('newRec')) : ''}</p>
     <h2>${esc(t('revT'))}</h2><div class="revs">${revs}</div>
     <h2>${esc(t('mistT'))}</h2><div class="mist">${mist || `<p>${esc(t('noMist'))}</p>`}</div>
+    <h2>${esc(t('cheatT'))}</h2><div class="cheat"><h3>${esc(t('cheatTalk'))}</h3>${cheatTalk.map(chunkRow).join('')}${cheatQA.length ? `<h3>${esc(t('cheatQA'))}</h3>${cheatQA.map(chunkRow).join('')}` : ''}</div>
     <h2>${esc(t('proT'))}</h2><button class="big ghost" id="playAll" style="padding:8px 14px;font-size:14px;margin-bottom:8px">${esc(t('playAll'))}</button>
     <div class="pro">${pro.map((x, i) => `<div class="pl" data-i="${i}"><button aria-label="play">▶</button><span>${esc(x)}</span></div>`).join('')}</div>
     <div class="btns"><button class="big" id="againBtn">${esc(t('again'))}</button><a class="big ghost" href="/" style="text-decoration:none">${esc(t('home'))}</a></div>
@@ -677,6 +729,8 @@ function renderStart() {
       <button class="chip" id="sVoice">${esc(S.voice ? t('voiceOn') : t('voiceOff'))}</button></div>
     <div class="row" style="margin-top:8px;align-items:center"><span style="color:var(--ink-3);font-size:14px">${esc(t('spkT'))}:</span>
       <button class="chip ${S.spk === 'f' ? 'on' : ''}" data-spk="f">${esc(t('spkF'))}</button><button class="chip ${S.spk === 'm' ? 'on' : ''}" data-spk="m">${esc(t('spkM'))}</button></div>
+    <div class="row" style="margin-top:8px;align-items:center"><span style="color:var(--ink-3);font-size:14px">${esc(t('rateT'))}:</span>
+      ${[1, 1.15, 1.3].map(r => `<button class="chip ${(S.rate || 1) === r ? 'on' : ''}" data-rate="${r}">×${r}</button>`).join('')}</div>
     <h2>${esc(t('modeT'))}</h2>
     <div class="modes"><button class="mode ${S.mode === 'calm' ? 'on' : ''}" data-mode="calm"><b>${esc(t('calm'))}</b><span>${esc(t('calmD'))}</span></button>
       <button class="mode ${S.mode === 'strict' ? 'on' : ''}" data-mode="strict"><b>${esc(t('strict'))}</b><span>${esc(t('strictD'))}</span></button></div>
@@ -687,6 +741,7 @@ function renderStart() {
   const sc = $('#scrStart');
   sc.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); topUI(); renderStart(); });
   sc.querySelectorAll('[data-spk]').forEach(b => b.onclick = () => { S.spk = b.dataset.spk; save(); renderStart(); });
+  sc.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { S.rate = +b.dataset.rate; save(); renderStart(); });
   sc.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); renderStart(); });
   $('#sVoice').onclick = () => { S.voice = !S.voice; save(); topUI(); renderStart(); };
   $('#startBtn').onclick = startGame;
@@ -695,11 +750,14 @@ function topUI() {
   $('#mLbl').textContent = t('attn'); $('#pLbl').textContent = t('present');
   $('#langSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === S.lang));
   $('#voiceBtn').textContent = S.voice ? '🔊' : '🔇';
+  $('#rateBtn').textContent = '×' + (S.rate || 1);
 }
 $('#langSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.lang = b.dataset.l; save(); topUI(); if ($('#scrStart').classList.contains('on')) renderStart(); });
+$('#rateBtn').onclick = () => { const r = [1, 1.15, 1.3]; S.rate = r[(r.indexOf(S.rate || 1) + 1) % r.length]; if (AUD.el) AUD.el.playbackRate = S.rate; save(); topUI(); if ($('#scrStart').classList.contains('on')) renderStart(); };
 $('#voiceBtn').onclick = () => { S.voice = !S.voice; if (!S.voice) hush(); save(); topUI(); };
 let toastT = null;
 function toast(html, ms) { const e = $('#toast'); e.innerHTML = html; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2500); }
+document.addEventListener('click', e => { const b = e.target.closest('.say'); if (b) { e.stopPropagation(); const v = S.voice; S.voice = true; speak(b.dataset.say, 'ch'); S.voice = v; } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && G && G.nextBtn && document.body.contains(G.nextBtn)) { e.preventDefault(); G.nextBtn.click(); } });
 topUI(); renderStart();
 </script>

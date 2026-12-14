@@ -36,6 +36,10 @@ for (const talk of Object.values(window.DOKLAD_TALKS)) {
     }
   }
 }
+// полезные выражения — отдельный учебный голос
+for (const talk of Object.values(window.DOKLAD_TALKS))
+  for (const o of [...talk.steps, ...talk.questions].flatMap(x => x.opts))
+    for (const c of o.chunks || []) add('ch', c[0]);
 const list = [...out.values()];
 fs.writeFileSync(path.join(__dirname, 'lines.json'), JSON.stringify(list, null, 1));
 console.log('реплик:', list.length, 'символов:', list.reduce((s, l) => s + l.text.length, 0));

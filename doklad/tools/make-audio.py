@@ -29,6 +29,7 @@ VOICES = {
     'rival':  ('am_onyx', 0.95),    # Dr. Novak
     'res':    ('am_puck', 0.97),    # Dr. Lee
     'pharma': ('af_sky', 0.97),     # Ms. Grant
+    'ch':     ('bf_emma', 0.88),    # полезные выражения, медленно
 }
 FALLBACK = ('am_michael', 0.95)
 
