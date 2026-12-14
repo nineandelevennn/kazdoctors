@@ -116,6 +116,16 @@
   .fb .why{margin-top:4px;font-size:14px;color:var(--ink-2)}
   .fb .best{margin-top:8px;font-size:14px}
   .fb .best i{color:var(--ink-3);font-style:normal;display:block;font-size:13px}
+  mark{background:#FFE58A;color:inherit;padding:0 2px;border-radius:3px}
+  .chunks{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line-2)}
+  .chunks .ch-h{font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .chunks .sent{font-size:15px;margin-bottom:8px}
+  .ch{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+  .ch b{color:var(--navy)} .ch span{color:var(--ink-3)}
+  .say{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand-bg);color:var(--brand);font-size:10px;margin-top:-1px}
+  .say:hover{background:var(--brand);color:#fff}
+  .cheat{display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+  .cheat h3{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 4px}
   .next{align-self:flex-end;background:var(--brand);color:#fff;font-weight:700;border-radius:10px;padding:10px 18px}
   .next:hover{background:var(--brand-dark)}
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -216,7 +226,7 @@ const UI = {
     v1: 'Блестящий доклад! Зал ваш.', v2: 'Хороший доклад. Есть что отшлифовать.', v3: 'Тяжёлая сессия. Вот что улучшить.', v4: 'Зал почти опустел. Попробуйте ещё раз — ловушки вы уже знаете.',
     revT: 'Что сказали слушатели', mistT: 'Работа над ошибками', noMist: 'Ни одной ошибки. Отличный доклад!', proT: 'Как сказал бы опытный докладчик', playAll: '▶ Прослушать все',
     again: 'Сыграть ещё раз', home: 'На главную сайта', yourA: 'Вы сказали', bestA: 'Лучше', overtime: 'Время вышло: часть слайдов пропущена.',
-    likes: 'Любит', hates: 'Не выносит', newRec: 'Новый рекорд!'
+    likes: 'Любит', hates: 'Не выносит', newRec: 'Новый рекорд!', chunksT: '📌 Запомните', cheatT: 'Шпаргалка: фразы из доклада', cheatTalk: 'Доклад', cheatQA: 'Ответы на вопросы'
   },
   kk: {
     kicker: 'Doctors Speak · ойын', h1: 'Конференциядағы баяндама',
@@ -232,7 +242,7 @@ const UI = {
     v1: 'Керемет баяндама! Зал сіздікі.', v2: 'Жақсы баяндама. Жетілдіретін жері бар.', v3: 'Ауыр сессия. Міне, нені жақсарту керек.', v4: 'Зал босап қалды. Қайта көріңіз — тұзақтарды енді білесіз.',
     revT: 'Тыңдаушылар не деді', mistT: 'Қатемен жұмыс', noMist: 'Бірде-бір қате жоқ. Тамаша баяндама!', proT: 'Тәжірибелі баяндамашы қалай айтар еді', playAll: '▶ Барлығын тыңдау',
     again: 'Қайта ойнау', home: 'Сайттың басты бетіне', yourA: 'Сіз айттыңыз', bestA: 'Дұрысы', overtime: 'Уақыт бітті: кей слайдтар өткізілді.',
-    likes: 'Ұнатады', hates: 'Ұнатпайды', newRec: 'Жаңа рекорд!'
+    likes: 'Ұнатады', hates: 'Ұнатпайды', newRec: 'Жаңа рекорд!', chunksT: '📌 Есте сақтаңыз', cheatT: 'Шпаргалка: баяндамадағы сөз тіркестері', cheatTalk: 'Баяндама', cheatQA: 'Сұрақтарға жауап'
   }
 };
 /* типы ответов: подпись, цвет, как влияет на зал */
@@ -535,6 +545,24 @@ function choose(opts) {
     document.onkeydown = e => { const n = +e.key; if (n >= 1 && n <= opts.length) pick(n - 1); };
   });
 }
+function hl(text, chunks) {
+  const marks = [];
+  for (const c of chunks || []) {
+    if (c[0].includes('…')) continue;
+    const i = text.toLowerCase().indexOf(c[0].toLowerCase());
+    if (i >= 0 && !marks.some(m => i < m[1] && i + c[0].length > m[0])) marks.push([i, i + c[0].length]);
+  }
+  marks.sort((a, b) => a[0] - b[0]);
+  let out = '', at = 0;
+  for (const [a, b] of marks) { out += esc(text.slice(at, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; at = b; }
+  return out + esc(text.slice(at));
+}
+const chunkRow = c => `<div class="ch"><button class="say" data-say="${esc(c[0])}" aria-label="play">▶</button><div><b>${esc(c[0])}</b> <span>— ${esc(S.lang === 'kk' ? c[2] : c[1])}</span></div></div>`;
+function chunksHTML(bestO, gap, showSent) {
+  if (!bestO || !bestO.chunks) return '';
+  const sent = gap ? gap : bestO.en;
+  return `<div class="chunks"><div class="ch-h">${esc(t('chunksT'))}</div>${showSent ? `<div class="sent">${hl(sent, bestO.chunks)}</div>` : ''}${bestO.chunks.map(chunkRow).join('')}</div>`;
+}
 function fbHTML(o, bestO, gap) {
   const type = gap ? (o.ok ? 'good' : 'gap') : o.q;
   const c = gap ? (o.ok ? 'good' : 'bad') : ERR[o.q].c;
@@ -542,7 +570,8 @@ function fbHTML(o, bestO, gap) {
   let h = `<div class="fb ${c}"><span class="tag ${c}">${esc(L2(label))}</span>`;
   if (!gap) h += `<span style="color:var(--ink-3);font-size:13px">${esc(L2(o.tr))}</span>`;
   h += `<div class="why">${esc(L2(o.why))}</div>`;
-  if (type !== 'good' && bestO) h += `<div class="best"><b>${esc(t('better'))}</b> ${esc(gap ? bestO.w : bestO.en)}${gap ? '' : `<i>${esc(L2(bestO.tr))}</i>`}</div>`;
+  if (type !== 'good' && bestO) h += `<div class="best"><b>${esc(t('better'))}</b> ${gap ? esc(bestO.w) : hl(bestO.en, bestO.chunks)}${gap ? '' : `<i>${esc(L2(bestO.tr))}</i>`}</div>`;
+  h += chunksHTML(bestO, gap && G.gapFull, type === 'good');
   return h + '</div>';
 }
 
@@ -576,7 +605,7 @@ async function doGap(s) {
   const bestO = s.opts.find(x => x.ok);
   b.classList.add(o.ok ? 'good' : 'bad');
   applyFx(o.ok ? 'good' : 'grammar', o.ok ? { all: 3 } : { guest: -6, crowd: -4, prof: -2 });
-  const full = s.text.replace('___', bestO.w);
+  const full = s.text.replace('___', bestO.w); G.gapFull = full;
   G.log.push({ kind: 'gap', task: s.task, o: { q: o.ok ? 'good' : 'grammar', en: s.text.replace('___', o.w), why: o.why }, best: { en: full } });
   side().insertAdjacentHTML('beforeend', fbHTML(o, bestO, true) + `<button class="next" id="nextBtn">${esc(t('next'))}</button>`);
   scrollSide();
@@ -638,6 +667,9 @@ function finish() {
     return `<div class="rev"><div class="dot" style="background:${MAIN[id].col}">${MAIN[id].name.split(' ')[1][0]}</div><div><b>${MAIN[id].name} · ${p.v}%</b><div class="en">${esc(l.en)}</div><div class="tr">${esc(L2(l.tr))}</div></div></div>`;
   }).join('');
   const mist = G.log.filter(x => x.o.q !== 'good').map(x => `<div class="mi"><div class="t">${esc(L2(x.task))} · ${esc(L2((ERR[x.o.q] || ERR.grammar).l))}</div><div class="y">✗ ${esc(x.o.en)}</div><div class="g">✓ ${esc(x.best.en)}</div><div class="w">${esc(L2(x.o.why))}</div></div>`).join('');
+  const seen = new Set(), uniq = a => a.filter(c => !c[0].includes('…') && !seen.has(c[0].toLowerCase()) && seen.add(c[0].toLowerCase()));
+  const cheatTalk = uniq(G.talk.steps.flatMap(s => (s.opts.find(o => o.q === 'good' || o.ok).chunks || [])));
+  const cheatQA = uniq(G.log.filter(x => x.kind === 'qa').flatMap(x => x.best.chunks || []));
   const pro = G.talk.steps.map(s => s.t === 'slide' ? s.opts.find(o => o.q === 'good').en : s.text.replace('___', s.opts.find(o => o.ok).w));
   const e = $('#scrEnd');
   e.innerHTML = `<div class="wrap">
@@ -647,6 +679,7 @@ function finish() {
     <p style="margin-top:10px;color:var(--ink-3)">${score}${rec ? ' · ' + esc(t('newRec')) : ''}</p>
     <h2>${esc(t('revT'))}</h2><div class="revs">${revs}</div>
     <h2>${esc(t('mistT'))}</h2><div class="mist">${mist || `<p>${esc(t('noMist'))}</p>`}</div>
+    <h2>${esc(t('cheatT'))}</h2><div class="cheat"><h3>${esc(t('cheatTalk'))}</h3>${cheatTalk.map(chunkRow).join('')}${cheatQA.length ? `<h3>${esc(t('cheatQA'))}</h3>${cheatQA.map(chunkRow).join('')}` : ''}</div>
     <h2>${esc(t('proT'))}</h2><button class="big ghost" id="playAll" style="padding:8px 14px;font-size:14px;margin-bottom:8px">${esc(t('playAll'))}</button>
     <div class="pro">${pro.map((x, i) => `<div class="pl" data-i="${i}"><button aria-label="play">▶</button><span>${esc(x)}</span></div>`).join('')}</div>
     <div class="btns"><button class="big" id="againBtn">${esc(t('again'))}</button><a class="big ghost" href="/" style="text-decoration:none">${esc(t('home'))}</a></div>
@@ -700,6 +733,7 @@ $('#langSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.lang
 $('#voiceBtn').onclick = () => { S.voice = !S.voice; if (!S.voice) hush(); save(); topUI(); };
 let toastT = null;
 function toast(html, ms) { const e = $('#toast'); e.innerHTML = html; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2500); }
+document.addEventListener('click', e => { const b = e.target.closest('.say'); if (b) { e.stopPropagation(); const v = S.voice; S.voice = true; speak(b.dataset.say, 'ch'); S.voice = v; } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && G && G.nextBtn && document.body.contains(G.nextBtn)) { e.preventDefault(); G.nextBtn.click(); } });
 topUI(); renderStart();
 </script>
