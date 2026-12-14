@@ -20,7 +20,7 @@ const add = (voice, text) => {
 
 for (const shift of Object.values(window.SMENA_SHIFTS)) {
   for (const p of shift.patients) {
-    const SHARED = ['doc', 'res', 'nurse', 'surg', 'cardio', 'gyn', 'icu', 'gastro', 'neuro'];
+    const SHARED = ['doc', 'res', 'nurse', 'surg', 'cardio', 'gyn', 'icu', 'gastro', 'neuro', 'uro', 'ortho'];
     const vk = who => SHARED.includes(who) ? who : p.id + ':' + who;
     for (const n of p.nodes) {
       if (n.t === 'say') add(vk(n.who), n.en);
