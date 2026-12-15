@@ -364,6 +364,7 @@
 <script src="shift8.js"></script>
 <script src="shift9.js"></script>
 <script src="shift10.js"></script>
+<script src="/assets/path.js?v=1" id="ds-path-js" defer></script>
 <script>
 (() => {
 'use strict';
@@ -1363,6 +1364,12 @@ function endShift() {
   for (const m of G.mistakes) if (m.kind === 'en') for (const r of m.right) dict[r] = (dict[r] || 0) + 1;
   LS.set('dict', dict);
   SFX.done();
+  // «Мой путь»: смена сыграна; победа = звезда за английский + хотя бы одна из двух других
+  try {
+    const enTot = G.enOk + G.enBad, starEn = enTot && G.enOk / enTot >= 0.8;
+    const starPt = G.pts.every(p => !p.icu), starDx = G.pts.every(p => p.closed && p.keyErr === 0);
+    if (window.dsPath) window.dsPath.game('smena', G.shift, !!(starEn && (starPt || starDx)));
+  } catch (e) {}
   showEnd();
 }
 function showEnd(keep) {

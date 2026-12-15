@@ -6,6 +6,7 @@
      view   — ученик открыл страницу
      answer — ответил на вопрос (сам ловит кнопки, которые получают класс correct / wrong)
      result — итог теста / ДЗ / экзамена (страница вызывает window.dsTrack.result(...))
+   Подгружает assets/path.js («Мой путь») и сообщает ему события через window-событие ds:track.
    Ничего не показывает на странице и не мешает её работе: при любой ошибке просто молчит.
    ========================================================================== */
 (function () {
@@ -103,7 +104,13 @@
     send(rows, keepalive);
   }
 
-  function push(row) {
+  function push(row, extra) {
+    // сообщаем странице (assets/path.js отмечает шаги «Моего пути»)
+    try {
+      var d = {}; for (var k in row) d[k] = row[k];
+      if (extra) for (k in extra) d[k] = extra[k];
+      window.dispatchEvent(new CustomEvent("ds:track", { detail: d }));
+    } catch (e) {}
     row.page = page;
     row.device_id = deviceId();
     row.lang = lang();
@@ -114,14 +121,24 @@
 
   // ---- публичные функции для страниц ----
   window.dsTrack = {
-    answer: function (item, correct, answer) {
-      push({ event: "answer", item: cut(item, 300) || null, answer: cut(answer, 200) || null, correct: !!correct });
+    answer: function (item, correct, answer, right) {
+      push({ event: "answer", item: cut(item, 300) || null, answer: cut(answer, 200) || null, correct: !!correct },
+        right ? { back: cut(right, 200) } : null);
     },
     result: function (score, total, item) {
       push({ event: "result", score: score | 0, total: total | 0, item: cut(item, 300) || null });
       flush(true);
     }
   };
+
+  // ---- «Мой путь»: прогрессия ученика (отметки шагов, повтор ошибок) ----
+  try {
+    if (!window.dsPath && !document.getElementById("ds-path-js")) {
+      var ps = document.createElement("script");
+      ps.id = "ds-path-js"; ps.src = "/assets/path.js?v=1"; ps.defer = true;
+      (document.head || document.documentElement).appendChild(ps);
+    }
+  } catch (e) {}
 
   // ---- просмотр страницы ----
   push({ event: "view" });
@@ -162,10 +179,20 @@
       if (s !== null) {
         if (btn.__dsLogged) return;
         btn.__dsLogged = true;
-        window.dsTrack.answer(item, s, text);
+        // при ошибке ищем правильный вариант рядом (подсвечен зелёным) — для колоды «повтор ошибок»
+        var right = null;
+        if (s === false) {
+          var box = btn.parentElement, hops = 0;
+          while (box && hops < 3 && !right) {
+            var c = box.querySelector(".correct");
+            if (c && c !== btn && !c.contains(btn)) right = c.textContent;
+            box = box.parentElement; hops++;
+          }
+        }
+        window.dsTrack.answer(item, s, text, right);
         return;
       }
-      if (++tries < 6) setTimeout(check, 80);
+      if (++tries < 8) setTimeout(check, 80);
     })();
   }, true);
 
@@ -216,7 +243,9 @@
     var m = (f.src || "").match(/player\.vimeo\.com\/video\/(\d+)/);
     if (!m) return null;
     if (!f.__dsVideo || f.__dsVideo.id !== m[1]) {
-      f.__dsVideo = { id: m[1], title: "", watched: 0, maxPct: 0, marks: {}, last: null, playing: false, started: false };
+      var lb = f.closest && f.closest("[data-lesson]");
+      f.__dsVideo = { id: m[1], title: "", watched: 0, maxPct: 0, marks: {}, last: null, playing: false, started: false,
+        lesson: lb && f.closest(".video-embed-box") ? +lb.getAttribute("data-lesson") || null : null };
       videos.push(f.__dsVideo);
     }
     return f.__dsVideo;
@@ -240,7 +269,7 @@
     if (v.marks[k]) return;
     v.marks[k] = true;
     if (k > v.maxPct) v.maxPct = k;
-    push({ event: "video", item: vName(v), answer: k === 100 ? "end" : k + "%", percent: k, seconds: Math.round(v.watched) });
+    push({ event: "video", item: vName(v), answer: k === 100 ? "end" : k + "%", percent: k, seconds: Math.round(v.watched) }, { lesson: v.lesson });
   }
   function vStop(v) {
     if (v.playing) { v.playing = false; videosPlaying = Math.max(0, videosPlaying - 1); }
@@ -272,7 +301,7 @@
     if (d.event === "play") {
       if (!v.playing) { v.playing = true; videosPlaying++; }
       lastAction = Date.now();
-      if (!v.started) { v.started = true; push({ event: "video", item: vName(v), answer: "start", percent: 0 }); }
+      if (!v.started) { v.started = true; push({ event: "video", item: vName(v), answer: "start", percent: 0 }, { lesson: v.lesson }); }
     } else if (d.event === "pause") {
       vStop(v);
     } else if (d.event === "ended") {

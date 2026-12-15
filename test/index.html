@@ -296,6 +296,9 @@
                     </p>
                 </div>
 
+                <!-- «Мой путь»: с чего начать по результату (рисует assets/path.js) -->
+                <div id="dsPathFromTest"></div>
+
                 <!-- Продающий блок с переходом на kazdoctors.com/tarifs -->
                 <div class="bg-gradient-to-br from-[#0077A3] via-[#0093CC] to-[#00A1DE] rounded-3xl p-6 sm:p-8 text-white flex flex-col items-center text-center shadow-xl relative overflow-hidden">
                     <span class="inline-block text-[11px] font-black uppercase tracking-wider px-3.5 py-1 rounded-full bg-kzgold text-slate-900 mb-3 shadow-sm" data-i18n="ctaBadge">
@@ -1286,6 +1289,9 @@
                 } else if (this.score >= 6) {
                     levelBucket = dict.levels.mid;
                 }
+
+                const pathEl = document.getElementById('dsPathFromTest');
+                if (pathEl) pathEl.setAttribute('data-level', this.score >= 10 ? 'high' : this.score >= 6 ? 'mid' : 'low');
 
                 document.getElementById('levelTitle').textContent = levelBucket.title;
                 document.getElementById('levelDescription').textContent = levelBucket.desc;

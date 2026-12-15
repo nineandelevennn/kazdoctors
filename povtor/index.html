@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors Speak — Повтор ошибок</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/ds.css?v=2">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg, #F5F9FE); color: var(--ink, #13243A); font-family: Montserrat, system-ui, sans-serif; }
+    .top { background: var(--sky-700, #0070BF); color: #fff; padding: 14px 16px 22px; }
+    .top-row { max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; opacity: .92; }
+    .lang button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 9px; padding: 6px 10px; font: 800 12px Montserrat, sans-serif; cursor: pointer; }
+    .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
+    .top h1 { max-width: 640px; margin: 14px auto 4px; font-size: 26px; font-weight: 900; }
+    .top p { max-width: 640px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
+    main { max-width: 640px; margin: -10px auto 40px; padding: 0 14px; }
+    .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 22px; padding: 22px 20px; box-shadow: 0 6px 22px rgba(11,79,138,.08); }
+    .cnt { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
+    .bar { height: 7px; background: var(--sky-50, #EAF4FD); border-radius: 6px; overflow: hidden; margin: 8px 0 18px; }
+    .bar i { display: block; height: 100%; background: var(--sky-700, #0070BF); transition: width .3s; }
+    .src { font-size: 12px; color: var(--ink-3, #5A6B80); font-weight: 600; margin-bottom: 8px; }
+    .front { font-size: 20px; font-weight: 800; line-height: 1.35; margin: 0 0 18px; min-height: 54px; }
+    .back-box { background: var(--ok-bg, #E8F5EF); border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; }
+    .back-box .k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ok, #1A7F5A); }
+    .back-box .v { font-size: 18px; font-weight: 800; margin-top: 3px; color: var(--ink, #13243A); }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .b { display: flex; align-items: center; justify-content: center; padding: 15px 12px; border-radius: 14px; border: 0; font: 800 15px Montserrat, sans-serif; cursor: pointer; text-decoration: none; }
+    .b.main { grid-column: 1 / -1; background: var(--sky-700, #0070BF); color: #fff; }
+    .b.no { background: var(--err-bg, #FDECEA); color: var(--err, #B42318); }
+    .b.yes { background: var(--ok-bg, #E8F5EF); color: var(--ok, #1A7F5A); }
+    .b.g { background: var(--sky-50, #EAF4FD); color: var(--sky-900, #0B4F8A); }
+    .rm { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--ink-3, #5A6B80); font: 600 12px Montserrat, sans-serif; text-decoration: underline; cursor: pointer; }
+    .msg { text-align: center; }
+    .msg .big { font-size: 44px; margin-bottom: 6px; }
+    .msg h2 { font-size: 20px; font-weight: 900; margin: 0 0 8px; }
+    .msg p { font-size: 14px; line-height: 1.5; color: var(--ink-2, #33475E); margin: 0 0 16px; }
+    .msg .btns { grid-template-columns: 1fr; }
+    .stat { font-size: 12.5px; color: var(--ink-3, #5A6B80); text-align: center; margin-top: 14px; font-weight: 600; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/path.js?v=1" id="ds-path-js"></script>
+  <script src="/assets/track.js?v=1" defer></script>
+  <script src="/assets/site.js?v=2" defer></script>
+</head>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="/put/" data-t="back">← Мой путь</a>
+      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+    </div>
+    <h1 data-t="title">Повтор ошибок</h1>
+    <p data-t="sub">Вопросы, в которых вы ошиблись в тренажёрах. Каждая карточка возвращается, пока вы её не выучите.</p>
+  </header>
+  <main><div class="panel" id="box"></div><div class="stat" id="stat"></div></main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+  var P = window.dsPath;
+  var T = {
+    ru: { back: "← Мой путь", title: "Повтор ошибок", sub: "Вопросы, в которых вы ошиблись в тренажёрах. Каждая карточка возвращается, пока вы её не выучите.",
+      card: "Карточка", of: "из", show: "Показать ответ", right: "Правильный ответ", knew: "Знал ✓", didnt: "Не знал ✗",
+      rm: "Убрать эту карточку из колоды", from: "Откуда",
+      guestH: "Повтор работает после входа", guestP: "Ошибки из тренажёров собираются в вашу личную колоду, когда вы вошли в аккаунт.", login: "Войти", reg: "Регистрация",
+      emptyH: "На сегодня всё!", emptyP: "Карточек на повтор нет. Ошибайтесь в тренажёрах смело: каждая ошибка станет карточкой и вернётся через день.",
+      doneH: "Повтор на сегодня пройден", doneP: "Знали: {k} из {n}. Карточки, которые вы не знали, вернутся завтра, остальные — через 3, 7, 21 и 60 дней.",
+      toPath: "Вернуться к «Моему пути»", stat: "В колоде: {a} · выучено: {l}", err: "Не удалось загрузить карточки. Проверьте интернет и обновите страницу." },
+    kz: { back: "← Менің жолым", title: "Қателерді қайталау", sub: "Тренажёрларда қателескен сұрақтарыңыз. Әр карточка сіз оны үйренгенше қайта оралады.",
+      card: "Карточка", of: "/", show: "Жауапты көрсету", right: "Дұрыс жауап", knew: "Білдім ✓", didnt: "Білмедім ✗",
+      rm: "Бұл карточканы алып тастау", from: "Қайдан",
+      guestH: "Қайталау аккаунтқа кіргеннен кейін жұмыс істейді", guestP: "Тренажёрлардағы қателер аккаунтқа кірген кезде жеке колодаңызға жиналады.", login: "Кіру", reg: "Тіркелу",
+      emptyH: "Бүгінге болды!", emptyP: "Қайталайтын карточка жоқ. Тренажёрларда батыл қателесіңіз: әр қате карточкаға айналып, ертеңіне оралады.",
+      doneH: "Бүгінгі қайталау аяқталды", doneP: "Білгеніңіз: {n}-ден {k}. Білмеген карточкалар ертең, қалғандары 3, 7, 21 және 60 күннен кейін оралады.",
+      toPath: "«Менің жолыма» оралу", stat: "Колодада: {a} · үйренілді: {l}", err: "Карточкаларды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз." }
+  };
+  function L() { return P.lang(); }
+  function t(k) { return T[L()][k] || T.ru[k]; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var SRC = {};
+  P.STEPS.forEach(function (s) { if (!SRC[s.page]) SRC[s.page] = s; });
+  function srcName(p) { var s = SRC[p]; return s ? P.tx(s) : p; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  var cards = null, i = 0, knew = 0, shown = false, failed = false, totals = null;
+  var box = document.getElementById("box");
+
+  function setLang(l) {
+    try { localStorage.setItem("selected_lang", l); localStorage.setItem("doctors_speak_lang", l); } catch (e) {}
+    document.body.className = document.body.className.replace(/\blang-(ru|kz)\b/g, "").trim() + " lang-" + l;
+    render();
+  }
+  document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-l")); }; });
+
+  function render() {
+    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === L()); });
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    document.getElementById("stat").textContent = totals ? t("stat").replace("{a}", totals.a).replace("{l}", totals.l) : "";
+    if (!P.session()) {
+      box.innerHTML = '<div class="msg"><div class="big">🔐</div><h2>' + t("guestH") + "</h2><p>" + t("guestP") + '</p><div class="btns">' +
+        '<a class="b main" href="/login.html">' + t("login") + '</a><a class="b g" href="/register.html">' + t("reg") + "</a></div></div>";
+      return;
+    }
+    if (failed) { box.innerHTML = '<div class="msg"><p>' + t("err") + "</p></div>"; return; }
+    if (!cards) { box.innerHTML = '<div class="msg"><p>…</p></div>'; return; }
+    if (!cards.length) {
+      box.innerHTML = '<div class="msg"><div class="big">✓</div><h2>' + t("emptyH") + "</h2><p>" + t("emptyP") + '</p><div class="btns"><a class="b main" href="/put/">' + t("toPath") + "</a></div></div>";
+      return;
+    }
+    if (i >= cards.length) {
+      box.innerHTML = '<div class="msg"><div class="big">🎉</div><h2>' + t("doneH") + "</h2><p>" + t("doneP").replace("{k}", knew).replace("{n}", cards.length) + '</p><div class="btns"><a class="b main" href="/put/">' + t("toPath") + "</a></div></div>";
+      return;
+    }
+    var c = cards[i];
+    box.innerHTML = '<div class="cnt"><span>' + t("card") + " " + (i + 1) + " " + t("of") + " " + cards.length + "</span></div>" +
+      '<div class="bar"><i style="width:' + Math.round(i * 100 / cards.length) + '%"></i></div>' +
+      '<div class="src">' + t("from") + ": " + esc(srcName(c.src)) + "</div>" +
+      '<div class="front">' + esc(c.front) + "</div>" +
+      (shown ? '<div class="back-box"><div class="k">' + t("right") + '</div><div class="v">' + esc(c.back) + "</div></div>" +
+        '<div class="btns"><button class="b no" type="button" data-g="0">' + t("didnt") + '</button><button class="b yes" type="button" data-g="1">' + t("knew") + "</button></div>"
+        : '<div class="btns"><button class="b main" type="button" id="show">' + t("show") + "</button></div>") +
+      '<button class="rm" type="button" id="rm">' + t("rm") + "</button>";
+    var sh = document.getElementById("show");
+    if (sh) sh.onclick = function () { shown = true; render(); };
+    box.querySelectorAll("[data-g]").forEach(function (b) {
+      b.onclick = function () {
+        var ok = b.getAttribute("data-g") === "1";
+        if (ok) knew++;
+        P.api("POST", "rpc/review_grade", { p_id: c.id, p_knew: ok }).catch(function () {});
+        i++; shown = false; render();
+      };
+    });
+    document.getElementById("rm").onclick = function () {
+      P.api("DELETE", "review_cards?id=eq." + c.id, null, "return=minimal").catch(function () {});
+      cards.splice(i, 1); shown = false; render();
+    };
+  }
+
+  setLang(P.lang());
+  if (P.session()) P.ready().then(function () {
+    P.api("GET", "review_cards?select=id,front,back,src,box,due&due=lte." + today() + "&order=due.asc,box.asc&limit=20")
+      .then(function (r) { return r.json(); })
+      .then(function (rows) { cards = rows; render(); })
+      .catch(function () { failed = true; render(); });
+    Promise.all([
+      P.api("HEAD", "review_cards?select=id&due=not.is.null", null, "count=exact"),
+      P.api("HEAD", "review_cards?select=id&due=is.null", null, "count=exact")
+    ]).then(function (r) {
+      function n(x) { var m = (x.headers.get("content-range") || "").match(/\/(\d+)/); return m ? +m[1] : 0; }
+      totals = { a: n(r[0]), l: n(r[1]) }; render();
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>
