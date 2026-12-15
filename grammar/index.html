@@ -2721,6 +2721,8 @@
                 list = list.filter(n => n !== lessonNum);
             } else {
                 list.push(lessonNum);
+                // «Мой путь»: шаг «видео и конспект» этого урока
+                try { if (window.dsPath) window.dsPath.mark('1.' + lessonNum + 'a', 'manual'); } catch (e) {}
             }
             localStorage.setItem('ds_completed_grammar_lessons', JSON.stringify(list));
             updateProgressUI();
@@ -2753,6 +2755,20 @@
                 }
             }
         }
+
+        // Ссылка вида /grammar/?lesson=3 (из «Моего пути»): открыть нужный урок
+        function openLessonFromUrl() {
+            const n = +(new URLSearchParams(location.search).get('lesson') || 0);
+            if (!n || n < 1 || n > 15) return;
+            const catBox = document.getElementById('lessonsCategoryBox');
+            if (catBox) catBox.setAttribute('open', 'open');
+            filterLessonsRange('all', document.querySelector('.range-btn'));
+            const group = document.getElementById('lessonGroup' + n);
+            if (!group) return;
+            if (!group.classList.contains('open')) toggleLesson(group.querySelector('.trainer-card'));
+            setTimeout(() => group.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+        }
+        window.addEventListener('load', openLessonFromUrl);
 
         // Быстрый скролл и открытие бесплатного демо-урока №8
         function openDemoLesson8() {

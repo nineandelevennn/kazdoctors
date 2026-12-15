@@ -224,6 +224,7 @@
 <script src="talk2.js"></script>
 <script src="talk3.js"></script>
 <script src="talk4.js"></script>
+<script src="/assets/path.js?v=1" id="ds-path-js" defer></script>
 <script>
 'use strict';
 /* ================= тексты интерфейса ================= */
@@ -740,6 +741,7 @@ function finish() {
   const a = attention(), pr = present();
   const score = Math.round(a * 10 + pr * 20 + G.qaGood * 60);
   const rec = score > best(S.talk); if (rec) localStorage.setItem('doklad.best.' + S.talk, score);
+  try { if (window.dsPath) window.dsPath.game('doklad', S.talk); } catch (e) {} // «Мой путь»: доклад пройден
   const errs = G.log.filter(x => x.kind !== 'qa' && x.o.q !== 'good').length;
   const verdict = a >= 75 && pr >= G.start - 1 && errs <= 1 ? t('v1') : a >= 55 ? t('v2') : pr >= G.start * .6 ? t('v3') : t('v4');
   const R = G.talk.reviews;
