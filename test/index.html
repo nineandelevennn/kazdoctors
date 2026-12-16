@@ -1,1331 +1,444 @@
 <!DOCTYPE html>
-<html lang="ru" class="h-full">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@doctors.speak — Определитель уровня медицинского английского</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        kzblue: {
-                            light: '#EBF8FC',
-                            DEFAULT: '#00A1DE',
-                            dark: '#0077A3',
-                        },
-                        kzgold: {
-                            light: '#FFFBEB',
-                            DEFAULT: '#FFC72C',
-                            dark: '#D9A000',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Montserrat -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background: radial-gradient(circle at top, var(--sky-50) 0%, var(--bg) 60%);
-            -webkit-tap-highlight-color: transparent;
-        }
-        .fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .passage-scroll::-webkit-scrollbar { width: 6px; }
-        .passage-scroll::-webkit-scrollbar-track { background: var(--subtle); border-radius: 8px; }
-        .passage-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 8px; }
-    </style>
-    <link rel="stylesheet" href="/assets/ds.css?v=2">
-    <script src="/assets/track.js?v=1" defer></script>
-    <script src="/assets/site.js?v=2" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors Speak — Тест: что вам подойдёт</title>
+  <meta name="description" content="Тест на 8–10 минут для врачей: какие разделы медицинского английского вам нужны — грамматика, опрос пациента, чтение статей, доклады.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/ds.css?v=2">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg, #F5F9FE); color: var(--ink, #13243A); font-family: Montserrat, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .top { background: var(--sky-700, #0070BF); color: #fff; padding: 14px 16px 22px; }
+    .top-row { max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; opacity: .92; }
+    .lang button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 9px; padding: 6px 10px; font: 800 12px Montserrat, sans-serif; cursor: pointer; }
+    .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
+    .top h1 { max-width: 680px; margin: 14px auto 4px; font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .top p { max-width: 680px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
+    main { max-width: 680px; margin: -10px auto 40px; padding: 0 14px; }
+    .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 22px; padding: 22px 20px; box-shadow: 0 6px 22px rgba(11,79,138,.08); margin: 0 0 14px; }
+    .kick { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
+    .h { font-size: 19px; font-weight: 800; margin: 6px 0 12px; line-height: 1.3; }
+    .p { font-size: 14px; line-height: 1.55; color: var(--ink-2, #33475E); margin: 0 0 12px; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 6px; }
+    .facts div { background: var(--sky-50, #EAF4FD); border-radius: 14px; padding: 10px; font-size: 12px; font-weight: 700; color: var(--sky-900, #0B4F8A); line-height: 1.35; }
+    .facts b { display: block; font-size: 13px; font-weight: 900; margin-bottom: 2px; }
+    @media (max-width: 560px) { .facts { grid-template-columns: 1fr 1fr; } }
+    .lbl { font-size: 13px; font-weight: 800; margin: 16px 0 8px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg button { padding: 13px 12px; border-radius: 14px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; font: 800 14px Montserrat, sans-serif; color: var(--ink, #13243A); cursor: pointer; text-align: left; }
+    .seg button small { display: block; font-weight: 600; font-size: 12px; color: var(--ink-3, #5A6B80); margin-top: 2px; }
+    .seg button.on { border-color: var(--sky-700, #0070BF); background: var(--sky-50, #EAF4FD); }
+    .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 18px; border-radius: 14px; background: var(--sky-700, #0070BF); color: #fff; font: 800 15px Montserrat, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+    .b:disabled { background: var(--line, #DCE7F3); color: var(--ink-3, #5A6B80); cursor: default; }
+    .b.g { background: var(--sky-50, #EAF4FD); color: var(--sky-900, #0B4F8A); }
+    .b.w { width: 100%; margin-top: 18px; }
+    .b.sm { padding: 9px 13px; font-size: 13px; border-radius: 11px; }
+    .linkbtn { background: none; border: 0; color: var(--sky-700, #0070BF); font: 700 13px Montserrat, sans-serif; text-decoration: underline; cursor: pointer; padding: 10px 0 0; }
+    .opts { display: grid; gap: 8px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; font: 700 14.5px/1.4 Montserrat, sans-serif; color: var(--ink, #13243A); cursor: pointer; }
+    .opt:hover { border-color: var(--sky-500, #2BA8F0); }
+    .opt.sel { border-color: var(--sky-700, #0070BF); background: var(--sky-50, #EAF4FD); }
+    .opt.idk { color: var(--ink-3, #5A6B80); font-weight: 600; border-style: dashed; }
+    .prog { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
+    .bar { height: 7px; background: var(--sky-50, #EAF4FD); border-radius: 6px; overflow: hidden; margin: 8px 0 18px; }
+    .bar i { display: block; height: 100%; background: var(--sky-700, #0070BF); transition: width .3s; }
+    .ask { font-size: 14px; font-weight: 700; color: var(--ink-2, #33475E); margin: 0 0 8px; }
+    .en { font-size: 20px; font-weight: 800; line-height: 1.4; margin: 0 0 16px; color: var(--ink, #13243A); }
+    .quote { background: var(--sky-50, #EAF4FD); border-left: 4px solid var(--sky-700, #0070BF); border-radius: 12px; padding: 12px 14px; font-size: 16px; font-weight: 700; font-style: italic; margin: 0 0 16px; line-height: 1.45; }
+    .play { display: flex; align-items: center; gap: 12px; background: var(--sky-50, #EAF4FD); border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; }
+    .play button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--sky-700, #0070BF); color: #fff; font-size: 20px; cursor: pointer; flex: 0 0 52px; }
+    .play button:disabled { background: var(--line-2, #B4C6DA); cursor: default; }
+    .play span { font-size: 13px; font-weight: 700; color: var(--sky-900, #0B4F8A); line-height: 1.4; }
+    .abs { background: #FBFCFE; border: 1.5px solid var(--line, #DCE7F3); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; margin: 0 0 16px; max-height: 260px; overflow: auto; }
+    .abs p { margin: 0 0 6px; }
+    .note { background: var(--sun-50, #FFF8E1); border: 1px solid #F2DB8B; color: var(--sun-ink, #8A6A00); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin: 0 0 14px; line-height: 1.45; }
+    .lvl { font-size: 30px; font-weight: 900; color: var(--sky-900, #0B4F8A); margin: 4px 0 2px; }
+    .row { border-top: 1px solid var(--subtle, #EDF3FB); padding: 14px 0; }
+    .row:first-of-type { border-top: 0; }
+    .rh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rt { font-size: 16px; font-weight: 800; }
+    .pill { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .pill.need { background: var(--err-bg, #FDECEA); color: var(--err, #B42318); }
+    .pill.useful { background: var(--sun-50, #FFF8E1); color: var(--sun-ink, #8A6A00); }
+    .pill.ok { background: var(--ok-bg, #E8F5EF); color: var(--ok, #1A7F5A); }
+    .pill.na { background: var(--subtle, #EDF3FB); color: var(--ink-3, #5A6B80); }
+    .mini { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 12px; font-weight: 700; color: var(--ink-3, #5A6B80); }
+    .mini i { flex: 1; max-width: 160px; height: 7px; background: var(--subtle, #EDF3FB); border-radius: 4px; overflow: hidden; }
+    .mini i b { display: block; height: 100%; background: var(--sky-500, #2BA8F0); }
+    .goal { font-size: 11px; font-weight: 800; color: var(--sky-700, #0070BF); margin-left: 6px; }
+    details.rev summary { cursor: pointer; font-weight: 800; font-size: 15px; }
+    .ri { padding: 10px 0; border-top: 1px solid var(--subtle, #EDF3FB); font-size: 13.5px; line-height: 1.45; }
+    .ri .y { color: var(--err, #B42318); } .ri .r { color: var(--ok, #1A7F5A); font-weight: 700; }
+    .sale { background: var(--sky-900, #0B4F8A); color: #fff; border-radius: 22px; padding: 22px 20px; margin: 0 0 14px; }
+    .sale .h { color: #fff; } .sale .p { color: rgba(255,255,255,.88); }
+    .sale .b { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
+    .hide { display: none !important; }
+  </style>
+  <script src="/assets/path.js?v=1" id="ds-path-js"></script>
+  <script src="/assets/track.js?v=1" defer></script>
+  <script src="/assets/site.js?v=2" defer></script>
 </head>
-<body class="text-slate-800 min-h-full flex flex-col antialiased selection:bg-kzblue selection:text-white">
-
-    <!-- Шапка в стиле @doctors.speak -->
-    <header class="bg-gradient-to-r from-[#0093CC] via-[#00A1DE] to-[#22B8CF] text-white sticky top-0 z-40 shadow-md">
-        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-            <!-- Кнопка Назад на kazdoctors.com -->
-            <a href="https://kazdoctors.com" class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 active:scale-95 border border-white/40 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full transition">
-                <i class="fa-solid fa-arrow-left text-xs"></i>
-                <span data-i18n="backBtn">Назад</span>
-            </a>
-
-            <!-- Бейдж бренда -->
-            <div class="flex items-center gap-2">
-                <span class="font-extrabold tracking-tight text-sm sm:text-base bg-white/20 border border-white/35 px-3.5 py-1.5 rounded-full">
-                    @doctors.speak
-                </span>
-            </div>
-
-            <!-- Переключатель языка (RU / KZ) -->
-            <div class="flex items-center bg-black/15 p-1 rounded-full border border-white/35">
-                <button id="langRuBtn" onclick="app.setLanguage('ru')" class="px-3 py-1 rounded-full text-xs font-extrabold transition-all bg-white text-[#0077A3] shadow-sm">
-                    RU
-                </button>
-                <button id="langKzBtn" onclick="app.setLanguage('kz')" class="px-3 py-1 rounded-full text-xs font-extrabold transition-all text-white/85 hover:text-white">
-                    KZ
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Основной контейнер -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
-
-        <!-- Всплывающее уведомление -->
-        <div id="toastBox" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-bold">
-            <i class="fa-solid fa-circle-exclamation text-kzgold"></i>
-            <span id="toastText"></span>
-        </div>
-
-        <!-- ==================== ЭКРАН 1: СТАРТ ==================== -->
-        <section id="welcomeScreen" class="fade-in bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-9">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-kzgold-light border border-kzgold-dark/30 text-kzgold-dark text-xs font-extrabold uppercase tracking-wide mb-4">
-                <i class="fa-solid fa-bolt"></i>
-                <span data-i18n="welcomeTag">Клиническая диагностика знаний • 7 минут</span>
-            </div>
-
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-3" data-i18n="welcomeTitle">
-                Узнайте свой реальный уровень медицинского английского
-            </h1>
-            <p class="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed mb-7" data-i18n="welcomeDesc">
-                Тест разработан специально для практикующих врачей, резидентов и студентов медвузов. Система выберет 12 вопросов и задач из 4 блоков, чтобы проверить, насколько уверенно Вы готовы читать гайдлайны и общаться с иностранными пациентами.
-            </p>
-
-            <!-- 4 блока проверки -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-7">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 border-l-4 border-l-kzblue flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-kzblue-light text-kzblue-dark flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                        <i class="fa-solid fa-stethoscope text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900" data-i18n="pillar1Title">Терминология (3 вопроса)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium" data-i18n="pillar1Desc">Сложные греко-латинские корни, симптомы и дифдиагностика понятий</p>
-                    </div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 border-l-4 border-l-kzgold flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-kzgold-light text-kzgold-dark flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                        <i class="fa-solid fa-spell-check text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900" data-i18n="pillar2Title">Мед. грамматика (2 вопроса)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium" data-i18n="pillar2Desc">Чтение и речь без ошибок, статьи и клинические протоколы</p>
-                    </div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 border-l-4 border-l-kzgold flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-kzgold-light text-kzgold-dark flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                        <i class="fa-solid fa-user-injured text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900" data-i18n="pillar3Title">Речь пациентов (3 вопроса)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium" data-i18n="pillar3Desc">Разговорные фразы, сленг и жалобы реальных пациентов</p>
-                    </div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 border-l-4 border-l-kzblue flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-kzblue-light text-kzblue-dark flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                        <i class="fa-solid fa-file-Waveform text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900" data-i18n="pillar4Title">Клинические тексты (4 вопроса)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium" data-i18n="pillar4Desc">Детальный разбор историй болезни и статей (требует чтения текста!)</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Правила -->
-            <div class="bg-kzblue-light border border-kzblue/30 rounded-2xl p-4 mb-6 flex items-start gap-3 text-xs text-kzblue-dark font-semibold">
-                <i class="fa-solid fa-clock text-kzblue text-sm mt-0.5"></i>
-                <div class="leading-relaxed" data-i18n="welcomeRules">
-                    <strong>Важно:</strong> На каждый вопрос дается от 45 до 75 секунд. Вопросы и варианты ответов отображаются на выбранном вами языке (RU / KZ), а проверяемые английские фразы и клинические выписки - в оригинале на английском.
-                </div>
-            </div>
-
-            <!-- Форма старта -->
-            <form id="startForm" onsubmit="app.handleStartTest(event)" class="space-y-4">
-                <div>
-                    <label for="userNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2" data-i18n="nameLabel">
-                        Ваше имя *
-                    </label>
-                    <div class="relative">
-                        <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input 
-                            type="text" 
-                            id="userNameInput" 
-                            required 
-                            maxlength="50"
-                            class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-kzblue focus:border-kzblue transition"
-                            placeholder="Например: Доктор Алиев / Алия"
-                        >
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-kzgold to-[#FFD55A] hover:brightness-105 text-slate-900 border border-kzgold-dark font-black text-sm sm:text-base uppercase tracking-wide shadow-md transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
-                    <span data-i18n="startBtn">Начать тестирование</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </form>
-        </section>
-
-        <!-- ==================== ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА ==================== -->
-        <section id="quizScreen" class="hidden fade-in bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
-            
-            <!-- Верхняя панель прогресса -->
-            <div class="bg-slate-900 text-white p-4 sm:px-7 flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span id="questionCounter" class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-xl bg-kzblue text-white">
-                            1 / 12
-                        </span>
-                        <span id="categoryBadge" class="text-xs font-bold text-slate-200 truncate max-w-[190px] sm:max-w-md">
-                            Терминология
-                        </span>
-                    </div>
-
-                    <!-- Таймер вопроса -->
-                    <div class="flex items-center gap-2 bg-slate-800 px-3 py-1 rounded-xl border border-slate-700">
-                        <i class="fa-regular fa-clock text-kzgold text-xs"></i>
-                        <span id="timerText" class="font-mono text-xs sm:text-sm font-extrabold text-white">00:45</span>
-                    </div>
-                </div>
-
-                <!-- Полоса прогресса -->
-                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="wizardProgressBar" class="bg-kzgold h-full transition-all duration-300" style="width: 8.33%"></div>
-                </div>
-            </div>
-
-            <!-- Полоса убывания времени на вопрос -->
-            <div class="w-full bg-slate-100 h-1.5 overflow-hidden">
-                <div id="questionTimerBar" class="bg-kzblue h-full transition-all duration-1000 ease-linear" style="width: 100%"></div>
-            </div>
-
-            <!-- Тело вопроса -->
-            <div class="p-5 sm:p-8">
-                
-                <!-- Блок текста для чтения (показывается только в 4 блоке) -->
-                <div id="readingPassageBox" class="hidden mb-6 bg-kzblue-light/70 border border-kzblue/30 border-l-4 border-l-kzblue rounded-2xl p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-black uppercase tracking-wider text-kzblue-dark flex items-center gap-1.5">
-                            <i class="fa-solid fa-book-medical"></i>
-                            <span data-i18n="readingHeader">Clinical Extract (Read Carefully)</span>
-                        </span>
-                    </div>
-                    <p id="readingPassageText" class="text-xs sm:text-sm text-slate-800 leading-relaxed font-semibold passage-scroll max-h-56 overflow-y-auto pr-1 select-none"></p>
-                </div>
-
-                <!-- Текст вопроса (На РУС или КАЗ в зависимости от выбранного режима) -->
-                <h2 id="questionPrompt" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-6 border-l-4 border-kzgold pl-3.5">
-                    Загрузка вопроса...
-                </h2>
-
-                <!-- Варианты ответов -->
-                <div id="optionsContainer" class="space-y-3 mb-7"></div>
-
-                <!-- Кнопка Далее -->
-                <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-                    <span class="text-xs font-semibold text-slate-400" data-i18n="noBackHint">Ответ фиксируется без возврата</span>
-                    <button id="nextQuestionBtn" onclick="app.submitCurrentAnswer()" disabled class="px-6 py-3.5 rounded-2xl bg-kzblue hover:bg-kzblue-dark disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed shadow-sm">
-                        <span data-i18n="nextBtn">Далее</span>
-                        <i class="fa-solid fa-chevron-right text-xs"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== ЭКРАН 3: РЕЗУЛЬТАТЫ И ПЕРЕХОД НА ТАРИФЫ ==================== -->
-        <section id="resultScreen" class="hidden fade-in space-y-6">
-            
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-9">
-                
-                <!-- Таймер повторного прохождения -->
-                <div id="cooldownBanner" class="mb-6 bg-slate-100 border border-slate-200 rounded-2xl p-3.5 px-4 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-lock text-kzblue-dark"></i>
-                        <span data-i18n="cooldownNotice">Следующая попытка будет доступна через:</span>
-                    </div>
-                    <span id="cooldownTimerDisplay" class="font-mono font-extrabold text-slate-900 bg-white px-3 py-1 rounded-xl border border-slate-200">59:59</span>
-                </div>
-
-                <!-- Заголовок результата -->
-                <div class="text-center max-w-xl mx-auto mb-7">
-                    <span class="inline-block text-xs font-black uppercase tracking-widest text-kzblue bg-kzblue-light px-3 py-1 rounded-full mb-2" data-i18n="resultCompletedTag">Диагностика завершена</span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
-                        <span id="resultUserName">Доктор</span>, <span data-i18n="resultTitleSuffix">ваш разбор готов!</span>
-                    </h2>
-                </div>
-
-                <!-- Блок очков и уровня -->
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch mb-7">
-                    
-                    <!-- Счетчик правильных ответов -->
-                    <div class="md:col-span-5 bg-slate-900 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center border-b-4 border-kzgold">
-                        <div class="w-24 h-24 rounded-full border-4 border-kzgold flex flex-col items-center justify-center mb-3 bg-slate-800">
-                            <span id="scoreFraction" class="text-3xl font-black text-kzgold">0 / 12</span>
-                        </div>
-                        <span class="text-xs font-extrabold text-slate-200 uppercase tracking-wider" data-i18n="correctCountLabel">Правильных ответов</span>
-                        <span id="scorePercentText" class="text-xs text-slate-400 font-semibold mt-1">0% точность</span>
-                    </div>
-
-                    <!-- Описание уровня -->
-                    <div class="md:col-span-7 bg-kzblue-light/60 border border-kzblue/30 border-l-4 border-l-kzblue rounded-2xl p-6 flex flex-col justify-center">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-kzblue-dark mb-1" data-i18n="estimatedLevelLabel">Ваш текущий уровень*</span>
-                        <div id="levelTitle" class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
-                            B1+ — Клинический практик
-                        </div>
-                        <p id="levelDescription" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
-                    </div>
-                </div>
-
-                <!-- Дисклеймер -->
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-7 flex items-start gap-3">
-                    <i class="fa-solid fa-circle-info text-kzblue mt-0.5 text-sm"></i>
-                    <p class="text-xs text-slate-500 font-medium leading-relaxed" data-i18n="disclaimerText">
-                        <strong>Обратите внимание:</strong> Данный тест проверяет приблизительное восприятие клинических текстов, лексики и жалоб пациентов и результат не является официальным уровнем английского языка. Для полной уверенности в разговорной речи на приеме и на международных стажировках, а также при чтении англоязычных источников важна системная практика.
-                    </p>
-                </div>
-
-                <!-- «Мой путь»: с чего начать по результату (рисует assets/path.js) -->
-                <div id="dsPathFromTest"></div>
-
-                <!-- Продающий блок с переходом на kazdoctors.com/tarifs -->
-                <div class="bg-gradient-to-br from-[#0077A3] via-[#0093CC] to-[#00A1DE] rounded-3xl p-6 sm:p-8 text-white flex flex-col items-center text-center shadow-xl relative overflow-hidden">
-                    <span class="inline-block text-[11px] font-black uppercase tracking-wider px-3.5 py-1 rounded-full bg-kzgold text-slate-900 mb-3 shadow-sm" data-i18n="ctaBadge">
-                        Следующий шаг к росту
-                    </span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white max-w-xl leading-tight mb-3" data-i18n="ctaTitle">
-                        Не позволяйте языковому барьеру ограничивать Вашу медицинскую карьеру!
-                    </h3>
-                    <p class="text-xs sm:text-sm text-white/90 max-w-xl font-medium leading-relaxed mb-6" data-i18n="ctaDesc">
-                        Читайте оригинальные гайдлайны, уверенно собирайте анамнез на английском и готовьтесь к стажировкам за рубежом вместе с нашими материалами и занятиями @doctors.speak.
-                    </p>
-
-                    <a href="https://kazdoctors.com/tarifs" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-kzgold to-[#FFD55A] hover:brightness-105 text-slate-900 border-2 border-white/40 font-black text-sm sm:text-base uppercase tracking-wide shadow-lg transition flex items-center justify-center gap-2.5 active:scale-95">
-                        <span data-i18n="ctaBtn">Выбрать тариф и начать обучение</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                    </a>
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Футер -->
-    <div id="ds-footer"></div>
-
-    <!-- ==================== ЛОГИКА И БАЗА ВОПРОСОВ (RU / KZ) ==================== -->
-    <script>
-        /**
-         * ПЕРЕВОДЫ ИНТЕРФЕЙСА (РУССКИЙ И КАЗАХСКИЙ)
-         */
-        const I18N = {
-            ru: {
-                backBtn: "Назад",
-                welcomeTag: "Клиническая диагностика знаний • 7 минут",
-                welcomeTitle: "Узнайте свой реальный уровень медицинского английского",
-                welcomeDesc: "Тест разработан специально для практикующих врачей, резидентов и студентов медвузов. Система случайным образом выберет 12 вопросов и задач из 4 блоков, чтобы проверить, насколько уверенно Вы понимаете статьи, гайдлайны и англоязычных пациентов.",
-                pillar1Title: "Терминология (3 вопроса)",
-                pillar1Desc: "Сложные симптомы, клинические состояния и похожие термины",
-                pillar2Title: "Мед. грамматика (2 вопроса)",
-                pillar2Desc: "Сбор анамнеза без ошибок, выписки и клинические протоколы",
-                pillar3Title: "Речь пациентов (3 вопроса)",
-                pillar3Desc: "Разговорные фразы, идиомы и жалобы реальных пациентов",
-                pillar4Title: "Клинические тексты (4 вопроса)",
-                pillar4Desc: "Детальный разбор выписок и исследований (требует чтения текста!)",
-                welcomeRules: "<strong>Обратите внимание:</strong> На каждый вопрос дается от 45 до 75 секунд. Вопросы задаются на выбранном вами языке (RU / KZ), а проверяемые английские фразы и клинические тексты даются в оригинале.",
-                nameLabel: "Ваше имя или обращение *",
-                namePlaceholder: "Например: Д-р Алиев / Алия",
-                startBtn: "Начать тестирование",
-                readingHeader: "Клинический текст (Внимательно прочитайте перед ответом)",
-                noBackHint: "Ответ фиксируется без возможности возврата",
-                nextBtn: "Далее",
-                finishBtn: "Узнать результат",
-                cooldownNotice: "Повторное прохождение будет доступно через:",
-                resultCompletedTag: "Диагностика завершена",
-                resultTitleSuffix: "Ваш результат готов!",
-                correctCountLabel: "Правильных ответов",
-                accuracySuffix: "% точность",
-                estimatedLevelLabel: "Ориентировочный уровень",
-                disclaimerText: "<strong>Обратите внимание:</strong> Данный тест проверяет приблизительное восприятие клинических текстов, лексики и жалоб пациентов и результат не является официальным уровнем английского языка. Для полной уверенности в разговорной речи на приеме и на международных стажировках, а также при чтении англоязычных источников важна системная практика.",
-                ctaBadge: "Следующий шаг к вашей цели",
-                ctaTitle: "Не позволяйте языковому барьеру тормозить вашу карьеру врача!",
-                ctaDesc: "Читайте международные гайдлайны в оригинале, уверенно опрашивайте пациентов и откройте полный доступ ко всем тренажерам, видеоурокам и занятиям на платформе @doctors.speak.",
-                ctaBtn: "Посмотреть тарифы и прокачать Medical English",
-                footerNote: "Система оценки знаний @doctors.speak",
-                enterNameError: "Пожалуйста, введите Ваше имя перед началом теста.",
-                categories: {
-                    terminology: "Блок 1: Медицинская терминология",
-                    grammar: "Блок 2: Грамматика в клинике",
-                    patient: "Блок 3: Речь и жалобы пациентов",
-                    reading: "Блок 4: Чтение клинических текстов"
-                },
-                levels: {
-                    low: {
-                        title: "A1–A2 — Начальный уровень (Medical Starter)",
-                        desc: "Вы знаете отдельные базовые слова, но путаетесь в похожих клинических терминах, разговорных жалобах пациентов и деталях англоязычных выписок. Вам идеально подойдет пошаговое обучение с нуля по нашей системе тренажеров и уроков."
-                    },
-                    mid: {
-                        title: "B1 — Уверенный базовый (Clinical Practitioner)",
-                        desc: "Хорошая база! Вы улавливаете общий смысл клинических текстов и знаете основную терминологию, но теряете баллы на нюансах грамматики опроса пациента и тонкостях научных статей. Системная практика поможет Вам быстро выйти на уверенный уровень B2/C1."
-                    },
-                    high: {
-                        title: "B2–C1 — Продвинутый уровень (Advanced Clinician)",
-                        desc: "Отличный результат! Вы внимательно читаете клинические выписки, не попадаетесь на уловки в терминах и понимаете идиомы пациентов. Наши продвинутые курсы, speaking club и индивидуальные занятия помогут Вам довести разговорный навык до совершенства."
-                    }
-                }
-            },
-            kz: {
-                backBtn: "Артқа",
-                welcomeTag: "Білімді клиникалық диагностикалау • 7 минут",
-                welcomeTitle: "Медициналық ағылшын тілінің нақты деңгейін анықтаңыз",
-                welcomeDesc: "Тест дәрігерлерге, резиденттерге және медициналық студенттеріне арналған. Жүйе мақалаларды, гайдлайндарды және науқастардың шағымдарын қаншалықты жақсы түсінетініңізді тексеру үшін 4 блоктан кездейсоқ 12 клиникалық тапсырма таңдайды.",
-                pillar1Title: "Терминология (3 сұрақ)",
-                pillar1Desc: "Күрделі симптомдар, клиникалық жағдайлар және ұқсас терминдер",
-                pillar2Title: "Мед. грамматика (2 сұрақ)",
-                pillar2Desc: "Ағылшын тілінің негіздері медициналық контекстте",
-                pillar3Title: "Науқастар тілі (3 сұрақ)",
-                pillar3Desc: "Ауызекі сөз тіркестері, идиомалар және науқастардың шағымдары",
-                pillar4Title: "Клиникалық мәтіндер (4 сұрақ)",
-                pillar4Desc: "Үзінділер мен зерттеулерді талдау (мәтінді мұқият оқуды талап етеді!)",
-                welcomeRules: "<strong>Назар аударыңыз:</strong> Әр сұраққа 45-тен 75 секундқа дейін уақыт беріледі. Сұрақтар сіз таңдаған тілде (KZ / RU) қойылады, ал тексерілетін ағылшынша фразалар мен клиникалық мәтіндер түпнұсқада беріледі.",
-                nameLabel: "Сіздің есіміңіз *",
-                namePlaceholder: "Мысалы: Д-р Әлиев / Әлия",
-                startBtn: "Тестті бастау",
-                readingHeader: "Клиникалық мәтін (Жауап бермес бұрын мұқият оқып шығыңыз)",
-                noBackHint: "Жауап артқа қайту мүмкіндігінсіз бекітіледі",
-                nextBtn: "Келесі",
-                finishBtn: "Нәтижені білу",
-                cooldownNotice: "Тестті қайта тапсыру уақыты:",
-                resultCompletedTag: "Диагностика аяқталды",
-                resultTitleSuffix: "сіздің нәтижеңіз дайын!",
-                correctCountLabel: "Дұрыс жауаптар",
-                accuracySuffix: "% нақтылық",
-                estimatedLevelLabel: "Болжамды деңгейіңіз",
-                disclaimerText: "<strong>Назар аударыңыз:</strong> Бұл нәтиже медициналық лексика мен клиникалық мәтіндерді түсінуіңіздің деңгейін анықтағанмен, Сіздің ресми деңгейіңізді көрсетпейді. Науқастармен және шетелдік әріптестермен еркін сөйлесу үшін, мақалаларды тез түсіну үшін жүйелі тәжірибе қажет.",
-                ctaBadge: "Мақсатыңызға келесі қадам",
-                ctaTitle: "Тіл білмеу дәрігерлік мансабыңызға бөгет болмасын!",
-                ctaDesc: "Халықаралық гайдлайндарды түпнұсқада оқып, науқастардан ағылшынша еркін анамнез жинаңыз. @doctors.speak платформасындағы барлық тренажерлерге, видеосабақтарға және жеке сабақтарға толық доступ алыңыз.",
-                ctaBtn: "Тарифтерді көру және оқуды бастау",
-                footerNote: "@doctors.speak білімді бағалау жүйесі",
-                enterNameError: "Тестті бастамас бұрын есіміңізді енгізіңіз.",
-                categories: {
-                    terminology: "1-блок: Медициналық терминология",
-                    grammar: "2-блок: Клиникалық грамматика",
-                    patient: "3-блок: Науқастардың ауызекі тілі",
-                    reading: "4-блок: Клиникалық мәтіндерді оқу"
-                },
-                levels: {
-                    low: {
-                        title: "A1–A2 — Бастапқы деңгей (Medical Starter)",
-                        desc: "Сіз жекелеген базалық сөздерді білесіз, бірақ ұқсас клиникалық терминдерде, науқастардың ауызекі шағымдарында және ағылшынша үзінділерде қиналасыз. Біздің тренажерлер мен сабақтар арқылы кезең-кезеңімен үйренуді ұсынамыз."
-                    },
-                    mid: {
-                        title: "B1 — Орташа клиникалық деңгей (Clinical Practitioner)",
-                        desc: "Жақсы база! Сіз клиникалық мәтіндердің жалпы мағынасын түсінесіз, бірақ науқастан сұхбат алу грамматикасы мен ғылыми мақалалардың нақты детальдарында қателесесіз. Жүйелі дайындық Сізді B2/C1 деңгейіне оңай шығарады."
-                    },
-                    high: {
-                        title: "B2–C1 — Жоғары деңгей (Advanced Clinician)",
-                        desc: "Керемет нәтиже! Сіз клиникалық үзінділерді мұқият оқисыз, күрделі терминдерді ажырата аласыз және науқастардың идиомаларын жақсы түсінесіз. Біздің speaking club пен жеке сабақтарымыз мінсіз сөйлеуіңізге жеткізуге көмектеседі."
-                    }
-                }
-            }
-        };
-
-        /**
-         * БАНК ВОПРОСОВ (НА РУССКОМ И КАЗАХСКОМ ЯЗЫКАХ С НЕОЧЕВИДНЫМИ ВАРИАНТАМИ ОТВЕТОВ)
-         * В Блоке 4 (reading) вопросы составлены так, что ответить без чтения самого текста невозможно!
-         */
-        const QUESTION_BANK = {
-            // ==================== БЛОК 1: ТЕРМИНОЛОГИЯ ====================
-            terminology: [
-                {
-                    id: "term_1",
-                    prompt: {
-                        ru: "Врач отметил в осмотре симптом «nausea». На что именно жалуется пациент?",
-                        kz: "Дәрігер тексеру кезінде «nausea» симптомын белгіледі. Пациент нақты неге шағымданады?"
-                    },
-                    options: {
-                        ru: [
-                            "Тошнота",
-                            "Рвота",
-                            "Запор",
-                            "Отечность"
-                        ],
-                        kz: [
-                            "Жүрек айну",
-                            "Құсу",
-                            "Іш қату",
-                            "Ісіну"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "term_2",
-                    prompt: {
-                        ru: "Чем отличается «palpation» от «palpitation»?",
-                        kz: "«palpation» мен «palpitation» терминдерінің айырмашылығы неде?"
-                    },
-                    options: {
-                        ru: [
-                            "Palpation — пульпит; Palpitation — осмотр наощупь",
-                            "Palpation — осмотр наощупь; Palpitation — пульпит",
-                            "Palpation — частое сердцебиение; Palpitation — осмотр наощупь",
-                            "Palpation — осмотр наощупь; Palpitation — частое сердцебиение"
-                        ],
-                        kz: [
-                            "Palpation — пульпит; Palpitation — сипап тексеру",
-                            "Palpation — сипап тексеру; Palpitation — пульпит",
-                            "Palpation — жүрек жылдам соғу; Palpitation — сипап тексеру",
-                            "Palpation — сипап тексеру; Palpitation — жүрек жылдам соғу"
-                        ]
-                    },
-                    correct: 3
-                },
-                {
-                    id: "term_3",
-                    prompt: {
-                        ru: "Tension pneumothorax - это",
-                        kz: "Tension pneumothorax - бұл?"
-                    },
-                    options: {
-                        ru: [
-                            "Закрытый пневмоторакс",
-                            "Открытый пневмоторакс",
-                            "Пневмоторакс напряжения",
-                            "Плащевидный пневмоторакс"
-                        ],
-                        kz: [
-                            "Жабық пневмоторакс",
-                            "Ашық пневмоторакс",
-                            "Кернеулі пневмоторакс",
-                            "Шапан тәрізді пневмоторакс"
-                        ]
-                    },
-                    correct: 2
-                },
-                {
-                    id: "term_4",
-                    prompt: {
-                        ru: "Что означает клинический термин «hematemesis», указанный в листе приемного покоя?",
-                        kz: "Қабылдау бөлімінің парағында көрсетілген «hematemesis» клиникалық термині нені білдіреді?"
-                    },
-                    options: {
-                        ru: [
-                            "Рвота кровью",
-                            "Кровохарканье",
-                            "Наличие свежей алой крови в стуле",
-                            "Носовое кровотечение из переднего отдела перегородки"
-                        ],
-                        kz: [
-                            "Қан құсу",
-                            "Қан түкіру",
-                            "Нәжісте алқызыл қанның болуы",
-                            "Мұрын қалқасының алдыңғы бөлігінен қан кету"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "term_5",
-                    prompt: {
-                        ru: "В хирургическом протоколе запланирована операция «cholecystolithotomy». В чем заключается эта процедура?",
-                        kz: "Хирургиялық хаттамада «cholecystolithotomy» отасы жоспарланған. Бұл процедураның мәні неде?"
-                    },
-                    options: {
-                        ru: [
-                            "Рассечение желчного пузыря для удаления камней с сохранением самого органа",
-                            "Полное хирургическое удаление желчного пузыря вместе с конкрементами",
-                            "Дробление камней в общем желчном протоке ультразвуком",
-                            "Наложение соустья между желчным пузырем и двенадцатиперстной кишкой"
-                        ],
-                        kz: [
-                            "Ағзаның өзін сақтай отырып, тастарды алу үшін өт қабын кесу",
-                            "Өт қабын тастармен бірге толық хирургиялық жолмен алып тастау",
-                            "Жалпы өт жолындағы тастарды ультрадыбыспен уату",
-                            "Өт қабы мен он екі елі ішек арасында анастомоз салу"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "term_6",
-                    prompt: {
-                        ru: "При неврологическом осмотре выявлен симптом «diplopia». Что именно беспокоит пациента?",
-                        kz: "Неврологиялық тексеру кезінде «diplopia» симптомы анықталды. Пациентті нақты не мазалайды?"
-                    },
-                    options: {
-                        ru: [
-                            "Двоение одного объекта в глазах",
-                            "Выпадение половины поля зрения на обоих глазах",
-                            "Опущение верхнего века из-за слабости мышцы",
-                            "Непроизвольные ритмичные колебательные движения глазных яблок"
-                        ],
-                        kz: [
-                            "Көзге бір заттың қосарланып көрінуі",
-                            "Екі көзде де көру аймағының жартысының жоғалуы",
-                            "Бұлшықет әлсіздігінен жоғарғы қабақтың салбырап түсуі",
-                            "Көз алмасының еріксіз ырғақты тербелмелі қозғалысы"
-                        ]
-                    },
-                    correct: 0
-                }
-            ],
-
-            // ==================== БЛОК 2: МЕДИЦИНСКАЯ ГРАММАТИКА ====================
-            grammar: [
-                {
-                    id: "gram_1",
-                    prompt: {
-                        ru: "Пациент сидит перед вами на приеме и жалуется на головокружение, которое началось 3 дня назад и продолжается до сих пор. Выберите грамматически безупречный вопрос врача:",
-                        kz: "Пациент қабылдауда отыр және 3 күн бұрын басталып, әлі де жалғасып жатқан бас айналуға шағымданады. Дәрігердің грамматикалық тұрғыдан мінсіз сұрағын таңдаңыз:"
-                    },
-                    options: {
-                        ru: [
-                            "How long have you been experiencing these dizzy spells?",
-                            "Since when are you experiencing these dizzy spells?",
-                            "How long time did you had these dizzy spells?",
-                            "How long do you experience these dizzy spells now?"
-                        ],
-                        kz: [
-                            "How long have you been experiencing these dizzy spells?",
-                            "Since when are you experiencing these dizzy spells?",
-                            "How long time did you had these dizzy spells?",
-                            "How long do you experience these dizzy spells now?"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "gram_2",
-                    prompt: {
-                        ru: "Выберите правильную форму для выписного эпикриза: «До того как бригада скорой помощи прибыла на вызов, пациент уже принял две таблетки нитроглицерина под язык».",
-                        kz: "Шығару эпикризі үшін дұрыс форманы таңдаңыз: «Жедел жәрдем бригадасы келгенге дейін, пациент тіл астына нитроглицериннің екі таблеткасын қабылдап қойған»."
-                    },
-                    options: {
-                        ru: [
-                            "By the time the paramedics arrived, the patient had already taken two sublingual nitroglycerin tablets.",
-                            "When the paramedics arrived, the patient has already took two sublingual nitroglycerin tablets.",
-                            "Before the paramedics were arriving, the patient already takes two sublingual nitroglycerin tablets.",
-                            "By the time the paramedics had arrived, the patient was already taking two sublingual nitroglycerin tablets."
-                        ],
-                        kz: [
-                            "By the time the paramedics arrived, the patient had already taken two sublingual nitroglycerin tablets.",
-                            "When the paramedics arrived, the patient has already took two sublingual nitroglycerin tablets.",
-                            "Before the paramedics were arriving, the patient already takes two sublingual nitroglycerin tablets.",
-                            "By the time the paramedics had arrived, the patient was already taking two sublingual nitroglycerin tablets."
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "gram_3",
-                    prompt: {
-                        ru: "Как грамматически правильно оформить условное предложение в клиническом протоколе: «Если сатурация упадет ниже 90%, немедленно начните оксигенотерапию»?",
-                        kz: "Клиникалық хаттамада шартты сөйлемді грамматикалық тұрғыдан қалай дұрыс жазу керек: «Егер сатурация 90%-дан төмен түссе, дереу оксигенотерапияны бастаңыз»?"
-                    },
-                    options: {
-                        ru: [
-                            "If the oxygen saturation drops below 90%, initiate supplemental oxygen immediately.",
-                            "If the oxygen saturation will drop below 90%, initiate supplemental oxygen immediately.",
-                            "In case the oxygen saturation would drop below 90%, you will initiate supplemental oxygen.",
-                            "Unless the oxygen saturation drops below 90%, initiate supplemental oxygen immediately."
-                        ],
-                        kz: [
-                            "If the oxygen saturation drops below 90%, initiate supplemental oxygen immediately.",
-                            "If the oxygen saturation will drop below 90%, initiate supplemental oxygen immediately.",
-                            "In case the oxygen saturation would drop below 90%, you will initiate supplemental oxygen.",
-                            "Unless the oxygen saturation drops below 90%, initiate supplemental oxygen immediately."
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "gram_4",
-                    prompt: {
-                        ru: "Выберите правильный предлог и герундий для истории болезни: «Пациент поступил в отделение неотложной помощи после того, как потерял сознание на работе».",
-                        kz: "Ауру тарихы үшін дұрыс предлог пен герундийді таңдаңыз: «Пациент жұмысында есінен танып қалғаннан кейін жедел жәрдем бөліміне түсті»."
-                    },
-                    options: {
-                        ru: [
-                            "The patient was admitted to the emergency department after losing consciousness at work.",
-                            "The patient was admitted in the emergency department after lost consciousness at work.",
-                            "The patient admitted to the emergency department after to lose consciousness at work.",
-                            "The patient was admitted at the emergency department after he has lost consciousness at work."
-                        ],
-                        kz: [
-                            "The patient was admitted to the emergency department after losing consciousness at work.",
-                            "The patient was admitted in the emergency department after lost consciousness at work.",
-                            "The patient admitted to the emergency department after to lose consciousness at work.",
-                            "The patient was admitted at the emergency department after he has lost consciousness at work."
-                        ]
-                    },
-                    correct: 0
-                }
-            ],
-
-            // ==================== БЛОК 3: РЕЧЬ ПАЦИЕНТОВ (ИДИОМЫ И ЖАЛОБЫ) ====================
-            patient: [
-                {
-                    id: "pat_1",
-                    prompt: {
-                        ru: "На приеме пациентка говорит: «Doctor, my ankle has completely ballooned up since yesterday». Что она имеет в виду?",
-                        kz: "Қабылдауда пациент: «Doctor, my ankle has completely ballooned up since yesterday» дейді. Ол нені меңзеп тұр?"
-                    },
-                    options: {
-                        ru: [
-                            "В области голеностопа появился сильный отек",
-                            "Сустав полностью заклинило и он не сгибается",
-                            "В области лодыжки ощущается резкая пульсирующая боль",
-                            "Кожа над суставом покраснела и покрылась пузырями"
-                        ],
-                        kz: [
-                            "Тобық аймағы қатты ісініп кетті",
-                            "Буын толығымен сіресіп қалды және бүгілмейді",
-                            "Тобық аймағында өткір солқылдаған ауырсыну сезіледі",
-                            "Буын үстіндегі тері қызарып, күлдіреп кетті"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "pat_2",
-                    prompt: {
-                        ru: "Пациент жалуется гастроэнтерологу: «I’ve been feeling really stopped up for almost a week». Какой симптом он описывает?",
-                        kz: "Пациент гастроэнтерологқа шағымданады: «I’ve been feeling really stopped up for almost a week». Ол қандай симптомды сипаттап отыр?"
-                    },
-                    options: {
-                        ru: [
-                            "Запор",
-                            "Чувство раннего насыщения после пары ложек еды",
-                            "Затруднение прохождения твердой пищи по пищеводу",
-                            "Заложенность носа и отек пазух"
-                        ],
-                        kz: [
-                            "Іш қату",
-                            "Аздаған тамақтан кейін тез тою сезімі",
-                            "Қатты тамақтың өңеш арқылы өтуінің қиындауы",
-                            "Мұрынның бітелуі және қуыстардың ісінуі"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "pat_3",
-                    prompt: {
-                        ru: "Пожилой британский пациент говорит: «I’ve been having some trouble with my waterworks lately, especially at night». О какой системе органов идет речь?",
-                        kz: "Егде жастағы британдық пациент: «I’ve been having some trouble with my waterworks lately, especially at night» дейді. Қай ағзалар жүйесі туралы айтылып тұр?"
-                    },
-                    options: {
-                        ru: [
-                            "Мочевыделительная система",
-                            "Слезоотделительная система",
-                            "Сердечно-сосудистая система",
-                            "Вегетативная нервная система"
-                        ],
-                        kz: [
-                            "Зәр шығару жүйесі",
-                            "Көз жасы жүйесі",
-                            "Жүрек-қан тамырлары жүйесі",
-                            "Вегетативті жүйке жүйесі"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "pat_4",
-                    prompt: {
-                        ru: "Пациент говорит: «I stood up too quickly from the couch and suddenly blacked out for a few seconds». Какой медицинский термин соответствует фразе «blacked out»?",
-                        kz: "Пациент: «I stood up too quickly from the couch and suddenly blacked out for a few seconds» дейді. «Blacked out» тіркесіне қай медициналық термин сәйкес келеді?"
-                    },
-                    options: {
-                        ru: [
-                            "Syncope",
-                            "Scotoma",
-                            "Vertigo",
-                            "Transient global amnesia"
-                        ],
-                        kz: [
-                            "Syncope",
-                            "Scotoma",
-                            "Vertigo",
-                            "Transient global amnesia"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "pat_5",
-                    prompt: {
-                        ru: "Мама на педиатрическом приеме говорит: «My son has been feeling under the weather and threw up twice this morning». Что произошло с ребенком?",
-                        kz: "Педиатр қабылдауында анасы: «My son has been feeling under the weather and threw up twice this morning» дейді. Балаға не болды?"
-                    },
-                    options: {
-                        ru: [
-                            "Он чувствовал общее недомогание, и утром его дважды вырвало",
-                            "Он переохладился на улице, и утром у него дважды поднялась температура",
-                            "У него началась сезонная аллергия с двумя приступами удушья",
-                            "Он плохо спал из-за погоды и дважды падал в обморок утром"
-                        ],
-                        kz: [
-                            "Ол өзін жайсыз сезінді және таңертең екі рет құсты",
-                            "Ол далада тоңып қалды және таңертең дене қызуы екі рет көтерілді",
-                            "Онда маусымдық аллергия басталып, таңертең екі рет тұншығу ұстамасы болды",
-                            "Ауа райына байланысты нашар ұйықтап, таңертең екі рет есінен танды"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "pat_6",
-                    prompt: {
-                        ru: "Пациентка описывает боль: «I have pins and needles in my fingertips that shoot up my wrist». Как это переводится на клинический язык?",
-                        kz: "Пациент ауырсынуды былай сипаттайды: «I have pins and needles in my fingertips that shoot up my wrist». Бұл клиникалық тілге қалай аударылады?"
-                    },
-                    options: {
-                        ru: [
-                            "Парестезия в кончиках пальцев, простреливающая в запястье",
-                            "Тупая ноющая боль в суставах пальцев, сковывающая движения в кисти",
-                            "Острая жгучая боль под ногтями, усиливающаяся при сгибании локтя",
-                            "Мелкий тремор пальцев рук при попытке удержать мелкие предметы"
-                        ],
-                        kz: [
-                            "Саусақ ұштарындағы білезікке қарай шаншып берілетін парестезия",
-                            "Саусақ буындарындағы қол қозғалысын шектейтін сыздап ауырсыну",
-                            "Тырнақ астындағы шынтақты бүккенде күшейетін ашып ауырсыну",
-                            "Ұсақ заттарды ұстауға тырысқанда саусақтардың дірілдеуі"
-                        ]
-                    },
-                    correct: 0
-                }
-            ],
-
-            // ==================== БЛОК 4: ЧТЕНИЕ КЛИНИЧЕСКИХ ТЕКСТОВ ====================
-            // ВСЕ вопросы требуют обязательного чтения деталей текста (ответить по общим знаниям медицины нельзя!)
-            reading: [
-                {
-                    id: "read_1",
-                    passage: "CASE EXTRACT 1: A 62-year-old female with a history of atrial fibrillation (on apixaban) and osteoarthritis presented to the ED with a 2-day history of melena and progressive exertional fatigue. She denied hematemesis or abdominal pain, though she admitted to taking over-the-counter naproxen twice daily for knee pain over the past three weeks. On arrival, her BP was 96/62 mmHg, HR was 112 bpm, and initial hemoglobin was 7.8 g/dL (down from 12.4 g/dL two months prior). Apixaban and naproxen were immediately withheld, intravenous pantoprazole was initiated, and she received 1 unit of packed red blood cells prior to urgent upper endoscopy.",
-                    prompt: {
-                        ru: "Согласно тексту Case Extract 1, какой препарат пациентка самостоятельно принимала последние три недели, что спровоцировало данное состояние?",
-                        kz: "Case Extract 1 мәтініне сәйкес, пациент соңғы үш апта бойы өз бетінше қандай препарат қабылдап, осы жағдайға себеп болды?"
-                    },
-                    options: {
-                        ru: [
-                            "Безрецептурный напроксен дважды в день из-за боли в колене",
-                            "Двойную дозу апиксабана из-за пропущенных приемов",
-                            "Таблетированный пантопразол без назначения врача",
-                            "Аспирин и клопидогрел для профилактики тромбоза"
-                        ],
-                        kz: [
-                            "Тізе ауырсынуына байланысты күніне екі рет рецептсіз напроксен",
-                            "Уақытылы ішпегендіктен апиксабанның қосарланған дозасын",
-                            "Дәрігердің тағайындауынсыз таблетка түріндегі пантопразолды",
-                            "Тромбоздың алдын алу үшін аспирин мен клопидогрелді"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "read_2",
-                    passage: "CASE EXTRACT 1: A 62-year-old female with a history of atrial fibrillation (on apixaban) and osteoarthritis presented to the ED with a 2-day history of melena and progressive exertional fatigue. She denied hematemesis or abdominal pain, though she admitted to taking over-the-counter naproxen twice daily for knee pain over the past three weeks. On arrival, her BP was 96/62 mmHg, HR was 112 bpm, and initial hemoglobin was 7.8 g/dL (down from 12.4 g/dL two months prior). Apixaban and naproxen were immediately withheld, intravenous pantoprazole was initiated, and she received 1 unit of packed red blood cells prior to urgent upper endoscopy.",
-                    prompt: {
-                        ru: "Какие симптомы пациентка в Case Extract 1 прямо ОТРИЦАЛА при поступлении в приемное отделение?",
-                        kz: "Case Extract 1 мәтінінде пациент қабылдау бөліміне түскен кезде қандай симптомдарды тікелей ЖОҚҚА ШЫҒАРДЫ?"
-                    },
-                    options: {
-                        ru: [
-                            "Рвоту кровью и боль в животе",
-                            "Черный дегтеобразный стул и слабость при нагрузке",
-                            "Боль в коленном суставе и учащенное сердцебиение",
-                            "Головокружение и потерю сознания"
-                        ],
-                        kz: [
-                            "Қан құсуды және іштің ауырсынуын",
-                            "Қара май тәрізді нәжісті және жүктеме кезіндегі шаршауды",
-                            "Тізе буынының ауырсынуын және жүрек соғысының жиілеуін",
-                            "Бас айналуды және естен тануды"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "read_3",
-                    passage: "RESEARCH ABSTRACT 2: In a 24-week multicenter randomized trial, 600 adults with refractory chronic migraine were allocated (2:1) to receive either monthly subcutaneous injections of a novel CGRP-receptor monoclonal antibody (n=400) or matching placebo (n=200). At baseline, patients averaged 16.2 migraine days per month. By week 24, mean monthly migraine days decreased by 6.4 days in the active treatment group compared with 3.8 days in the placebo group (p < 0.001). However, 14% of patients in the active arm experienced injection-site erythema, and 4 patients discontinued treatment early due to severe constipation, whereas no discontinuations occurred in the placebo cohort.",
-                    prompt: {
-                        ru: "Внимательно проверьте данные Research Abstract 2: почему 4 пациента из группы активного препарата досрочно прекратили участие в исследовании?",
-                        kz: "Research Abstract 2 деректерін мұқият тексеріңіз: белсенді препарат тобындағы 4 пациент неліктен зерттеуге қатысуды мерзімінен бұрын тоқтатты?"
-                    },
-                    options: {
-                        ru: [
-                            "Из-за развития выраженного запора",
-                            "Из-за покраснения в месте инъекции, возникшего у 14%",
-                            "Из-за полного отсутствия снижения частоты приступов мигрени",
-                            "Из-за анафилактического шока после первой подкожной инъекции"
-                        ],
-                        kz: [
-                            "Айқын іш қатудың дамуына байланысты",
-                            "14%-ында пайда болған инъекция орнының қызаруына байланысты",
-                            "Мигрень ұстамаларының жиілігі мүлдем төмендемегендіктен",
-                            "Алғашқы тері астына инъекциядан кейінгі анафилактикалық шокқа байланысты"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "read_4",
-                    passage: "RESEARCH ABSTRACT 2: In a 24-week multicenter randomized trial, 600 adults with refractory chronic migraine were allocated (2:1) to receive either monthly subcutaneous injections of a novel CGRP-receptor monoclonal antibody (n=400) or matching placebo (n=200). At baseline, patients averaged 16.2 migraine days per month. By week 24, mean monthly migraine days decreased by 6.4 days in the active treatment group compared with 3.8 days in the placebo group (p < 0.001). However, 14% of patients in the active arm experienced injection-site erythema, and 4 patients discontinued treatment early due to severe constipation, whereas no discontinuations occurred in the placebo cohort.",
-                    prompt: {
-                        ru: "Согласно Research Abstract 2, каков был результат в группе ПЛАЦЕБО к 24-й неделе исследования?",
-                        kz: "Research Abstract 2 мәтініне сәйкес, зерттеудің 24-аптасында ПЛАЦЕБО тобындағы нәтиже қандай болды?"
-                    },
-                    options: {
-                        ru: [
-                            "Среднее число дней с мигренью в месяц сократилось на 3,8 дня, и никто не прервал лечение досрочно",
-                            "Частота мигрени осталась неизменной (16,2 дня в месяц) у всех 200 пациентов",
-                            "Среднее число дней с мигренью снизилось на 6,4 дня, но у 14% появилась эритема",
-                            "Из 200 человек в группе плацебо 4 пациента выбыли из-за побочных эффектов"
-                        ],
-                        kz: [
-                            "Айына мигреньмен ауыратын күндердің орташа саны 3,8 күнге қысқарды және ешкім емді мерзімінен бұрын тоқтатпады",
-                            "Барлық 200 пациентте мигрень жиілігі өзгеріссіз қалды (айына 16,2 күн)",
-                            "Мигрень күндерінің орташа саны 6,4 күнге азайды, бірақ 14%-ында эритема пайда болды",
-                            "Плацебо тобындағы 200 адамның 4-еуі жанама әсерлерге байланысты шығып қалды"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "read_5",
-                    passage: "DISCHARGE NOTE 3: A 45-year-old male was admitted with acute calculous cholecystitis and underwent laparoscopic cholecystectomy within 24 hours. Due to dense pericholecystic adhesions, a surgical drain was placed in the subhepatic space and removed on postoperative day 2 after producing minimal serous output. Although his temperature spiked to 38.2°C on the first night (attributed to basal atelectasis), his WBC count normalized without extending empiric antibiotics beyond the single preoperative dose. He is discharged on day 3 on a regular diet, with advice to avoid lifting weights over 5 kg for 4 weeks.",
-                    prompt: {
-                        ru: "Согласно Discharge Note 3, чем врачи объяснили подъем температуры до 38,2°C у пациента в первую ночь после операции?",
-                        kz: "Discharge Note 3 мәтініне сәйкес, дәрігерлер отадан кейінгі бірінші түнде пациенттің температурасының 38,2°C-қа дейін көтерілуін немен түсіндірді?"
-                    },
-                    options: {
-                        ru: [
-                            "Базальным ателектазом легких, поэтому дополнительные антибиотики не назначались",
-                            "Нагноением в подпеченочном пространстве из-за спаек, потребовавшим установки дренажа",
-                            "Реакцией на предоперационную дозу антибиотика",
-                            "Острым холангитом из-за оставшегося конкремента в протоке"
-                        ],
-                        kz: [
-                            "Өкпенің базальды ателектазымен, сондықтан қосымша антибиотиктер тағайындалмады",
-                            "Дренаж орнатуды талап еткен бауырасты кеңістігіндегі іріңдеумен",
-                            "Ота алдындағы антибиотик дозасына аллергиялық реакциямен",
-                            "Өт жолында қалып қойған тастан туындаған жедел холангитпен"
-                        ]
-                    },
-                    correct: 0
-                },
-                {
-                    id: "read_6",
-                    passage: "DISCHARGE NOTE 3: A 45-year-old male was admitted with acute calculous cholecystitis and underwent laparoscopic cholecystectomy within 24 hours. Due to dense pericholecystic adhesions, a surgical drain was placed in the subhepatic space and removed on postoperative day 2 after producing minimal serous output. Although his temperature spiked to 38.2°C on the first night (attributed to basal atelectasis), his WBC count normalized without extending empiric antibiotics beyond the single preoperative dose. He is discharged on day 3 on a regular diet, with advice to avoid lifting weights over 5 kg for 4 weeks.",
-                    prompt: {
-                        ru: "Какая тактика в отношении антибиотиков и диеты была применена к пациенту согласно Discharge Note 3?",
-                        kz: "Discharge Note 3 мәтініне сәйкес, пациентке антибиотиктер мен диета бойынша қандай тактика қолданылды?"
-                    },
-                    options: {
-                        ru: [
-                            "Он получил только одну дозу антибиотика до операции и выписан на 3-й день с обычным питанием",
-                            "Он получал антибиотики внутривенно все 3 дня и выписан на строгой обезжиренной жидкой диете",
-                            "Ему отменили антибиотики на 2-й день после удаления дренажа и назначили голод на 4 недели",
-                            "Ему продлили курс таблетированных антибиотиков на 4 недели после выписки"
-                        ],
-                        kz: [
-                            "Ол ота алдында антибиотиктің бір ғана дозасын алды және 3-ші күні кәдімгі тамақтану тәртібімен шығарылды",
-                            "Ол 3 күн бойы көктамыр ішіне антибиотиктер алды және қатаң майсыз сұйық диетамен шығарылды",
-                            "Дренажды алғаннан кейін 2-ші күні антибиотиктер тоқтатылды",
-                            "Шығарылғаннан кейін таблеткадағы антибиотиктер курсы 4 аптаға ұзартылды"
-                        ]
-                    },
-                    correct: 0
-                }
-            ]
-        };
-
-        /**
-         * ОСНОВНОЙ КЛАСС ПРИЛОЖЕНИЯ
-         */
-        class MedPlacementApp {
-            constructor() {
-                this.lang = localStorage.getItem('doc_test_lang') || 'ru';
-                this.STORAGE_KEY = 'doctors_speak_test_lock_v2';
-                this.COOLDOWN_MS = 60 * 60 * 1000; // 1 час
-
-                this.userName = '';
-                this.activeQuestions = [];
-                this.currentIndex = 0;
-                this.selectedOptionIndex = null;
-                this.score = 0;
-
-                this.questionTimerInterval = null;
-                this.timeRemaining = 0;
-                this.maxQuestionTime = 45;
-                this.cooldownInterval = null;
-
-                this.init();
-            }
-
-            init() {
-                this.setLanguage(this.lang);
-                this.checkExistingCooldown();
-            }
-
-            shuffleArray(arr) {
-                const copy = [...arr];
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                return copy;
-            }
-
-            setLanguage(langCode) {
-                this.lang = langCode;
-                localStorage.setItem('doc_test_lang', langCode);
-                document.documentElement.lang = langCode === 'kz' ? 'kk' : 'ru';
-
-                const ruBtn = document.getElementById('langRuBtn');
-                const kzBtn = document.getElementById('langKzBtn');
-                if (langCode === 'ru') {
-                    ruBtn.className = "px-3 py-1 rounded-full text-xs font-extrabold transition-all bg-white text-[#0077A3] shadow-sm";
-                    kzBtn.className = "px-3 py-1 rounded-full text-xs font-extrabold transition-all text-white/85 hover:text-white";
-                } else {
-                    kzBtn.className = "px-3 py-1 rounded-full text-xs font-extrabold transition-all bg-white text-[#0077A3] shadow-sm";
-                    ruBtn.className = "px-3 py-1 rounded-full text-xs font-extrabold transition-all text-white/85 hover:text-white";
-                }
-
-                const dict = I18N[this.lang];
-                document.querySelectorAll('[data-i18n]').forEach(el => {
-                    const key = el.getAttribute('data-i18n');
-                    if (dict[key]) {
-                        el.innerHTML = dict[key];
-                    }
-                });
-
-                const nameInput = document.getElementById('userNameInput');
-                if (nameInput) nameInput.placeholder = dict.namePlaceholder;
-
-                if (!document.getElementById('quizScreen').classList.contains('hidden')) {
-                    this.renderCurrentQuestion(false);
-                }
-                if (!document.getElementById('resultScreen').classList.contains('hidden')) {
-                    this.renderSavedResultDetails();
-                }
-            }
-
-            showToast(msg) {
-                const box = document.getElementById('toastBox');
-                const text = document.getElementById('toastText');
-                text.textContent = msg;
-                box.classList.remove('hidden');
-                setTimeout(() => box.classList.add('hidden'), 3500);
-            }
-
-            checkExistingCooldown() {
-                try {
-                    const raw = localStorage.getItem(this.STORAGE_KEY);
-                    if (!raw) return false;
-
-                    const saved = JSON.parse(raw);
-                    const now = Date.now();
-                    if (now - saved.timestamp < this.COOLDOWN_MS) {
-                        this.userName = saved.userName;
-                        this.score = saved.score;
-                        this.showResultScreen(saved.timestamp);
-                        return true;
-                    } else {
-                        localStorage.removeItem(this.STORAGE_KEY);
-                        return false;
-                    }
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            buildRandomTestSession() {
-                const pickRandom = (list, count, categoryKey) => {
-                    const shuffledQuestions = this.shuffleArray(list).slice(0, count);
-                    return shuffledQuestions.map(q => {
-                        const indices = [0, 1, 2, 3];
-                        const shuffledIndices = this.shuffleArray(indices);
-                        return {
-                            id: q.id,
-                            category: categoryKey,
-                            passage: q.passage || null,
-                            prompt: q.prompt,
-                            optionsRu: shuffledIndices.map(i => q.options.ru[i]),
-                            optionsKz: shuffledIndices.map(i => q.options.kz[i]),
-                            correctShuffledIndex: shuffledIndices.indexOf(q.correct)
-                        };
-                    });
-                };
-
-                const termQs = pickRandom(QUESTION_BANK.terminology, 3, 'terminology');
-                const gramQs = pickRandom(QUESTION_BANK.grammar, 2, 'grammar');
-                const patQs  = pickRandom(QUESTION_BANK.patient, 3, 'patient');
-                const readQs = pickRandom(QUESTION_BANK.reading, 4, 'reading');
-
-                this.activeQuestions = [
-                    ...this.shuffleArray([...termQs, ...gramQs, ...patQs]),
-                    ...readQs
-                ];
-            }
-
-            handleStartTest(e) {
-                e.preventDefault();
-                if (this.checkExistingCooldown()) return;
-
-                const input = document.getElementById('userNameInput');
-                const trimmedName = input.value.trim();
-                if (!trimmedName) {
-                    this.showToast(I18N[this.lang].enterNameError);
-                    return;
-                }
-
-                this.userName = trimmedName;
-                this.score = 0;
-                this.currentIndex = 0;
-                this.buildRandomTestSession();
-
-                document.getElementById('welcomeScreen').classList.add('hidden');
-                document.getElementById('resultScreen').classList.add('hidden');
-                document.getElementById('quizScreen').classList.remove('hidden');
-
-                this.renderCurrentQuestion(true);
-            }
-
-            renderCurrentQuestion(resetTimer = true) {
-                const q = this.activeQuestions[this.currentIndex];
-                if (!q) return;
-                const total = this.activeQuestions.length;
-                const dict = I18N[this.lang];
-
-                if (resetTimer) {
-                    this.selectedOptionIndex = null;
-                }
-
-                document.getElementById('questionCounter').textContent = `${this.currentIndex + 1} / ${total}`;
-                document.getElementById('categoryBadge').textContent = dict.categories[q.category];
-                document.getElementById('wizardProgressBar').style.width = `${((this.currentIndex + 1) / total) * 100}%`;
-
-                const nextBtnSpan = document.querySelector('#nextQuestionBtn span');
-                nextBtnSpan.textContent = (this.currentIndex === total - 1) ? dict.finishBtn : dict.nextBtn;
-
-                const passageBox = document.getElementById('readingPassageBox');
-                const passageText = document.getElementById('readingPassageText');
-                if (q.passage) {
-                    passageBox.classList.remove('hidden');
-                    passageText.textContent = q.passage;
-                } else {
-                    passageBox.classList.add('hidden');
-                    passageText.textContent = '';
-                }
-
-                // Вопрос на выбранном языке (RU или KZ)
-                document.getElementById('questionPrompt').textContent = q.prompt[this.lang];
-
-                // Варианты ответа на выбранном языке
-                const currentOptions = this.lang === 'ru' ? q.optionsRu : q.optionsKz;
-                const optionsContainer = document.getElementById('optionsContainer');
-                optionsContainer.innerHTML = '';
-                const letters = ['A', 'B', 'C', 'D'];
-
-                currentOptions.forEach((optText, idx) => {
-                    const isSelected = (this.selectedOptionIndex === idx);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.onclick = () => this.selectOption(idx);
-
-                    if (isSelected) {
-                        btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-kzblue bg-kzblue-light/60 transition-all flex items-center gap-3.5 shadow-sm";
-                        btn.innerHTML = `
-                            <span class="opt-letter w-8 h-8 rounded-xl bg-kzblue text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-                                ${letters[idx]}
-                            </span>
-                            <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${optText}</span>
-                        `;
-                    } else {
-                        btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-kzblue bg-white hover:bg-slate-50 transition-all flex items-center gap-3.5 group";
-                        btn.innerHTML = `
-                            <span class="opt-letter w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-kzblue-light text-slate-600 group-hover:text-kzblue-dark font-extrabold text-xs flex items-center justify-center shrink-0 transition">
-                                ${letters[idx]}
-                            </span>
-                            <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${optText}</span>
-                        `;
-                    }
-                    optionsContainer.appendChild(btn);
-                });
-
-                document.getElementById('nextQuestionBtn').disabled = (this.selectedOptionIndex === null);
-
-                if (resetTimer) {
-                    const durationSec = q.category === 'reading' ? 75 : 45;
-                    this.startQuestionTimer(durationSec);
-                }
-            }
-
-            selectOption(index) {
-                this.selectedOptionIndex = index;
-                this.renderCurrentQuestion(false);
-            }
-
-            startQuestionTimer(seconds) {
-                if (this.questionTimerInterval) clearInterval(this.questionTimerInterval);
-                this.maxQuestionTime = seconds;
-                this.timeRemaining = seconds;
-
-                const timerBar = document.getElementById('questionTimerBar');
-                timerBar.style.transition = 'none';
-                timerBar.style.width = '100%';
-                this.updateTimerDisplay();
-
-                void timerBar.offsetWidth;
-                timerBar.style.transition = 'width 1s linear';
-
-                this.questionTimerInterval = setInterval(() => {
-                    this.timeRemaining--;
-                    this.updateTimerDisplay();
-
-                    const pct = Math.max(0, (this.timeRemaining / this.maxQuestionTime) * 100);
-                    timerBar.style.width = `${pct}%`;
-
-                    if (this.timeRemaining <= 0) {
-                        clearInterval(this.questionTimerInterval);
-                        this.submitCurrentAnswer(true);
-                    }
-                }, 1000);
-            }
-
-            updateTimerDisplay() {
-                const secs = Math.max(0, this.timeRemaining);
-                const mins = Math.floor(secs / 60);
-                const remSecs = secs % 60;
-                const formatted = `${mins.toString().padStart(2, '0')}:${remSecs.toString().padStart(2, '0')}`;
-                const timerText = document.getElementById('timerText');
-                timerText.textContent = formatted;
-                if (secs <= 10) {
-                    timerText.classList.add('text-kzgold');
-                } else {
-                    timerText.classList.remove('text-kzgold');
-                }
-            }
-
-            submitCurrentAnswer(isTimeout = false) {
-                if (this.questionTimerInterval) clearInterval(this.questionTimerInterval);
-
-                const currentQ = this.activeQuestions[this.currentIndex];
-                const isRight = !isTimeout && this.selectedOptionIndex === currentQ.correctShuffledIndex;
-                if (isRight) {
-                    this.score++;
-                }
-                // журнал обучения
-                try {
-                    if (window.dsTrack) {
-                        const qText = currentQ.question || currentQ.q || currentQ.text || currentQ.prompt || (document.getElementById('questionText') || {}).textContent || '';
-                        window.dsTrack.answer((currentQ.id ? currentQ.id + ' · ' : '') + (typeof qText === 'object' ? (qText.ru || qText.en || '') : qText), isRight, isTimeout ? '(время вышло)' : '');
-                    }
-                } catch (e) {}
-
-                if (this.currentIndex < this.activeQuestions.length - 1) {
-                    this.currentIndex++;
-                    this.renderCurrentQuestion(true);
-                } else {
-                    this.finishTest();
-                }
-            }
-
-            finishTest() {
-                const completionTimestamp = Date.now();
-                const payload = {
-                    userName: this.userName,
-                    score: this.score,
-                    total: this.activeQuestions.length,
-                    timestamp: completionTimestamp
-                };
-
-                try {
-                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
-                } catch (e) {}
-                try { if (window.dsTrack) window.dsTrack.result(this.score, this.activeQuestions.length, 'Тест уровня'); } catch (e) {}
-
-                this.showResultScreen(completionTimestamp);
-            }
-
-            showResultScreen(timestamp) {
-                document.getElementById('welcomeScreen').classList.add('hidden');
-                document.getElementById('quizScreen').classList.add('hidden');
-                document.getElementById('resultScreen').classList.remove('hidden');
-
-                this.renderSavedResultDetails();
-                this.startCooldownCountdown(timestamp);
-            }
-
-            renderSavedResultDetails() {
-                const dict = I18N[this.lang];
-                const total = 12;
-                const pct = Math.round((this.score / total) * 100);
-
-                document.getElementById('resultUserName').textContent = this.userName;
-                document.getElementById('scoreFraction').textContent = `${this.score} / ${total}`;
-                document.getElementById('scorePercentText').textContent = `${pct}${dict.accuracySuffix}`;
-
-                let levelBucket = dict.levels.low;
-                if (this.score >= 10) {
-                    levelBucket = dict.levels.high;
-                } else if (this.score >= 6) {
-                    levelBucket = dict.levels.mid;
-                }
-
-                const pathEl = document.getElementById('dsPathFromTest');
-                if (pathEl) pathEl.setAttribute('data-level', this.score >= 10 ? 'high' : this.score >= 6 ? 'mid' : 'low');
-
-                document.getElementById('levelTitle').textContent = levelBucket.title;
-                document.getElementById('levelDescription').textContent = levelBucket.desc;
-            }
-
-            startCooldownCountdown(completionTimestamp) {
-                if (this.cooldownInterval) clearInterval(this.cooldownInterval);
-
-                const updateClock = () => {
-                    const now = Date.now();
-                    const remainingMs = (completionTimestamp + this.COOLDOWN_MS) - now;
-
-                    if (remainingMs <= 0) {
-                        clearInterval(this.cooldownInterval);
-                        localStorage.removeItem(this.STORAGE_KEY);
-                        location.reload();
-                        return;
-                    }
-
-                    const totalSeconds = Math.floor(remainingMs / 1000);
-                    const mins = Math.floor(totalSeconds / 60);
-                    const secs = totalSeconds % 60;
-                    document.getElementById('cooldownTimerDisplay').textContent = 
-                        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-                };
-
-                updateClock();
-                this.cooldownInterval = setInterval(updateClock, 1000);
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            window.app = new MedPlacementApp();
-        });
-    </script>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="/" data-t="back">← На главную</a>
+      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+    </div>
+    <h1 data-t="title">Какие материалы вам подойдут</h1>
+    <p data-t="sub">Тест для врачей: 8–10 минут, без таймера. В конце — ваш примерный уровень и что стоит изучать, а что можно пропустить.</p>
+  </header>
+  <main id="app"></main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+'use strict';
+/* ===================== ВОПРОСЫ ===================== *
+ * Правильный ответ — всегда первый в opts (на экране варианты перемешиваются).
+ * Вариант: строка (одинаковая на обоих языках) или [ru, kz].
+ * Изменили вопросы — проверьте пороги в PARTS. Озвучка: test/tools/make-audio.py */
+var PARTS = {
+  A: { n: 8, cut: [5, 7], ru: "Основа: грамматика и лексика", kz: "Негіз: грамматика және лексика" },
+  B: { n: 6, cut: [4, 5], ru: "Пациент: понять и спросить", kz: "Науқас: түсіну және сұрау" },
+  C: { n: 5, cut: [3, 4], ru: "Статья: чтение абстракта", kz: "Мақала: абстракт оқу" },
+  D: { n: 4, cut: [3, 4], ru: "Доклад на конференции", kz: "Конференциядағы баяндама" }
+};
+var CHOOSE = ["Выберите правильный вариант", "Дұрыс нұсқаны таңдаңыз"];
+var ABSTRACT = [
+  ["Background:", "Hypertension is common among adults in Central Asia, but control rates remain low."],
+  ["Methods:", "We conducted a cross-sectional study of 1,240 adults attending primary care clinics in Almaty. Blood pressure was measured twice, and patients were interviewed about their treatment."],
+  ["Results:", "The prevalence of hypertension was 38%. Of patients receiving treatment, only 29% had controlled blood pressure (<140/90 mm Hg). Poor adherence was associated with uncontrolled hypertension (OR 2.1; 95% CI 1.6–2.8)."],
+  ["Conclusions:", "Hypertension control in primary care is inadequate. Interventions to improve adherence may increase control rates."]
+];
+var Q = [
+  { id: "A1", p: "A", ask: CHOOSE, en: "My name is Aigerim. I ___ a nurse.", opts: ["am", "is", "are", "be"] },
+  { id: "A2", p: "A", ask: ["Врач просит пациента:", "Дәрігер науқасқа:"], en: "Open your ___, please, and say \"ah\".", opts: ["mouth", "eyes", "hand", "knee"] },
+  { id: "A3", p: "A", ask: CHOOSE, en: "Where ___ the pain?", opts: ["is", "are", "do", "does"] },
+  { id: "A4", p: "A", ask: CHOOSE, en: "Yesterday the patient ___ two tablets of paracetamol.", opts: ["took", "takes", "taken", "is taking"] },
+  { id: "A5", p: "A", ask: ["Перед операцией:", "Ота алдында:"], en: "You ___ eat anything after midnight.", opts: ["must not", "don't must", "not must", "mustn't to"] },
+  { id: "A6", p: "A", ask: CHOOSE, en: "The patient ___ chest pain since yesterday morning.", opts: ["has had", "had", "is having", "has"] },
+  { id: "A7", p: "A", ask: CHOOSE, en: "If the fever ___ worse, come back to the clinic.", opts: ["gets", "will get", "got", "getting"] },
+  { id: "A8", p: "A", ask: CHOOSE, en: "The X-ray ___ yesterday, but the results are not ready.", opts: ["was done", "did", "has done", "was doing"] },
+
+  { id: "B1", p: "B", audio: "b1", ask: ["На что жалуется пациент?", "Науқас неге шағымданады?"], en: "I've been feeling dizzy, and I threw up twice this morning.",
+    opts: [["головокружение и рвота", "бас айналу және құсу"], ["головная боль и тошнота", "бас ауруы және жүрек айну"], ["слабость и диарея", "әлсіздік және іш өту"], ["кашель и температура", "жөтел және қызба"]] },
+  { id: "B2", p: "B", audio: "b2", ask: ["Что произошло с пациентом?", "Науқасқа не болды?"], en: "I stood up too quickly and blacked out for a few seconds.",
+    opts: [["потерял сознание на несколько секунд", "бірнеше секундқа есінен танды"], ["упал и ударился", "құлап, соғылып қалды"], ["почувствовал сильную слабость", "қатты әлсіздік сезінді"], ["несколько секунд не видел, но был в сознании", "бірнеше секунд көзі көрмеді, бірақ есі бар еді"]] },
+  { id: "B3", p: "B", audio: "b3", ask: ["Какая боль у пациента?", "Науқастың ауыруы қандай?"], en: "It's like a tight band around my chest, and it goes down my left arm.",
+    opts: [["давящая боль в груди, отдаёт в левую руку", "кеудедегі қысып ауыру, сол қолға береді"], ["колющая боль в левом боку", "сол бүйірдегі шаншып ауыру"], ["онемение левой руки", "сол қолдың ұюы"], ["боль в груди при вдохе", "дем алғанда кеуденің ауыруы"]] },
+  { id: "B4", p: "B", ask: ["Вы хотите спросить, как давно болит. Как правильно?", "Қашаннан бері ауыратынын сұрағыңыз келеді. Қалай дұрыс?"],
+    opts: ["How long have you had the pain?", "How long is the pain?", "When the pain started?", "How much time you have pain?"] },
+  { id: "B5", p: "B", ask: ["Пациент: «I'm allergic to penicillin». Вы хотите спросить, какая была реакция.", "Науқас: «I'm allergic to penicillin». Қандай реакция болғанын сұрағыңыз келеді."],
+    opts: ["What kind of reaction did you have?", "What reaction you had?", "Which reaction did you had?", "How was reaction?"] },
+  { id: "B6", p: "B", audio: "b6", ask: ["Что сказал пациент? (быстрая разговорная речь)", "Науқас не айтты? (жылдам ауызекі сөйлеу)"], en: "My GP put me on statins a while back, but I stopped taking them 'cause they made my muscles ache.",
+    opts: [["сам бросил статины, потому что болели мышцы", "бұлшықеті ауырғандықтан, статинді өзі тоқтатқан"], ["врач отменил статины из-за болей в мышцах", "бұлшықет ауырғандықтан, дәрігер статинді тоқтатқан"], ["начал принимать статины недавно", "статинді жақында ғана іше бастаған"], ["мышцы болят, хотя он принимает статины", "статин ішіп жүрсе де, бұлшықеті ауырады"]] },
+
+  { id: "C1", p: "C", abs: true, ask: ["Какой дизайн у исследования?", "Зерттеудің дизайны қандай?"],
+    opts: [["одномоментное (поперечное)", "көлденең (бір сәттік)"], ["рандомизированное контролируемое", "рандомизацияланған бақыланатын"], ["когортное", "когорттық"], ["метаанализ", "метаанализ"]] },
+  { id: "C2", p: "C", abs: true, ask: ["Что означает «prevalence» в этом тексте?", "Мәтіндегі «prevalence» сөзі нені білдіреді?"],
+    opts: [["распространённость", "таралуы"], ["заболеваемость (новые случаи)", "сырқаттанушылық (жаңа жағдайлар)"], ["смертность", "өлім-жітім"], ["тяжесть", "ауырлығы"]] },
+  { id: "C3", p: "C", abs: true, ask: ["Что означают 29%?", "29% нені білдіреді?"],
+    opts: [["доля пациентов на лечении, у которых давление под контролем", "ем алып жүргендердің ішінде қысымы бақылауда болғандар үлесі"], ["доля всех людей с гипертонией", "гипертониясы бар барлық адамдардың үлесі"], ["доля пациентов, которые не лечатся", "ем алмайтын науқастардың үлесі"], ["доля пациентов с давлением выше 140/90", "қысымы 140/90-нан жоғары науқастардың үлесі"]] },
+  { id: "C4", p: "C", abs: true, ask: ["Что сказано про приверженность к лечению (adherence)?", "Емге бейілділік (adherence) туралы не айтылған?"],
+    opts: [["при плохой приверженности шансы неконтролируемой гипертонии примерно в 2 раза выше", "бейілділік нашар болса, бақыланбайтын гипертония мүмкіндігі шамамен 2 есе жоғары"], ["хорошая приверженность снижает давление на 2,1 мм рт. ст.", "жақсы бейілділік қысымды 2,1 мм с.б. төмендетеді"], ["плохая приверженность у 2,1 % пациентов", "нашар бейілділік науқастардың 2,1 %-ында"], ["связь не доказана", "байланыс дәлелденбеген"]] },
+  { id: "C5", p: "C", abs: true, ask: ["Что авторы говорят в выводе?", "Авторлар қорытындыда не айтады?"],
+    opts: [["улучшение приверженности, возможно, повысит контроль давления", "бейілділікті жақсарту қысымды бақылауды арттыруы мүмкін"], ["доказано, что улучшение приверженности повышает контроль давления", "бейілділікті жақсарту қысым бақылауын арттыратыны дәлелденді"], ["нужны новые препараты", "жаңа дәрілер қажет"], ["контроль давления достаточный", "қысымды бақылау жеткілікті"]] },
+
+  { id: "D1", p: "D", ask: ["Как лучше начать доклад?", "Баяндаманы қалай бастаған дұрыс?"],
+    opts: ["Good morning. Today I'd like to present a case of…", "Hello. Now I will say you about case…", "Good morning, I present you the case about…", "Hi everyone, let's talk case."] },
+  { id: "D2", p: "D", ask: ["Как сослаться на слайд?", "Слайдқа қалай сілтеме жасайсыз?"],
+    opts: ["As you can see on this slide, …", "How you see on this slide, …", "Like you see in this slide, …", "This slide you can see …"] },
+  { id: "D3", p: "D", ask: ["Вы не расслышали вопрос из зала. Что сказать?", "Залдан қойылған сұрақты естімей қалдыңыз. Не дейсіз?"],
+    opts: ["Sorry, could you repeat the question, please?", "What? Say again.", "I not understand your question.", "Repeat, please, more slow."] },
+  { id: "D4", p: "D", ask: ["Как осторожно сформулировать вывод?", "Қорытындыны қалай сақ тұжырымдайсыз?"],
+    opts: ["These results suggest that early treatment may improve outcomes.", "These results prove that early treatment always improves outcomes.", "Early treatment is improve outcomes.", "These results is showing early treatment improve outcomes."] }
+];
+var GOALS = [
+  ["read", "читать статьи и клинические рекомендации", "мақалалар мен клиникалық нұсқаулықтарды оқу"],
+  ["pt", "понимать иностранных пациентов", "шетелдік науқастарды түсіну"],
+  ["talk", "выступать на конференциях", "конференцияларда баяндама жасау"],
+  ["abroad", "работа или учёба за рубежом, экзамены (OET, USMLE, IELTS)", "шетелде жұмыс не оқу, емтихандар (OET, USMLE, IELTS)"],
+  ["base", "пока просто подтянуть английский", "әзірге ағылшынды жай жетілдіру"]
+];
+var SELF = [["zero", "почти ноль", "нөлге жақын"], ["dict", "читаю со словарём", "сөздікпен оқимын"], ["passive", "понимаю, но говорить трудно", "түсінемін, бірақ сөйлеу қиын"], ["fluent", "свободно общаюсь", "еркін сөйлесемін"]];
+var PART_GOAL = { A: ["base", "abroad"], B: ["pt", "abroad"], C: ["read", "abroad"], D: ["talk"] };
+
+/* ===================== ТЕКСТЫ ===================== */
+var T = {
+  ru: {
+    back: "← На главную", title: "Какие материалы вам подойдут",
+    sub: "Тест для врачей: 8–10 минут, без таймера. В конце — ваш примерный уровень и что стоит изучать, а что можно пропустить.",
+    k0: "Перед началом", h0: "4 части, 23 вопроса",
+    f: [["Основа", "8 вопросов · 2 мин"], ["Пациент", "6 вопросов · 2,5 мин"], ["Статья", "5 вопросов · 3 мин"], ["Доклад", "4 вопроса · 1,5 мин"]],
+    p0: "Вопросы идут от простых к сложным. Если не знаете ответ, нажмите «Не знаю»: так результат будет точнее, чем при угадывании.",
+    langL: "Язык подсказок", audioL: "Режим",
+    aOn: "Со звуком", aOnS: "4 реплики пациента на слух, нужны наушники", aOff: "Без звука", aOffS: "реплики будут текстом",
+    check: "▶ Проверить звук", next: "Далее →", start: "Начать тест →", prev: "Посмотреть прошлый результат",
+    k1: "Два вопроса о вас", g: "Зачем вам английский? Можно выбрать несколько.", s: "Как вы оцениваете свой английский?",
+    noscore: "Эти ответы не влияют на баллы, только на порядок рекомендаций.",
+    q: "Вопрос", of: "из", idk: "Не знаю", listen: "Нажмите и послушайте пациента", left: "Можно прослушать ещё {n} раз", noleft: "Прослушивания закончились", abs: "Абстракт статьи",
+    stopH: "Дальше вопросы сложнее", stopP: "Похоже, сейчас английский на начальном уровне. Можно сразу посмотреть результат или продолжить и проверить остальные части.",
+    stopR: "Показать результат", stopC: "Продолжить тест",
+    rk: "Ваш результат", lvlPre: "Ваш английский — примерно", lvlNote: "Это ориентир для выбора материалов, а не официальный уровень.",
+    noAudio: "Вы проходили без звука: понимание пациента на слух не проверялось.",
+    st: { need: "нужно", useful: "полезно повторить", ok: "уже умеете", na: "не проверялось" }, yourGoal: "ваша цель",
+    pathK: "Мой путь", pathH: "Начните отсюда:", pathP: "Сайт будет подсказывать следующий шаг и запомнит прогресс. Точку старта можно поменять в любой момент.",
+    pathGo: "Начать отсюда →", pathOther: "Выбрать другую точку",
+    rev: "Разбор ответов", revNone: "Ошибок нет — отлично!", yours: "Ваш ответ", right: "Верно",
+    again: "Пройти тест заново",
+    saleK: "Доступ", saleFree: "Бесплатно попробовать: урок 8, тренажёры, первые смены «Неотложки» и первый доклад.",
+    saleH: "Тариф Pro открывает всё, что вам рекомендовано", saleP: "Видеоуроки, опрос пациента с аудио, чтение статей, презентации и все игры. Занимайтесь сами, когда удобно.",
+    saleH2: "Вам подойдёт живая практика", saleP2: "Самостоятельные материалы дадут вам немного. Для вашей цели полезнее Speaking Club или индивидуальные занятия.",
+    saleBtn: "Посмотреть тарифы"
+  },
+  kz: {
+    back: "← Басты бетке", title: "Сізге қандай материалдар сай келеді",
+    sub: "Дәрігерлерге арналған тест: 8–10 минут, таймерсіз. Соңында — шамамен деңгейіңіз және не оқу керегі, нені өткізіп жіберуге болатыны.",
+    k0: "Бастамас бұрын", h0: "4 бөлім, 23 сұрақ",
+    f: [["Негіз", "8 сұрақ · 2 мин"], ["Науқас", "6 сұрақ · 2,5 мин"], ["Мақала", "5 сұрақ · 3 мин"], ["Баяндама", "4 сұрақ · 1,5 мин"]],
+    p0: "Сұрақтар жеңілден қиынға қарай жүреді. Жауабын білмесеңіз, «Білмеймін» батырмасын басыңыз: болжап жауап бергеннен нәтиже дәлірек болады.",
+    langL: "Түсіндірме тілі", audioL: "Режим",
+    aOn: "Дыбыспен", aOnS: "науқастың 4 сөзін тыңдайсыз, құлаққап керек", aOff: "Дыбыссыз", aOffS: "сөздер мәтінмен беріледі",
+    check: "▶ Дыбысты тексеру", next: "Әрі қарай →", start: "Тестті бастау →", prev: "Өткен нәтижені көру",
+    k1: "Өзіңіз туралы екі сұрақ", g: "Ағылшын тілі сізге не үшін керек? Бірнешеуін таңдауға болады.", s: "Ағылшын тіліңізді қалай бағалайсыз?",
+    noscore: "Бұл жауаптар балға әсер етпейді, тек ұсыныстардың ретін өзгертеді.",
+    q: "Сұрақ", of: "/", idk: "Білмеймін", listen: "Басып, науқасты тыңдаңыз", left: "Тағы {n} рет тыңдауға болады", noleft: "Тыңдау мүмкіндігі бітті", abs: "Мақала абстракты",
+    stopH: "Әрі қарай сұрақтар қиындайды", stopP: "Қазір ағылшын тіліңіз бастапқы деңгейде сияқты. Нәтижені бірден көруге немесе тестті жалғастырып, басқа бөлімдерді тексеруге болады.",
+    stopR: "Нәтижені көрсету", stopC: "Тестті жалғастыру",
+    rk: "Сіздің нәтижеңіз", lvlPre: "Ағылшын тіліңіз — шамамен", lvlNote: "Бұл материал таңдауға арналған бағдар, ресми деңгей емес.",
+    noAudio: "Сіз дыбыссыз өттіңіз: науқасты тыңдап түсіну тексерілмеді.",
+    st: { need: "керек", useful: "қайталаған пайдалы", ok: "меңгергенсіз", na: "тексерілмеді" }, yourGoal: "сіздің мақсатыңыз",
+    pathK: "Менің жолым", pathH: "Осы жерден бастаңыз:", pathP: "Сайт келесі қадамды көрсетіп, прогресті есте сақтайды. Бастау нүктесін кез келген уақытта өзгертуге болады.",
+    pathGo: "Осы жерден бастау →", pathOther: "Басқа нүктені таңдау",
+    rev: "Жауаптарды талдау", revNone: "Қате жоқ — керемет!", yours: "Сіздің жауабыңыз", right: "Дұрысы",
+    again: "Тестті қайта тапсыру",
+    saleK: "Қолжетімділік", saleFree: "Тегін байқап көру: 8-сабақ, тренажёрлар, «Неотложканың» алғашқы ауысымдары және бірінші баяндама.",
+    saleH: "Pro тарифі сізге ұсынылғанның бәрін ашады", saleP: "Видеосабақтар, аудиосы бар науқастан сұрау, мақала оқу, презентациялар және барлық ойындар. Өзіңізге ыңғайлы уақытта оқыңыз.",
+    saleH2: "Сізге тікелей практика сай келеді", saleP2: "Өз бетімен оқитын материалдар сізге аз береді. Мақсатыңызға Speaking Club немесе жеке сабақтар пайдалырақ.",
+    saleBtn: "Тарифтерді көру"
+  }
+};
+var REC = {
+  A: {
+    need: ["Грамматика пока мешает понимать и говорить. Начните с видеокурса: 15 уроков на медицинских примерах, к каждому тренажёр.", "Грамматика әзірге түсінуге және сөйлеуге кедергі. Видеокурстан бастаңыз: медициналық мысалдармен 15 сабақ, әрқайсысына тренажёр.", "/grammar/?lesson=1", ["Урок 1", "1-сабақ"]],
+    useful: ["База есть, но есть пробелы. Пройдите уроки по темам, где ошиблись, затем итоговый экзамен.", "Негіз бар, бірақ олқылықтар бар. Қате жіберген тақырыптар бойынша сабақтарды өтіп, қорытынды емтихан тапсырыңыз.", "/grammar/", ["Видеокурс", "Видеокурс"]],
+    ok: ["Грамматика в порядке. Видеокурс можно пропустить или сразу сдать экзамен для проверки.", "Грамматика жақсы. Видеокурсты өткізіп жіберуге немесе тексеру үшін бірден емтихан тапсыруға болады.", "/grammar/exam/", ["Экзамен", "Емтихан"]]
+  },
+  B: {
+    need: ["Речь пациента пока трудно понять. Начните с учебника опроса и аудиоуроков, потом переходите к игре «Неотложка».", "Науқастың сөзін түсіну әзірге қиын. Сұрау оқулығы мен аудиосабақтардан бастап, кейін «Неотложка» ойынына өтіңіз.", "/inter/", ["Опрос пациента", "Науқастан сұрау"]],
+    useful: ["Основное понимаете. Тренажёр опроса и «Неотложка» помогут отвечать быстрее и увереннее.", "Негізгісін түсінесіз. Сұрау тренажёры мен «Неотложка» жылдам әрі сенімді жауап беруге көмектеседі.", "/interviews/", ["Тренажёр опроса", "Сұрау тренажёры"]],
+    ok: ["С пациентом справитесь. «Неотложка» в режиме «Аврал» — чтобы тренировать скорость.", "Науқаспен сөйлесе аласыз. Жылдамдықты жаттықтыру үшін «Неотложка» ойынын «Аврал» режимінде ойнаңыз.", "/smena/", ["«Неотложка»", "«Неотложка»"]]
+  },
+  C: {
+    need: ["Абстракт пока читается с трудом. Раздел «Чтение статей» учит разбирать статью по частям.", "Абстракт әзірге қиын оқылады. «Мақала оқу» бөлімі мақаланы бөлікке бөліп талдауды үйретеді.", "/reading/", ["Чтение статей", "Мақала оқу"]],
+    useful: ["Суть статьи понимаете, но в деталях и выводах легко ошибиться. Тренажёр чтения закроет пробелы.", "Мақаланың мәнін түсінесіз, бірақ егжей-тегжейі мен қорытындыда қателесу оңай. Оқу тренажёры олқылықтарды жабады.", "/grammar/reading/", ["Тренажёр чтения", "Оқу тренажёры"]],
+    ok: ["Статьи читаете уверенно.", "Мақалаларды сенімді оқисыз.", "", null]
+  },
+  D: {
+    need: ["Начните с раздела «Презентации»: готовые фразы для каждой части доклада, с аудио.", "«Презентациялар» бөлімінен бастаңыз: баяндаманың әр бөліміне дайын сөз тіркестері, аудиосымен.", "/presentations/", ["Презентации", "Презентациялар"]],
+    useful: ["Фразы для доклада знаете частично. Тренажёр «Доклад на конференции» даст практику с вопросами из зала.", "Баяндама тіркестерін ішінара білесіз. «Конференциядағы баяндама» тренажёры залдан қойылатын сұрақтармен жаттығуға мүмкіндік береді.", "/doklad/", ["«Доклад»", "«Баяндама»"]],
+    ok: ["Выступать готовы. Отточить можно в тренажёре «Доклад» и на Speaking Club.", "Баяндама жасауға дайынсыз. «Баяндама» тренажёрында және Speaking Club-та шыңдай аласыз.", "/doklad/", ["«Доклад»", "«Баяндама»"]]
+  }
+};
+var ZERO = ["Видеокурс начинается с самых азов. Начните с урока 1 и не торопитесь: посмотрите урок, пройдите тренажёр, а если что-то непонятно — посмотрите урок второй раз. Это нормально для начала.",
+  "Видеокурс ең негізінен басталады. 1-сабақтан бастаңыз да, асықпаңыз: сабақты көріп, тренажёрды өтіңіз, түсініксіз болса — сабақты екінші рет көріңіз. Бастағанда бұл қалыпты жағдай."];
+var NA = ["Эту часть вы не проходили. Вернитесь к ней после видеокурса: пройдите тест заново и посмотрите, что изменилось.",
+  "Бұл бөлімді өтпедіңіз. Видеокурстан кейін тестті қайта тапсырып, не өзгергенін көріңіз."];
+var ALLOK = ["Ваш английский уже выше того, чему учат наши курсы, и самостоятельные материалы дадут вам немного. Что может пригодиться: игры «Неотложка» и «Доклад» для практики, Speaking Club или индивидуальные занятия под конкретную цель — экзамен, интервью, публикацию.",
+  "Ағылшын тіліңіз біздің курстар үйрететін деңгейден жоғары, өз бетімен оқитын материалдар сізге аз береді. Пайдалы болуы мүмкін: практикаға «Неотложка» мен «Баяндама» ойындары, нақты мақсатқа (емтихан, сұхбат, жарияланым) Speaking Club немесе жеке сабақтар."];
+// с какого шага «Моего пути» начинать
+var START = { A: { need: "1.1a", useful: "2.1" }, C: { need: "3.1", useful: "3.2" }, B: { need: "4.1", useful: "4.4" }, D: { need: "5.1", useful: "5.3" } };
+var ORDER = ["A", "C", "B", "D"]; // порядок разделов в «Моём пути»
+
+/* ===================== СОСТОЯНИЕ ===================== */
+var KEY = "ds_test_v2";
+var S = { screen: "setup", audio: true, goals: [], self: null, i: 0, ans: {}, plays: {}, stopped: false, order: {} };
+var app = document.getElementById("app");
+function L() { try { return localStorage.getItem("selected_lang") === "kz" ? "kz" : "ru"; } catch (e) { return "ru"; } }
+function t(k) { return T[L()][k]; }
+function li() { return L() === "kz" ? 1 : 0; }
+function tx(v) { return typeof v === "string" ? v : v[li()]; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function shuffle(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function setLang(l) {
+  try { localStorage.setItem("selected_lang", l); localStorage.setItem("doctors_speak_lang", l); } catch (e) {}
+  document.body.className = document.body.className.replace(/\blang-(ru|kz)\b/g, "").trim() + " lang-" + l;
+  document.documentElement.lang = l === "kz" ? "kk" : "ru";
+  render();
+}
+document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-l")); }; });
+var player = null;
+function stopAudio() { if (player) { player.pause(); player = null; } }
+
+/* ===================== ЭКРАНЫ ===================== */
+function render() {
+  document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === L()); });
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+  ({ setup: setup, about: about, quiz: quiz, stop: stopScreen, result: result })[S.screen]();
+  window.scrollTo(0, 0);
+}
+
+function setup() {
+  var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  app.innerHTML = '<div class="panel"><div class="kick">' + t("k0") + '</div><div class="h">' + t("h0") + "</div>" +
+    '<div class="facts">' + t("f").map(function (f) { return "<div><b>" + f[0] + "</b>" + f[1] + "</div>"; }).join("") + "</div>" +
+    '<p class="p" style="margin-top:12px">' + t("p0") + "</p>" +
+    '<div class="lbl">' + t("langL") + '</div><div class="seg"><button type="button" data-sl="ru" class="' + (L() === "ru" ? "on" : "") + '">Русский</button><button type="button" data-sl="kz" class="' + (L() === "kz" ? "on" : "") + '">Қазақша</button></div>' +
+    '<div class="lbl">' + t("audioL") + '</div><div class="seg">' +
+    '<button type="button" data-au="1" class="' + (S.audio ? "on" : "") + '">🎧 ' + t("aOn") + "<small>" + t("aOnS") + "</small></button>" +
+    '<button type="button" data-au="0" class="' + (S.audio ? "" : "on") + '">📄 ' + t("aOff") + "<small>" + t("aOffS") + "</small></button></div>" +
+    (S.audio ? '<button type="button" class="linkbtn" id="chk">' + t("check") + "</button>" : "") +
+    '<button type="button" class="b w" id="go">' + t("next") + "</button>" +
+    (saved && saved.v === 2 ? '<button type="button" class="linkbtn" id="prev">' + t("prev") + "</button>" : "") + "</div>";
+  app.querySelectorAll("[data-sl]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-sl")); }; });
+  app.querySelectorAll("[data-au]").forEach(function (b) { b.onclick = function () { S.audio = b.getAttribute("data-au") === "1"; render(); }; });
+  var c = document.getElementById("chk");
+  if (c) c.onclick = function () { stopAudio(); player = new Audio("/test/audio/b1.mp3"); player.play().catch(function () {}); };
+  document.getElementById("go").onclick = function () { stopAudio(); S.screen = "about"; render(); };
+  var p = document.getElementById("prev");
+  if (p) p.onclick = function () { Object.assign(S, saved, { screen: "result", order: {} }); render(); };
+}
+
+function about() {
+  app.innerHTML = '<div class="panel"><div class="kick">' + t("k1") + '</div><div class="h">' + t("g") + "</div>" +
+    '<div class="opts">' + GOALS.map(function (g) { return '<button type="button" class="opt' + (S.goals.indexOf(g[0]) >= 0 ? " sel" : "") + '" data-g="' + g[0] + '">' + (S.goals.indexOf(g[0]) >= 0 ? "☑ " : "☐ ") + esc(g[1 + li()]) + "</button>"; }).join("") + "</div>" +
+    '<div class="h" style="margin-top:22px">' + t("s") + "</div>" +
+    '<div class="opts">' + SELF.map(function (g) { return '<button type="button" class="opt' + (S.self === g[0] ? " sel" : "") + '" data-s="' + g[0] + '">' + esc(g[1 + li()]) + "</button>"; }).join("") + "</div>" +
+    '<p class="p" style="margin-top:14px;font-size:12.5px">' + t("noscore") + "</p>" +
+    '<button type="button" class="b w" id="go"' + (S.self ? "" : " disabled") + ">" + t("start") + "</button></div>";
+  app.querySelectorAll("[data-g]").forEach(function (b) {
+    b.onclick = function () { var g = b.getAttribute("data-g"), k = S.goals.indexOf(g); if (k >= 0) S.goals.splice(k, 1); else S.goals.push(g); render(); };
+  });
+  app.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { S.self = b.getAttribute("data-s"); render(); }; });
+  document.getElementById("go").onclick = function () { S.screen = "quiz"; S.i = 0; S.ans = {}; S.plays = {}; S.stopped = false; render(); };
+}
+
+function quiz() {
+  var q = Q[S.i], part = PARTS[q.p];
+  if (!S.order[q.id]) S.order[q.id] = shuffle(q.opts.length);
+  var html = '<div class="panel"><div class="prog"><span>' + t("q") + " " + (S.i + 1) + " " + t("of") + " " + Q.length + "</span><span>" + esc(tx([part.ru, part.kz])) + "</span></div>" +
+    '<div class="bar"><i style="width:' + Math.round(S.i * 100 / Q.length) + '%"></i></div>';
+  if (q.abs) html += '<div class="kick" style="margin-bottom:6px">' + t("abs") + '</div><div class="abs">' + ABSTRACT.map(function (r) { return "<p><b>" + r[0] + "</b> " + esc(r[1]) + "</p>"; }).join("") + "</div>";
+  html += '<p class="ask">' + esc(tx(q.ask)) + "</p>";
+  if (q.audio && S.audio) {
+    var left = 2 - (S.plays[q.id] || 0);
+    html += '<div class="play"><button type="button" id="play"' + (left ? "" : " disabled") + ' aria-label="play">▶</button><span>' + t("listen") + "<br>" + (left ? t("left").replace("{n}", left) : t("noleft")) + "</span></div>";
+  } else if (q.audio) html += '<div class="quote">“' + esc(q.en) + '”</div>';
+  else if (q.en) html += '<p class="en">' + esc(q.en) + "</p>";
+  html += '<div class="opts">' + S.order[q.id].map(function (k) { return '<button type="button" class="opt" data-k="' + k + '">' + esc(tx(q.opts[k])) + "</button>"; }).join("") +
+    '<button type="button" class="opt idk" data-k="-1">' + t("idk") + "</button></div></div>";
+  app.innerHTML = html;
+  var pl = document.getElementById("play");
+  if (pl) pl.onclick = function () {
+    stopAudio(); S.plays[q.id] = (S.plays[q.id] || 0) + 1;
+    player = new Audio("/test/audio/" + q.audio + ".mp3"); player.play().catch(function () {});
+    var left = 2 - S.plays[q.id];
+    pl.disabled = !left; pl.nextElementSibling.innerHTML = t("listen") + "<br>" + (left ? t("left").replace("{n}", left) : t("noleft"));
+  };
+  app.querySelectorAll("[data-k]").forEach(function (b) {
+    b.onclick = function () {
+      var k = +b.getAttribute("data-k");
+      b.classList.add("sel");
+      app.querySelectorAll("[data-k]").forEach(function (x) { x.disabled = true; });
+      S.ans[q.id] = k;
+      try { if (window.dsTrack) window.dsTrack.answer(q.id + " " + (q.en || tx(q.ask)).slice(0, 80), k === 0, k < 0 ? "?" : tx(q.opts[k])); } catch (e) {}
+      setTimeout(function () {
+        stopAudio();
+        if (q.id === "A8" && score("A") <= 2) { S.screen = "stop"; render(); return; }
+        if (S.i + 1 < Q.length) { S.i++; render(); } else finish();
+      }, 250);
+    };
+  });
+}
+
+function stopScreen() {
+  app.innerHTML = '<div class="panel"><div class="h">' + t("stopH") + '</div><p class="p">' + t("stopP") + "</p>" +
+    '<button type="button" class="b w" id="r">' + t("stopR") + '</button><button type="button" class="b g w" style="margin-top:8px" id="c">' + t("stopC") + "</button></div>";
+  document.getElementById("r").onclick = function () { S.stopped = true; finish(); };
+  document.getElementById("c").onclick = function () { S.screen = "quiz"; S.i++; render(); };
+}
+
+/* ===================== ПОДСЧЁТ ===================== */
+function score(p) { return Q.filter(function (q) { return q.p === p && S.ans[q.id] === 0; }).length; }
+function answered(p) { return Q.some(function (q) { return q.p === p && q.id in S.ans; }); }
+function status(p) {
+  if (!answered(p)) return "na";
+  var s = score(p), c = PARTS[p].cut;
+  return s >= c[1] ? "ok" : s >= c[0] ? "useful" : "need";
+}
+function level() {
+  var a = score("A"), all = ["A", "B", "C", "D"].reduce(function (x, p) { return x + score(p); }, 0);
+  if (all >= 19) return "B2+";
+  if (a <= 3) return "A0–A1";
+  if (a <= 5) return "A2";
+  return "B1";
+}
+function startStep() {
+  var st = {}; ORDER.forEach(function (p) { st[p] = status(p); });
+  for (var i = 0; i < ORDER.length; i++) if (st[ORDER[i]] === "need" || st[ORDER[i]] === "na") return START[ORDER[i]].need;
+  for (i = 0; i < ORDER.length; i++) if (st[ORDER[i]] === "useful") return START[ORDER[i]].useful;
+  return "4.5";
+}
+function finish() {
+  var total = ["A", "B", "C", "D"].reduce(function (x, p) { return x + score(p); }, 0);
+  try { if (window.dsTrack) window.dsTrack.result(total, Q.length, "Тест v2 · " + level() + " · A" + score("A") + " B" + score("B") + " C" + score("C") + " D" + score("D") + (S.audio ? "" : " · без звука")); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 2, audio: S.audio, goals: S.goals, self: S.self, ans: S.ans, stopped: S.stopped, at: new Date().toISOString() })); } catch (e) {}
+  try { if (window.dsPath) window.dsPath.mark("0.1", "auto"); } catch (e) {}
+  S.screen = "result"; render();
+}
+
+function result() {
+  var k = li(), parts = ["A", "B", "C", "D"];
+  var isGoal = function (p) { return PART_GOAL[p].some(function (g) { return S.goals.indexOf(g) >= 0; }); };
+  parts.sort(function (a, b) { return (isGoal(b) ? 1 : 0) - (isGoal(a) ? 1 : 0); });
+  var sts = parts.map(status), allOk = sts.every(function (s) { return s === "ok"; });
+  var rows = parts.map(function (p) {
+    var s = status(p), r = REC[p][s === "na" ? "need" : s], n = PARTS[p].n, sc = score(p);
+    var txt = r[k];
+    if (p === "A" && s === "need" && S.self === "zero" && sc <= 2) txt = ZERO[k];
+    if (s === "na") txt = NA[k];
+    return '<div class="row"><div class="rh"><span class="rt">' + esc(tx([PARTS[p].ru, PARTS[p].kz])) + (isGoal(p) ? '<span class="goal">★ ' + t("yourGoal") + "</span>" : "") + "</span>" +
+      '<span class="pill ' + s + '">' + t("st")[s] + "</span></div>" +
+      (s !== "na" ? '<div class="mini"><i><b style="width:' + Math.round(sc * 100 / n) + '%"></b></i>' + sc + " / " + n + "</div>" : "") +
+      '<p class="p" style="margin:6px 0 8px">' + esc(txt) + "</p>" +
+      (r[3] && s !== "na" ? '<a class="b g sm" href="' + r[2] + '">' + esc(r[3][k]) + " →</a>" : "") + "</div>";
+  }).join("");
+
+  var wrong = Q.filter(function (q) { return q.id in S.ans && S.ans[q.id] !== 0; });
+  var rev = '<details class="panel rev"><summary>' + t("rev") + " (" + wrong.length + ")</summary>" +
+    (wrong.length ? wrong.map(function (q) {
+      var a = S.ans[q.id];
+      return '<div class="ri"><div>' + esc(tx(q.ask)) + (q.en ? " <i>" + esc(q.en) + "</i>" : "") + "</div>" +
+        '<div class="y">' + t("yours") + ": " + (a < 0 ? t("idk") : esc(tx(q.opts[a]))) + '</div><div class="r">' + t("right") + ": " + esc(tx(q.opts[0])) + "</div></div>";
+    }).join("") : '<p class="p" style="margin-top:10px">' + t("revNone") + "</p>") + "</details>";
+
+  var stepId = startStep(), P = window.dsPath, step = P && P.BY[stepId];
+  var path = step ? '<div class="panel"><div class="kick">' + t("pathK") + '</div><div class="h">' + t("pathH") + " " + esc(P.tx(step)) + "</div>" +
+    '<p class="p">' + t("pathP") + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="pathGo">' + t("pathGo") + "</button>" +
+    '<a class="b g" href="/put/?choose=1">' + t("pathOther") + "</a></div></div>" : "";
+
+  var sale = '<div class="sale"><div class="kick" style="color:var(--sun-500,#FEC50C)">' + t("saleK") + '</div><div class="h">' + (allOk ? t("saleH2") : t("saleH")) + "</div>" +
+    '<p class="p">' + (allOk ? t("saleP2") : t("saleP") + " " + t("saleFree")) + '</p><a class="b" href="/tarifs/">' + t("saleBtn") + " →</a></div>";
+
+  app.innerHTML = '<div class="panel"><div class="kick">' + t("rk") + '</div><div class="p" style="margin:8px 0 0;font-weight:700">' + t("lvlPre") + '</div><div class="lvl">' + level() + "</div>" +
+    '<p class="p" style="font-size:12.5px">' + t("lvlNote") + "</p>" +
+    (S.audio ? "" : '<div class="note">' + t("noAudio") + "</div>") +
+    (allOk ? '<div class="note">' + esc(ALLOK[k]) + "</div>" : "") + rows + "</div>" +
+    path + rev + sale +
+    '<button type="button" class="linkbtn" id="again" style="display:block;margin:0 auto 20px">' + t("again") + "</button>";
+
+  var pg = document.getElementById("pathGo");
+  if (pg) pg.onclick = function () { P.setPos(stepId); location.href = P.link(step); };
+  document.getElementById("again").onclick = function () { S = { screen: "setup", audio: S.audio, goals: [], self: null, i: 0, ans: {}, plays: {}, stopped: false, order: {} }; render(); };
+}
+
+setLang(L());
+})();
+</script>
 </body>
 </html>
