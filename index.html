@@ -2092,9 +2092,15 @@
     // «Попробуйте сами» (для гостей): прокрутить к уроку 8 и открыть видео или аудио
     function tryLesson8(key) {
         const hub = document.getElementById('lesson8Hub');
-        if (hub) window.scrollTo({ top: hub.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+        // урок 8 лежит внутри свёрнутого раздела — сначала раскрываем его
+        const group = hub && hub.closest('details');
+        if (group && !group.open) group.open = true;
         const wrap = document.getElementById('l8PlayerWrap');
         if (!(activeLesson8MediaKey === key && wrap && wrap.classList.contains('open'))) switchLesson8Media(key);
+        // прокручиваем чуть позже: раскрытие раздела сворачивает соседние, и страница сдвигается
+        if (hub) setTimeout(() => {
+            window.scrollTo({ top: hub.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+        }, 80);
     }
 
     function closeLesson8Media() {
