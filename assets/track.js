@@ -7,6 +7,10 @@
      answer — ответил на вопрос (сам ловит кнопки, которые получают класс correct / wrong)
      result — итог теста / ДЗ / экзамена (страница вызывает window.dsTrack.result(...))
    Подгружает assets/path.js («Мой путь») и сообщает ему события через window-событие ds:track.
+   Подгружает assets/ads.js (пиксель Instagram) и запоминает, откуда пришёл человек:
+   метки utm из рекламы или сайт-источник. Первый и последний источник лежат в localStorage
+   (ds_src_first / ds_src_last), их отдаёт window.dsTrack.source(), регистрация сохраняет их в аккаунт.
+   В записи visit: item — сайт, с которого перешли, answer — метки рекламы.
    Ничего не показывает на странице и не мешает её работе: при любой ошибке просто молчит.
    ========================================================================== */
 (function () {
@@ -119,6 +123,35 @@
     else if (!timer) timer = setTimeout(function () { flush(false); }, 4000);
   }
 
+  // ---- откуда пришёл человек: метки utm из рекламы или сайт-источник ----
+  function sourceNow() {
+    var o = null;
+    try {
+      var p = new URLSearchParams(location.search);
+      ["source", "medium", "campaign", "content", "term"].forEach(function (k) {
+        var v = p.get("utm_" + k);
+        if (v) { o = o || {}; o[k] = cut(v, 100); }
+      });
+      if (!o && p.get("fbclid")) o = { source: "meta", medium: "paid" };
+      if (!o && document.referrer) {
+        var rh = new URL(document.referrer).host;
+        if (rh && rh !== location.host) o = { source: rh.replace(/^www\./, ""), medium: "referral" };
+      }
+    } catch (e) {}
+    if (o) { o.landing = page; o.at = new Date().toISOString(); }
+    return o;
+  }
+  function readSource(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+  var srcNow = sourceNow();
+  try {
+    if (srcNow) {
+      if (!localStorage.getItem("ds_src_first")) localStorage.setItem("ds_src_first", JSON.stringify(srcNow));
+      localStorage.setItem("ds_src_last", JSON.stringify(srcNow));
+    }
+  } catch (e) {}
+
   // ---- публичные функции для страниц ----
   window.dsTrack = {
     answer: function (item, correct, answer, right) {
@@ -128,8 +161,21 @@
     result: function (score, total, item) {
       push({ event: "result", score: score | 0, total: total | 0, item: cut(item, 300) || null });
       flush(true);
+    },
+    // первый и последний источник человека (для записи в аккаунт при регистрации)
+    source: function () {
+      return { first: readSource("ds_src_first"), last: readSource("ds_src_last") };
     }
   };
+
+  // ---- пиксель Instagram (assets/ads.js) ----
+  try {
+    if (!window.dsAds && !document.getElementById("ds-ads-js")) {
+      var as = document.createElement("script");
+      as.id = "ds-ads-js"; as.src = "/assets/ads.js?v=1"; as.defer = true;
+      (document.head || document.documentElement).appendChild(as);
+    }
+  } catch (e) {}
 
   // ---- «Мой путь»: прогрессия ученика (отметки шагов, повтор ошибок) ----
   try {
@@ -202,7 +248,10 @@
       sessionStorage.setItem("ds_visit", "1");
       var ref = document.referrer || "";
       try { if (ref && new URL(ref).host === location.host) ref = ""; } catch (x) {}
-      push({ event: "visit", item: cut(ref, 300) || null });
+      var utm = srcNow && srcNow.medium !== "referral"
+        ? [srcNow.source, srcNow.medium, srcNow.campaign, srcNow.content].filter(Boolean).join(" / ")
+        : "";
+      push({ event: "visit", item: cut(ref, 300) || null, answer: cut(utm, 200) || null });
     }
   } catch (e) {}
 
