@@ -673,6 +673,46 @@
             border: 1px solid var(--border-color);
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
         }
+
+        /* ===== Быстрый выбор тарифа (1 / 3 / 6 месяцев) ===== */
+        .trial-box { background: linear-gradient(135deg, var(--sky-900), var(--sky-700)); color:#fff; border-radius:18px; padding:18px 16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 22px rgba(11,79,138,.22); }
+        .trial-box h3 { font-size:1.05rem; font-weight:900; line-height:1.3; }
+        .trial-box p { font-size:.8rem; opacity:.9; line-height:1.45; }
+        .trial-btn { align-self:flex-start; background:var(--sun-500); color:var(--ink); text-decoration:none; font-weight:900; font-size:.86rem; padding:11px 18px; border-radius:12px; }
+        .trial-btn:hover { background:var(--sun-600); }
+        .period-switch { display:flex; background:#fff; border:1px solid var(--border-color); border-radius:14px; padding:4px; gap:4px; }
+        .period-switch button { flex:1; border:0; background:transparent; font:inherit; font-weight:800; font-size:.8rem; color:var(--text-muted); padding:10px 4px; border-radius:10px; cursor:pointer; line-height:1.25; }
+        .period-switch button small { display:block; font-size:.66rem; font-weight:800; color:var(--green-accent); }
+        .period-switch button.on { background:var(--sky-700); color:#fff; }
+        .period-switch button.on small { color:var(--sun-500); }
+        .buy-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+        .buy-card { background:#fff; border:1px solid var(--border-color); border-radius:18px; padding:16px 14px; display:flex; flex-direction:column; gap:8px; position:relative; }
+        .buy-card.top { border:2px solid var(--sun-500); box-shadow:0 8px 22px rgba(254,197,12,.18); }
+        .buy-card .bc-badge { position:absolute; top:-10px; left:14px; background:var(--sun-500); color:var(--ink); font-size:.62rem; font-weight:900; padding:3px 8px; border-radius:6px; letter-spacing:.4px; }
+        .buy-card .bc-name { font-weight:900; font-size:.95rem; color:var(--sky-900); }
+        .buy-card .bc-price { font-size:1.55rem; font-weight:900; color:var(--ink); line-height:1.1; }
+        .buy-card .bc-price span { font-size:.78rem; font-weight:700; color:var(--text-muted); }
+        .buy-card .bc-total { font-size:.74rem; color:var(--text-muted); font-weight:600; min-height:2.2em; }
+        .buy-card .bc-total b { color:var(--green-accent); }
+        .buy-card ul { list-style:none; display:flex; flex-direction:column; gap:5px; font-size:.78rem; line-height:1.4; flex-grow:1; }
+        .buy-card li::before { content:"✓ "; color:var(--green-accent); font-weight:900; }
+        .buy-card .bc-btn { display:block; text-align:center; text-decoration:none; background:var(--sky-700); color:#fff; font-weight:800; font-size:.84rem; padding:11px; border-radius:12px; margin-top:4px; }
+        .buy-card.top .bc-btn { background:var(--sun-500); color:var(--ink); }
+        .road-card, .faq-card { background:#fff; border:1px solid var(--border-color); border-radius:18px; padding:16px 14px; }
+        .road-card h3, .faq-card h3 { font-size:.92rem; font-weight:900; color:var(--ink); margin-bottom:10px; }
+        .road { list-style:none; display:flex; flex-direction:column; gap:8px; }
+        .road li { display:flex; gap:10px; font-size:.8rem; line-height:1.4; }
+        .road li b { flex:0 0 74px; color:var(--sky-700); font-size:.74rem; padding-top:1px; }
+        .road-note { margin-top:10px; font-size:.72rem; color:var(--text-muted); }
+        .faq-card details { border-top:1px solid var(--border-color); padding:10px 0; }
+        .faq-card details:first-of-type { border-top:0; }
+        .faq-card summary { font-weight:800; font-size:.82rem; cursor:pointer; list-style:none; }
+        .faq-card summary::after { content:" +"; color:var(--sky-700); }
+        .faq-card details[open] summary::after { content:" −"; }
+        .faq-card details p { font-size:.79rem; color:var(--ink-2); margin-top:6px; line-height:1.45; }
+        details.more-block > summary { list-style:none; cursor:pointer; text-align:center; font-weight:800; font-size:.82rem; color:var(--sky-700); padding:12px; background:#fff; border:1px dashed var(--sky-100); border-radius:14px; }
+        details.more-block[open] > summary { margin-bottom:14px; }
+        details.more-block > .more-inner { display:flex; flex-direction:column; gap:18px; }
     </style>
     <link rel="stylesheet" href="/assets/ds.css?v=2">
     <script src="/assets/track.js?v=1" defer></script>
@@ -704,6 +744,38 @@
             <p lang-val="kz">Тіл барьерін жеңіп, PubMed мақалаларын оқуды, науқастан анамнез жинауды және конференцияда сөйлеуді меңгеріңіз</p>
             <p lang-val="ru">От базовых терминов до уверенного уровня B1, чтения статей в оригинале, опроса иностранных пациентов и докладов на конференциях</p>
         </div>
+
+        <!-- ==================================================================
+             0. БЫСТРЫЙ ВЫБОР: пробный период, срок 1/3/6 мес., три карточки
+             (цены — в скрипте внизу, объект BUY_PRICES; те же цены в /oplata/ и admin.html)
+             ================================================================== -->
+        <div class="trial-box">
+            <h3 id="trialTitle"></h3>
+            <p id="trialText"></p>
+            <a class="trial-btn" id="trialBtn" href="/oplata/?trial=1"></a>
+        </div>
+
+        <div class="period-switch" id="periodSwitch">
+            <button type="button" data-m="1"></button>
+            <button type="button" data-m="3"></button>
+            <button type="button" data-m="6"></button>
+        </div>
+        <div class="buy-grid" id="buyGrid"></div>
+
+        <div class="road-card">
+            <h3 id="roadTitle"></h3>
+            <ul class="road" id="roadList"></ul>
+            <div class="road-note" id="roadNote"></div>
+        </div>
+
+        <div class="faq-card">
+            <h3 id="faqTitle"></h3>
+            <div id="faqList"></div>
+        </div>
+
+        <details class="more-block">
+            <summary><span lang-val="kz">Тарифтерді толық салыстыру ⌄</span><span lang-val="ru">Подробное сравнение тарифов ⌄</span></summary>
+            <div class="more-inner">
 
         <!-- ==================================================================
              1. СВОДНАЯ СРАВНИТЕЛЬНАЯ ТАБЛИЦА СВЕРХУ
@@ -1008,6 +1080,9 @@
 
         </div>
 
+            </div>
+        </details>
+
         <!-- ==================================================================
              2б. ГИБРИД: САЙТ + ЗАНЯТИЯ С ПРЕПОДАВАТЕЛЕМ (бывший VIP)
              ================================================================== -->
@@ -1194,11 +1269,11 @@
         </div>
 
         <div class="guarantee-note" lang-val="kz">
-            🔒 Төлемнен кейін WhatsApp арқылы аккаунтыңызға бірден доступ ашылады
+            🔒 Kaspi арқылы сайтта төлейсіз, доступ аккаунтыңызда ашылады, әдетте бір күн ішінде
             <br>Тарифті төлеу арқылы сіз <a href="/oferta/" target="_blank" rel="noopener">Жария оферта</a> шарттарын қабылдайсыз
         </div>
         <div class="guarantee-note" lang-val="ru">
-            🔒 Мгновенная активация доступа к аккаунту через WhatsApp после оплаты
+            🔒 Оплата через Kaspi на сайте, доступ открывается в вашем аккаунте, обычно в течение дня
             <br>Оплачивая тариф, вы принимаете условия <a href="/oferta/" target="_blank" rel="noopener">Публичной оферты</a>
         </div>
     </main>
@@ -1232,6 +1307,125 @@
 
         const savedLang = localStorage.getItem('selected_lang') || 'kz';
         setLanguage(savedLang);
+    </script>
+    <!-- Быстрый выбор тарифа: срок 1 / 3 / 6 месяцев -->
+    <script>
+    (function () {
+        // Цены за весь срок. Те же цены — в /oplata/ (PLANS) и admin.html (PLAN_PRICES).
+        const BUY_PRICES = {
+            standard: { 1: 7990,  3: 19990, 6: 35990 },
+            pro:      { 1: 17990, 3: 45990, 6: 81990 },
+            premium:  { 1: 22990, 3: 57990, 6: 104990 }
+        };
+        const T = {
+            ru: {
+                trialTitle: "🎁 Попробуйте PREMIUM 3 дня бесплатно",
+                trialText: "Все видеоуроки, конспекты и тренажёры. Без оплаты и без карты, один раз на аккаунт.",
+                trialBtn: "Начать бесплатно",
+                periods: { 1: ["1 месяц", ""], 3: ["3 месяца", "выгоднее"], 6: ["6 месяцев", "выгоднее всего"] },
+                perMonth: "/ мес",
+                total: (sum, m, save) => m === 1 ? "Оплата помесячно" : `${sum} ₸ за ${m} месяц${m === 3 ? "а" : "ев"} · <b>экономия ${save} ₸</b>`,
+                choose: "Выбрать",
+                badge: "ЧАЩЕ ВЫБИРАЮТ",
+                feats: {
+                    standard: ["Все тренажёры: лексика, грамматика, опрос пациента", "Практика чтения статей", "Игры и тесты"],
+                    pro: ["Всё из STANDARD", "Конспекты и теория по всем темам", "Домашние задания"],
+                    premium: ["Всё из PRO", "Все 15 видеоуроков курса", "Видео и аудиоуроки: опрос пациента, статьи, доклады"]
+                },
+                roadTitle: "Что можно пройти за 6 месяцев на PREMIUM",
+                road: [
+                    ["1–2 месяц", "15 уроков грамматики с видео, домашние задания и экзамен"],
+                    ["3 месяц", "Опрос пациента на английском: тренажёр, аудиодиалоги, игра «Неотложка»"],
+                    ["4 месяц", "Чтение статей PubMed и UpToDate"],
+                    ["5–6 месяц", "Доклад на конференции: презентация и игра «Доклад»"]
+                ],
+                roadNote: "При занятиях 10–15 минут в день. Темп зависит от вас: материалы открыты все сразу.",
+                faqTitle: "Частые вопросы",
+                faq: [
+                    ["Можно начать с нуля?", "Да. Курс делали для начинающих, начать можно даже с уровня A1. Если не знаете свой уровень, пройдите тест на главной (10 минут)."],
+                    ["Как оплатить?", "На сайте через Kaspi: выбираете тариф и срок, оплачиваете и нажимаете «Я оплатил»."],
+                    ["Когда откроется доступ?", "После проверки оплаты, обычно в течение дня. Доступ открывается в вашем аккаунте на сайте."],
+                    ["Можно заниматься с телефона?", "Да, сайт работает на телефоне и компьютере. Один аккаунт работает на одном устройстве."],
+                    ["Что будет, когда срок закончится?", "Бесплатные разделы останутся открытыми, платные закроются до продления. Ваш прогресс сохранится."]
+                ]
+            },
+            kz: {
+                trialTitle: "🎁 PREMIUM-ды 3 күн тегін байқап көріңіз",
+                trialText: "Барлық видеосабақтар, конспектілер мен тренажерлер. Төлемсіз, картасыз, бір аккаунтқа бір рет.",
+                trialBtn: "Тегін бастау",
+                periods: { 1: ["1 ай", ""], 3: ["3 ай", "тиімдірек"], 6: ["6 ай", "ең тиімді"] },
+                perMonth: "/ ай",
+                total: (sum, m, save) => m === 1 ? "Ай сайын төлеу" : `${m} айға ${sum} ₸ · <b>үнем ${save} ₸</b>`,
+                choose: "Таңдау",
+                badge: "ЖИІ ТАҢДАЙДЫ",
+                feats: {
+                    standard: ["Барлық тренажерлер: лексика, грамматика, науқасты сұрастыру", "Мақала оқу практикасы", "Ойындар мен тесттер"],
+                    pro: ["STANDARD-тағы барлығы", "Барлық тақырып бойынша конспектілер мен теория", "Үй тапсырмалары"],
+                    premium: ["PRO-дағы барлығы", "Курстың 15 видеосабағы", "Видео және аудиосабақтар: науқасты сұрастыру, мақалалар, баяндамалар"]
+                },
+                roadTitle: "PREMIUM-да 6 айда не өтуге болады",
+                road: [
+                    ["1–2 ай", "Грамматиканың 15 сабағы видеомен, үй тапсырмалары және емтихан"],
+                    ["3 ай", "Науқасты ағылшынша сұрастыру: тренажер, аудиодиалогтар, «Жедел көмек» ойыны"],
+                    ["4 ай", "PubMed және UpToDate мақалаларын оқу"],
+                    ["5–6 ай", "Конференциядағы баяндама: презентация және «Баяндама» ойыны"]
+                ],
+                roadNote: "Күніне 10–15 минут оқығанда. Қарқынды өзіңіз таңдайсыз: барлық материал бірден ашық.",
+                faqTitle: "Жиі қойылатын сұрақтар",
+                faq: [
+                    ["Нөлден бастауға бола ма?", "Иә. Курс жаңадан бастаушыларға арналған, A1 деңгейінен бастауға болады. Деңгейіңізді білмесеңіз, басты беттегі тестті өтіңіз (10 минут)."],
+                    ["Қалай төлеймін?", "Сайтта Kaspi арқылы: тариф пен мерзімді таңдап, төлеп, «Мен төледім» батырмасын басасыз."],
+                    ["Доступ қашан ашылады?", "Төлем тексерілгеннен кейін, әдетте бір күн ішінде. Доступ сайттағы аккаунтыңызда ашылады."],
+                    ["Телефоннан оқуға бола ма?", "Иә, сайт телефонда да, компьютерде де жұмыс істейді. Бір аккаунт бір құрылғыда жұмыс істейді."],
+                    ["Мерзім біткенде не болады?", "Тегін бөлімдер ашық қалады, ақылы бөлімдер ұзартқанша жабылады. Прогресіңіз сақталады."]
+                ]
+            }
+        };
+        const NAMES = { standard: "STANDARD", pro: "PRO", premium: "PREMIUM" };
+        const fmt = n => n.toLocaleString("ru-RU").replace(/\u00a0/g, " ");
+        let months = 6;
+
+        function lang() { return document.body.classList.contains("lang-ru") ? "ru" : "kz"; }
+
+        function render() {
+            const t = T[lang()];
+            document.getElementById("trialTitle").textContent = t.trialTitle;
+            document.getElementById("trialText").textContent = t.trialText;
+            document.getElementById("trialBtn").textContent = t.trialBtn;
+            document.querySelectorAll("#periodSwitch button").forEach(b => {
+                const m = +b.dataset.m, p = t.periods[m];
+                b.innerHTML = p[0] + (p[1] ? `<small>${p[1]}</small>` : "<small>&nbsp;</small>");
+                b.classList.toggle("on", m === months);
+            });
+            document.getElementById("buyGrid").innerHTML = Object.keys(BUY_PRICES).map(k => {
+                const sum = BUY_PRICES[k][months], perM = Math.round(sum / months);
+                const save = BUY_PRICES[k][1] * months - sum;
+                return `<div class="buy-card${k === "premium" ? " top" : ""}">
+                    ${k === "premium" ? `<span class="bc-badge">${t.badge}</span>` : ""}
+                    <div class="bc-name">${NAMES[k]}</div>
+                    <div class="bc-price">${fmt(perM)} ₸ <span>${t.perMonth}</span></div>
+                    <div class="bc-total">${t.total(fmt(sum), months, fmt(save))}</div>
+                    <ul>${t.feats[k].map(f => `<li>${f}</li>`).join("")}</ul>
+                    <a class="bc-btn" href="/oplata/?plan=${k}&months=${months}">${t.choose}</a>
+                </div>`;
+            }).join("");
+            document.getElementById("roadTitle").textContent = t.roadTitle;
+            document.getElementById("roadList").innerHTML = t.road.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join("");
+            document.getElementById("roadNote").textContent = t.roadNote;
+            document.getElementById("faqTitle").textContent = t.faqTitle;
+            document.getElementById("faqList").innerHTML = t.faq.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("");
+        }
+
+        document.getElementById("periodSwitch").addEventListener("click", e => {
+            const b = e.target.closest("button[data-m]");
+            if (!b) return;
+            months = +b.dataset.m;
+            render();
+        });
+        const origSetLanguage = window.setLanguage;
+        window.setLanguage = function (l) { origSetLanguage(l); render(); };
+        render();
+    })();
     </script>
 </body>
 </html>

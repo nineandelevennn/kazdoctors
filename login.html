@@ -371,34 +371,20 @@
                     .eq('id', user.id)
                     .single();
 
-                // Если записи в таблице profiles еще нет — создаем её (даем 1 месяц доступа с момента первого входа)
+                // Если записи в таблице profiles еще нет — создаем её: тариф FREE, без срока
+                // (тариф и срок всё равно ставит только админ или база — см. защиту профиля)
                 if (profileError && profileError.code === 'PGRST116') {
-                    const nextMonth = new Date();
-                    nextMonth.setMonth(nextMonth.getMonth() + 1);
-
                     await supabaseClient.from('profiles').insert({
                         id: user.id,
                         email: user.email,
                         current_device_id: deviceId,
-                        subscription_expires_at: nextMonth.toISOString()
+                        tier: 'free',
+                        subscription_expires_at: null
                     });
                 } else if (profile) {
-                    // Проверяем, не истек ли месячный доступ
-                    if (profile.subscription_expires_at) {
-                        const expiresAt = new Date(profile.subscription_expires_at);
-                        // срок истёк, но человек идёт продлевать (страница оплаты) — пускаем:
-                        // платные страницы сами проверяют срок (session-guard.js)
-                        const goingToPay = safeNext().indexOf('/oplata/') === 0;
-                        if (new Date() > expiresAt && !goingToPay) {
-                            alert('Ваш месячный доступ истек! Пожалуйста, свяжитесь с нами для продления подписки.');
-                            await supabaseClient.auth.signOut();
-                            btn.disabled = false;
-                            btn.textContent = 'Войти';
-                            return;
-                        }
-                    }
-
-                    // Если доступ активен — перезаписываем устройство на текущее (выбивая старые сессии)
+                    // Срок доступа истёк — больше не выкидываем: человек входит,
+                    // бесплатные разделы открыты, платные страницы сами проверяют срок (session-guard.js)
+                    // Привязываем аккаунт к текущему устройству (выбивая старые сессии)
                     await supabaseClient
                         .from('profiles')
                         .update({ current_device_id: deviceId })

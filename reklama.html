@@ -156,7 +156,9 @@
     async function loadProfiles(ids) {
         const map = {};
         for (let i = 0; i < ids.length; i += 200) {
-            const { data, error } = await sb.from("profiles").select("id,tier,subscription_expires_at").in("id", ids.slice(i, i + 200));
+            let { data, error } = await sb.from("profiles").select("id,tier,subscription_expires_at,trial_started_at").in("id", ids.slice(i, i + 200));
+            // колонки trial_started_at ещё нет в базе — читаем без неё
+            if (error) ({ data, error } = await sb.from("profiles").select("id,tier,subscription_expires_at").in("id", ids.slice(i, i + 200)));
             if (error) return map;
             data.forEach(p => map[p.id] = p);
         }
@@ -170,8 +172,11 @@
         return map;
     }
 
+    // Оплатил = активный платный тариф. Пробные 3 дня не считаются:
+    // если срок заканчивается не позже чем через 4 дня после начала пробного — это ещё пробный.
     const isPaid = (p) => !!p && !!p.tier && p.tier !== "free" && !!p.subscription_expires_at &&
-        new Date(p.subscription_expires_at) > new Date();
+        new Date(p.subscription_expires_at) > new Date() &&
+        !(p.trial_started_at && new Date(p.subscription_expires_at) - new Date(p.trial_started_at) <= 4 * 864e5);
 
     // «src=reel1» / «first=instagram / paid / …» → «reel1»
     const NONE = "без метки";
