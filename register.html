@@ -336,7 +336,7 @@
             <button type="submit" id="submitBtn" class="submit-btn">Создать аккаунт</button>
 
             <div class="auth-footer">
-                Уже есть аккаунт? <a href="login.html">Войти (Login)</a>
+                Уже есть аккаунт? <a href="login.html" id="loginLinkFoot">Войти (Login)</a>
             </div>
         </form>
     </div>
@@ -368,6 +368,20 @@
         function resetCaptcha() {
             if (window.turnstile && turnstileWidgetId !== null) turnstile.reset(turnstileWidgetId);
         }
+
+        // Куда вернуть после входа/регистрации (?next=/oplata/...). Только адреса этого сайта.
+        function safeNext() {
+            try {
+                const n = new URLSearchParams(location.search).get('next') || '';
+                return /^\/(?!\/)/.test(n) && !/[\\\s]/.test(n) ? n : '';
+            } catch (e) { return ''; }
+        }
+
+        (function () {
+            const n = safeNext();
+            const a = document.getElementById('loginLinkFoot');
+            if (n && a) a.href = 'login.html?next=' + encodeURIComponent(n);
+        })();
 
         // Редакция оферты и политики: при каждом новом тексте от юриста
         // поставить сюда его дату, например "2026-12-15". Она запишется в аккаунт.
@@ -517,6 +531,7 @@
                     }, { onConflict: 'email' });
                 }
 
+                const next = safeNext();
                 const waText = encodeURIComponent(`Здравствуйте! Меня зовут ${userName}, я зарегистрировался на сайте kazdoctors.com (${email}), хочу активировать доступ`);
 
                 statusBox.className = 'status-box success';
@@ -525,6 +540,7 @@
                     Ваш email: <b>${email}</b>.<br>
                     Для активации полного доступа напишите администратору или перейдите на главную страницу (вам уже открыт тариф FREE).
                     <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+                        ${next ? `<a href="${data && data.session ? next : 'login.html?next=' + encodeURIComponent(next)}" style="background:var(--kz-blue); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Продолжить оплату →</a>` : ''}
                         <a href="https://wa.me/77081595038?text=${waText}" target="_blank" style="background:var(--ok-mid); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Активировать платный тариф (WhatsApp)</a>
                         <a href="index.html" style="background:var(--kz-blue); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Перейти на главную</a>
                     </div>

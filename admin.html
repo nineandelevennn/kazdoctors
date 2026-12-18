@@ -124,6 +124,19 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
         }
 
+        /* заявки на оплату */
+        .pay-list { display: flex; flex-direction: column; gap: 10px; }
+        .pay-item { border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px; font-size: 0.85rem; line-height: 1.5; }
+        .pay-item b { color: var(--text-dark); }
+        .pay-item .pay-meta { color: var(--text-muted); font-size: 0.78rem; }
+        .pay-item .pay-warn { color: var(--danger-color); font-weight: 700; }
+        .pay-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .pay-actions button { font: inherit; font-weight: 800; font-size: 0.8rem; padding: 8px 12px; border-radius: 10px; border: 0; cursor: pointer; }
+        .pay-ok { background: var(--kz-blue); color: #fff; }
+        .pay-no { background: var(--bg-subtle); color: var(--text-dark); }
+        .pay-actions button:disabled { opacity: .5; cursor: default; }
+        .pay-empty { color: var(--text-muted); font-size: 0.85rem; }
+
         .card-title {
             font-size: 1rem;
             font-weight: 800;
@@ -338,6 +351,15 @@
             <p>У вас нет прав для просмотра этой страницы. Войдите под аккаунтом администратора.</p>
         </div>
 
+        <!-- Заявки на оплату со страницы /oplata/ -->
+        <div id="payCard" class="admin-card" style="display: none;">
+            <div class="card-title">
+                <span>💳</span> Заявки на оплату (Kaspi)
+            </div>
+            <div id="payAlert" class="alert"></div>
+            <div id="payList" class="pay-list"><div class="pay-empty">Загрузка…</div></div>
+        </div>
+
         <!-- Блок формы добавления / продления пользователя -->
         <div id="adminFormCard" class="admin-card" style="display: none;">
             <div class="card-title">
@@ -448,10 +470,110 @@
             if (isAdmin) {
                 document.getElementById("adminFormCard").style.display = "block";
                 document.getElementById("accessDenied").style.display = "none";
+                document.getElementById("payCard").style.display = "block";
+                loadPaymentRequests();
             } else {
                 showDenied();
             }
         }
+
+        // ---------- Заявки на оплату ----------
+        // Цены — как на /tarifs/ и /oplata/. Если сумма в заявке другая, она подсвечивается.
+        const PLAN_PRICES = { standard: 7990, pro: 17990, premium: 22990 };
+        const PLAN_NAMES = { standard: "STANDARD", pro: "PRO", premium: "PREMIUM" };
+        let payRequests = [];
+
+        function escHtml(v) {
+            return String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        }
+
+        function showPayAlert(text, type) {
+            const box = document.getElementById("payAlert");
+            box.textContent = text;
+            box.className = "alert alert-" + type;
+            box.style.display = "block";
+        }
+
+        async function loadPaymentRequests() {
+            const list = document.getElementById("payList");
+            const { data, error } = await supabaseClient
+                .from("payment_requests")
+                .select("id,user_id,email,plan,months,amount,payer,created_at")
+                .eq("status", "new")
+                .order("created_at", { ascending: true })
+                .limit(100);
+            if (error) {
+                list.innerHTML = `<div class="pay-empty">${/payment_requests/.test(error.message || "")
+                    ? "Таблица заявок ещё не создана: выполните «11-заявки-на-оплату.sql» в Supabase."
+                    : "Не удалось загрузить заявки: " + escHtml(error.message)}</div>`;
+                return;
+            }
+            payRequests = data || [];
+            if (!payRequests.length) {
+                list.innerHTML = `<div class="pay-empty">Новых заявок нет.</div>`;
+                return;
+            }
+            list.innerHTML = payRequests.map(r => {
+                const expected = (PLAN_PRICES[r.plan] || 0) * (r.months || 1);
+                const warn = expected && r.amount !== expected
+                    ? `<div class="pay-warn">Сумма в заявке ${r.amount.toLocaleString("ru-RU")} ₸, а тариф стоит ${expected.toLocaleString("ru-RU")} ₸ — проверьте.</div>` : "";
+                return `<div class="pay-item" data-id="${r.id}">
+                    <div><b>${escHtml(PLAN_NAMES[r.plan] || r.plan)}</b> на ${r.months} мес. · <b>${Number(r.amount).toLocaleString("ru-RU")} ₸</b></div>
+                    <div>${escHtml(r.email || "—")}</div>
+                    <div>Платил в Kaspi: <b>${escHtml(r.payer || "—")}</b></div>
+                    <div class="pay-meta">Заявка от ${new Date(r.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+                    ${warn}
+                    <div class="pay-actions">
+                        <button type="button" class="pay-ok" data-act="ok">✓ Оплата пришла — открыть доступ</button>
+                        <button type="button" class="pay-no" data-act="no">Отклонить</button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        async function handlePayment(id, approve, btns) {
+            const r = payRequests.find(x => String(x.id) === String(id));
+            if (!r) return;
+            if (!approve && !confirm("Отклонить заявку " + (r.email || "") + "? Доступ не откроется.")) return;
+            btns.forEach(b => b.disabled = true);
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                const adminEmail = session?.user?.email || null;
+                let untilText = "";
+                if (approve) {
+                    // срок: от сегодня или от конца текущей подписки, если она ещё идёт
+                    const { data: prof } = await supabaseClient.from("profiles")
+                        .select("id,email,subscription_expires_at").eq("id", r.user_id).maybeSingle();
+                    const now = new Date();
+                    const cur = prof?.subscription_expires_at ? new Date(prof.subscription_expires_at) : null;
+                    const until = new Date(cur && cur > now ? cur : now);
+                    until.setMonth(until.getMonth() + (r.months || 1));
+                    const upd = prof
+                        ? await supabaseClient.from("profiles").update({ tier: r.plan, subscription_expires_at: until.toISOString() }).eq("id", r.user_id)
+                        : await supabaseClient.from("profiles").upsert({ email: r.email, tier: r.plan, subscription_expires_at: until.toISOString() }, { onConflict: "email" });
+                    if (upd.error) throw new Error("Не удалось открыть доступ: " + upd.error.message);
+                    untilText = until.toLocaleDateString("ru-RU");
+                }
+                const { error } = await supabaseClient.from("payment_requests")
+                    .update({ status: approve ? "done" : "rejected", handled_at: new Date().toISOString(), handled_by: adminEmail })
+                    .eq("id", r.id);
+                if (error) throw new Error("Доступ обработан, но заявку не удалось закрыть: " + error.message);
+                showPayAlert(approve
+                    ? `Доступ ${PLAN_NAMES[r.plan] || r.plan} для ${r.email} открыт до ${untilText}.`
+                    : `Заявка ${r.email} отклонена.`, "success");
+                loadPaymentRequests();
+            } catch (err) {
+                showPayAlert(err.message, "error");
+                btns.forEach(b => b.disabled = false);
+            }
+        }
+
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest && e.target.closest(".pay-actions button[data-act]");
+            if (!btn) return;
+            const item = btn.closest(".pay-item");
+            handlePayment(item.dataset.id, btn.dataset.act === "ok", [...item.querySelectorAll("button")]);
+        });
 
         function showDenied() {
             document.getElementById("accessDenied").style.display = "block";

@@ -317,6 +317,14 @@
             return deviceId;
         }
 
+        // Куда вернуть после входа/регистрации (?next=/oplata/...). Только адреса этого сайта.
+        function safeNext() {
+            try {
+                const n = new URLSearchParams(location.search).get('next') || '';
+                return /^\/(?!\/)/.test(n) && !/[\\\s]/.test(n) ? n : '';
+            } catch (e) { return ''; }
+        }
+
         // Функция входа
         async function handleLogin(event) {
             event.preventDefault();
@@ -378,7 +386,10 @@
                     // Проверяем, не истек ли месячный доступ
                     if (profile.subscription_expires_at) {
                         const expiresAt = new Date(profile.subscription_expires_at);
-                        if (new Date() > expiresAt) {
+                        // срок истёк, но человек идёт продлевать (страница оплаты) — пускаем:
+                        // платные страницы сами проверяют срок (session-guard.js)
+                        const goingToPay = safeNext().indexOf('/oplata/') === 0;
+                        if (new Date() > expiresAt && !goingToPay) {
                             alert('Ваш месячный доступ истек! Пожалуйста, свяжитесь с нами для продления подписки.');
                             await supabaseClient.auth.signOut();
                             btn.disabled = false;
@@ -395,7 +406,7 @@
                 }
 
                 // Успешно вошли и прошли все проверки -> перенаправляем на главную страницу
-                window.location.href = 'index.html';
+                window.location.href = safeNext() || 'index.html';
 
             } catch (err) {
                 console.error('Ошибка:', err);
