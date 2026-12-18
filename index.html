@@ -1179,6 +1179,47 @@
                 text-align: center;
             }
         }
+
+        /* ===== Блоки для гостей: первый экран, «Попробуйте сами», отзывы, тарифы ===== */
+        .guest-only { display: none; }
+        body.is-guest .guest-only, body.no-sub .guest-only { display: block; }
+        body.trial-used .trial-cta { display: none !important; }
+        .notrial-cta { display: none !important; }
+        body.trial-used .notrial-cta { display: inline !important; }
+        .trial-banner { display: none; border-radius: 16px; padding: 14px; background: var(--sky-50, #EAF4FD); border: 1px solid var(--sky-100, #CFE6FA); font-size: .84rem; line-height: 1.45; color: var(--ink, #13243A); }
+        .trial-banner.show { display: block; }
+        .trial-banner.ending { background: var(--sun-50, #FFF8E1); border-color: var(--sun-500, #FEC50C); }
+        .trial-banner b { font-weight: 900; }
+        .trial-banner a { display: inline-block !important; margin-top: 8px; background: var(--sky-700, #0070BF); color: #fff; text-decoration: none; font-weight: 800; font-size: .8rem; padding: 9px 14px; border-radius: 10px; }
+        .gh-hero { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 18px 16px; box-shadow: 0 6px 20px rgba(11,79,138,.06); }
+        .gh-hero h2 { font-size: 1.12rem; font-weight: 900; color: var(--ink, #13243A); line-height: 1.3; margin: 0 0 6px; }
+        .gh-hero .gh-lead { font-size: .84rem; color: var(--ink-2, #33475E); line-height: 1.5; margin: 0 0 12px; }
+        .gh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .gh-stat { background: var(--sky-50, #EAF4FD); border-radius: 12px; padding: 10px 8px; text-align: center; }
+        .gh-stat b { display: block; font-size: 1.15rem; font-weight: 900; color: var(--sky-900, #0B4F8A); }
+        .gh-stat span { font-size: .68rem; font-weight: 700; color: var(--ink-2, #33475E); line-height: 1.3; }
+        .gh-btns { display: flex; flex-direction: column; gap: 8px; }
+        .gh-btn { display: block !important; text-align: center; text-decoration: none; font-weight: 900; font-size: .88rem; padding: 13px 14px; border-radius: 14px; }
+        .gh-btn.sun { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
+        .gh-btn.blue { background: var(--sky-700, #0070BF); color: #fff; }
+        .gh-btn small { display: block; font-size: .7rem; font-weight: 700; opacity: .8; }
+        .gh-card { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 16px 14px; }
+        .gh-card h3 { font-size: .95rem; font-weight: 900; color: var(--ink, #13243A); margin: 0 0 4px; }
+        .gh-card .gh-sub { font-size: .76rem; color: var(--ink-3, #5A6B80); margin: 0 0 12px; }
+        .gh-try { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .gh-try button, .gh-try a { font: inherit; border: 1px solid var(--sky-100, #CFE6FA); background: var(--sky-50, #EAF4FD); border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; text-decoration: none; color: var(--ink, #13243A); display: flex !important; flex-direction: column; align-items: center; gap: 4px; }
+        .gh-try .ic { font-size: 1.4rem; line-height: 1; }
+        .gh-try b { font-size: .76rem; font-weight: 900; line-height: 1.25; }
+        .gh-try small { font-size: .64rem; font-weight: 700; color: var(--ink-3, #5A6B80); }
+        .gh-reviews { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+        .gh-reviews img { flex: 0 0 auto; height: 300px; width: auto; border-radius: 14px; border: 1px solid var(--border-color, #E2E8F0); scroll-snap-align: start; background: #f4f6f8; }
+        .gh-hint { font-size: .68rem; color: var(--ink-3, #5A6B80); margin-top: 6px; }
+        .gh-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .gh-plan { border: 1px solid var(--border-color, #E2E8F0); border-radius: 14px; padding: 10px 6px; text-align: center; text-decoration: none; color: var(--ink, #13243A); display: block !important; }
+        .gh-plan.top { border: 2px solid var(--sun-500, #FEC50C); }
+        .gh-plan b { display: block; font-size: .74rem; font-weight: 900; color: var(--sky-900, #0B4F8A); }
+        .gh-plan strong { display: block; font-size: .95rem; font-weight: 900; margin-top: 2px; }
+        .gh-plan small { font-size: .62rem; font-weight: 700; color: var(--ink-3, #5A6B80); }
     </style>
 
     <script>
@@ -1245,6 +1286,53 @@
     </header>
 
     <main>
+        <!-- ==================================================================
+             ДЛЯ ГОСТЕЙ (не вошли): что это, «Попробуйте сами», отзывы.
+             Видно только с классом body.is-guest (ставит checkAuth → showLoggedOut).
+             ================================================================== -->
+        <!-- Пробный период: сколько осталось / закончился (рисует showTrialBanner) -->
+        <div class="trial-banner" id="trialBanner"></div>
+
+        <section class="gh-hero guest-only" id="guestHero">
+            <h2><span lang-val="ru">Медицинский английский за 10–15 минут в день</span><span lang-val="kz">Медициналық ағылшын — күніне 10–15 минут</span></h2>
+            <p class="gh-lead" lang-val="ru">Видеоуроки, тренажёры и игры-симуляторы: опрос пациента, статьи PubMed, доклад на конференции. Можно начать даже с уровня A1.</p>
+            <p class="gh-lead" lang-val="kz">Видеосабақтар, тренажерлер және симулятор-ойындар: науқасты сұрастыру, PubMed мақалалары, конференциядағы баяндама. A1 деңгейінен бастауға болады.</p>
+            <div class="gh-stats">
+                <div class="gh-stat"><b>15</b><span lang-val="ru">видеоуроков грамматики</span><span lang-val="kz">грамматика видеосабағы</span></div>
+                <div class="gh-stat"><b>RU · KZ</b><span lang-val="ru">объяснения на двух языках</span><span lang-val="kz">екі тілде түсіндіру</span></div>
+                <div class="gh-stat"><b>2</b><span lang-val="ru">игры-симулятора: приём и доклад</span><span lang-val="kz">симулятор-ойын: қабылдау, баяндама</span></div>
+            </div>
+            <div class="gh-btns">
+                <a class="gh-btn sun trial-cta" href="/oplata/?trial=1"><span lang-val="ru">🎁 PREMIUM 3 дня бесплатно</span><span lang-val="kz">🎁 PREMIUM 3 күн тегін</span><small><span lang-val="ru">без оплаты и без карты</span><span lang-val="kz">төлемсіз, картасыз</span></small></a>
+                <a class="gh-btn blue" href="/tarifs/"><span lang-val="ru">Тарифы от 5 998 ₸ в месяц</span><span lang-val="kz">Тарифтер айына 5 998 ₸-ден</span></a>
+            </div>
+        </section>
+
+        <section class="gh-card guest-only" id="guestTry">
+            <h3><span lang-val="ru">Попробуйте сами</span><span lang-val="kz">Өзіңіз байқап көріңіз</span></h3>
+            <p class="gh-sub" lang-val="ru">Так выглядят занятия на сайте. Открывается сразу, без регистрации.</p>
+            <p class="gh-sub" lang-val="kz">Сайттағы сабақтар осылай өтеді. Тіркелусіз бірден ашылады.</p>
+            <div class="gh-try">
+                <button type="button" onclick="tryLesson8('video')"><span class="ic">▶️</span><b><span lang-val="ru">Видеоурок</span><span lang-val="kz">Видеосабақ</span></b><small>Lesson 8</small></button>
+                <button type="button" onclick="tryLesson8(currentLang === 'kz' ? 'kz' : 'ru')"><span class="ic">🎧</span><b><span lang-val="ru">Аудиоурок</span><span lang-val="kz">Аудиосабақ</span></b><small>Lesson 8</small></button>
+                <a href="./interviews/"><span class="ic">🩺</span><b><span lang-val="ru">Тренажёр опроса пациента</span><span lang-val="kz">Науқасты сұрастыру тренажері</span></b><small>Demo</small></a>
+            </div>
+        </section>
+
+        <section class="gh-card guest-only" id="guestReviews">
+            <h3><span lang-val="ru">Отзывы учеников</span><span lang-val="kz">Оқушылардың пікірлері</span></h3>
+            <div class="gh-reviews">
+                <img src="/assets/otzyvy/1.jpg" alt="Отзыв ученицы о курсе" loading="lazy">
+                <img src="/assets/otzyvy/2.jpg" alt="Отзыв о speaking-занятии" loading="lazy">
+                <img src="/assets/otzyvy/3.jpg" alt="Отзыв: стала понимать термины на медицинских вебинарах" loading="lazy">
+                <img src="/assets/otzyvy/4.jpg" alt="Отзыв: I highly recommend" loading="lazy">
+                <img src="/assets/otzyvy/5.jpg" alt="Отзывы о вебинаре по чтению статей" loading="lazy">
+                <img src="/assets/otzyvy/6.jpg" alt="Отзывы о вебинаре" loading="lazy">
+            </div>
+            <div class="gh-hint" lang-val="ru">Листайте вбок →</div>
+            <div class="gh-hint" lang-val="kz">Жанына қарай сырғытыңыз →</div>
+        </section>
+
         <!-- «Мой путь»: карточка «Сегодня» / «С чего начать» — рисует assets/path.js -->
         <div id="dsToday"></div>
 
@@ -1516,7 +1604,7 @@
                 </a>
 
                 <!-- 2. КОМПАКТНЫЙ ХАБ БЕСПЛАТНОГО УРОКА 8 -->
-                <div class="free-lesson-hub">
+                <div class="free-lesson-hub" id="lesson8Hub">
                     <div class="flh-top">
                         <div class="flh-title-group">
                             <div class="mod-mini-icon" style="background: var(--teal-soft); border-color: var(--teal-border);"><svg class="ds-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg></div>
@@ -1905,13 +1993,28 @@
             <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
         </a>
 
+        <section class="gh-card guest-only" id="guestPlans">
+            <h3><span lang-val="ru">Полный доступ к сайту</span><span lang-val="kz">Сайтқа толық доступ</span></h3>
+            <p class="gh-sub" lang-val="ru">Цена в месяц при оплате за 6 месяцев.</p>
+            <p class="gh-sub" lang-val="kz">6 айға төлегенде айлық баға.</p>
+            <div class="gh-plans">
+                <a class="gh-plan" href="/oplata/?plan=standard&months=6"><b>STANDARD</b><strong>5 998 ₸</strong><small><span lang-val="ru">тренажёры</span><span lang-val="kz">тренажерлер</span></small></a>
+                <a class="gh-plan" href="/oplata/?plan=pro&months=6"><b>PRO</b><strong>13 665 ₸</strong><small><span lang-val="ru">+ конспекты</span><span lang-val="kz">+ конспектілер</span></small></a>
+                <a class="gh-plan top" href="/oplata/?plan=premium&months=6"><b>PREMIUM</b><strong>17 498 ₸</strong><small><span lang-val="ru">+ все видео</span><span lang-val="kz">+ барлық видео</span></small></a>
+            </div>
+            <div class="gh-btns">
+                <a class="gh-btn sun trial-cta" href="/oplata/?trial=1"><span lang-val="ru">🎁 Сначала попробовать 3 дня бесплатно</span><span lang-val="kz">🎁 Алдымен 3 күн тегін байқау</span></a>
+                <a class="gh-btn blue" href="/tarifs/"><span lang-val="ru">Сравнить тарифы</span><span lang-val="kz">Тарифтерді салыстыру</span></a>
+            </div>
+        </section>
     </main>
 
     <!-- Компактная плавающая строка -->
+
     <div class="sticky-bottom-cta" id="stickyBottomCta">
         <a href="./tarifs/" class="sbc-link">
-            <span lang-val="ru">Полный доступ от 7 990 ₸/мес · <strong>Тарифы ➔</strong></span>
-            <span lang-val="kz">Толық доступ 7 990 ₸/айдан · <strong>Тарифтер ➔</strong></span>
+            <span class="trial-cta"><span lang-val="ru">PREMIUM 3 дня бесплатно · <strong>Тарифы ➔</strong></span><span lang-val="kz">PREMIUM 3 күн тегін · <strong>Тарифтер ➔</strong></span></span>
+            <span class="notrial-cta"><span lang-val="ru">Полный доступ от 5 998 ₸/мес · <strong>Тарифы ➔</strong></span><span lang-val="kz">Толық доступ айына 5 998 ₸-ден · <strong>Тарифтер ➔</strong></span></span>
         </a>
         <button type="button" class="sbc-close-btn" onclick="dismissStickyBar()" aria-label="Закрыть">✕</button>
     </div>
@@ -1986,6 +2089,14 @@
         }
     }
 
+    // «Попробуйте сами» (для гостей): прокрутить к уроку 8 и открыть видео или аудио
+    function tryLesson8(key) {
+        const hub = document.getElementById('lesson8Hub');
+        if (hub) window.scrollTo({ top: hub.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+        const wrap = document.getElementById('l8PlayerWrap');
+        if (!(activeLesson8MediaKey === key && wrap && wrap.classList.contains('open'))) switchLesson8Media(key);
+    }
+
     function closeLesson8Media() {
         const wrap = document.getElementById('l8PlayerWrap');
         const iframe = document.getElementById('l8VimeoIframe');
@@ -2055,7 +2166,9 @@
 
     function setLanguage(lang) {
         currentLang = lang;
-        document.body.className = 'lang-' + lang;
+        document.body.classList.remove('lang-kz', 'lang-ru');
+        document.body.classList.add('lang-' + lang);
+        if (typeof showTrialBanner === 'function') showTrialBanner();
         document.getElementById('btn-kz').classList.toggle('active', lang === 'kz');
         document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
         localStorage.setItem('selected_lang', lang);
@@ -2143,7 +2256,7 @@
                 name: metaName,
                 current_device_id: localDeviceId,
                 subscription_expires_at: null,
-                tier: 'standard'
+                tier: 'free'
             });
             return { sessionValid: true, hasActiveSub: false, name: metaName, tier: 'free' };
         }
@@ -2172,6 +2285,16 @@
             ? (profile.tier || 'standard').toLowerCase().trim()
             : 'free';
 
+        // Пробный период: отдельным запросом, чтобы главная работала,
+        // даже если колонки trial_started_at ещё нет в базе
+        try {
+            const tr = await supabaseClient.from('profiles').select('trial_started_at').eq('id', profile.id).maybeSingle();
+            trialInfo = (tr.data && tr.data.trial_started_at)
+                ? { started: new Date(tr.data.trial_started_at), until: new Date(profile.subscription_expires_at), active: hasActiveSub,
+                    paidAfter: new Date(profile.subscription_expires_at) - new Date(tr.data.trial_started_at) > 4 * 864e5 }
+                : null;
+        } catch (e) { trialInfo = null; }
+
         return {
             sessionValid: true,
             hasActiveSub: hasActiveSub,
@@ -2195,6 +2318,10 @@
     }
 
     function showLoggedIn(user, hasActiveSub, profileName, tier) {
+        document.body.classList.remove("is-guest");
+        document.body.classList.toggle("no-sub", !hasActiveSub);
+        document.body.classList.toggle("trial-used", !!trialInfo);
+        showTrialBanner();
         document.getElementById("guestActions").style.display = "none";
         document.getElementById("userArea").style.display = "block";
 
@@ -2276,7 +2403,35 @@
         }
     }
 
+    // ---------- Пробный период ----------
+    let trialInfo = null; // { started, until, active, paidAfter } или null — заполняет verifyUserAccess
+
+    function showTrialBanner() {
+        const el = document.getElementById('trialBanner');
+        if (!el) return;
+        const t = trialInfo;
+        if (!t || t.paidAfter) { el.className = 'trial-banner'; el.innerHTML = ''; return; }
+        const kz = currentLang === 'kz';
+        const d = kz ? t.until.toLocaleDateString('ru-RU') : t.until.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        const ms = t.until - new Date();
+        if (t.active) {
+            const left = ms < 864e5
+                ? (kz ? 'бір тәуліктен аз қалды' : 'осталось меньше суток')
+                : (kz ? `${Math.ceil(ms / 864e5)} күн қалды` : `осталось дней: ${Math.ceil(ms / 864e5)}`);
+            el.className = 'trial-banner show' + (ms < 1.5 * 864e5 ? ' ending' : '');
+            el.innerHTML = kz
+                ? `🎁 <b>Тегін PREMIUM</b> ${d} дейін (${left}). Барлық видеосабақтар ашық.<br><a href="/tarifs/">Тариф таңдау</a>`
+                : `🎁 <b>Пробный PREMIUM</b> до ${d} (${left}). Все видеоуроки открыты.<br><a href="/tarifs/">Выбрать тариф</a>`;
+        } else {
+            el.className = 'trial-banner show ending';
+            el.innerHTML = kz
+                ? `Тегін кезең аяқталды. Тегін бөлімдер ашық қалады, прогресіңіз сақталды.<br><a href="/tarifs/">PREMIUM-ды жалғастыру</a>`
+                : `Пробный период закончился. Бесплатные разделы остаются открытыми, прогресс сохранён.<br><a href="/tarifs/">Продолжить с PREMIUM</a>`;
+        }
+    }
+
     function showLoggedOut() {
+        document.body.classList.add("is-guest");
         document.getElementById("guestActions").style.display = "flex";
         document.getElementById("userArea").style.display = "none";
     }

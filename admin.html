@@ -479,7 +479,12 @@
 
         // ---------- Заявки на оплату ----------
         // Цены — как на /tarifs/ и /oplata/. Если сумма в заявке другая, она подсвечивается.
-        const PLAN_PRICES = { standard: 7990, pro: 17990, premium: 22990 };
+        // Цена за весь срок: { месяцев: сумма }. Те же цены — в /tarifs/ и /oplata/.
+        const PLAN_PRICES = {
+            standard: { 1: 7990,  3: 19990, 6: 35990 },
+            pro:      { 1: 17990, 3: 45990, 6: 81990 },
+            premium:  { 1: 22990, 3: 57990, 6: 104990 }
+        };
         const PLAN_NAMES = { standard: "STANDARD", pro: "PRO", premium: "PREMIUM" };
         let payRequests = [];
 
@@ -514,8 +519,10 @@
                 return;
             }
             list.innerHTML = payRequests.map(r => {
-                const expected = (PLAN_PRICES[r.plan] || 0) * (r.months || 1);
-                const warn = expected && r.amount !== expected
+                const expected = (PLAN_PRICES[r.plan] || {})[r.months || 1] || 0;
+                const warn = !expected
+                    ? `<div class="pay-warn">Такого срока нет в тарифах — проверьте сумму.</div>`
+                    : r.amount !== expected
                     ? `<div class="pay-warn">Сумма в заявке ${r.amount.toLocaleString("ru-RU")} ₸, а тариф стоит ${expected.toLocaleString("ru-RU")} ₸ — проверьте.</div>` : "";
                 return `<div class="pay-item" data-id="${r.id}">
                     <div><b>${escHtml(PLAN_NAMES[r.plan] || r.plan)}</b> на ${r.months} мес. · <b>${Number(r.amount).toLocaleString("ru-RU")} ₸</b></div>
@@ -524,7 +531,7 @@
                     <div class="pay-meta">Заявка от ${new Date(r.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
                     ${warn}
                     <div class="pay-actions">
-                        <button type="button" class="pay-ok" data-act="ok">✓ Оплата пришла — открыть доступ</button>
+                        <button type="button" class="pay-ok" data-act="ok">✓ Оплата пришла — открыть на ${r.months} мес.</button>
                         <button type="button" class="pay-no" data-act="no">Отклонить</button>
                     </div>
                 </div>`;
