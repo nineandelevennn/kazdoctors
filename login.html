@@ -233,6 +233,8 @@
     <link rel="stylesheet" href="/assets/ds.css?v=2">
     <script src="/assets/track.js?v=1" defer></script>
     <script src="/assets/site.js?v=2" defer></script>
+    <!-- Cloudflare Turnstile (проверка «не робот») -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </head>
 <body>
 
@@ -265,6 +267,7 @@
                     </div>
                 </div>
 
+                <div id="turnstileBox" style="display:flex; justify-content:center;"></div>
                 <button type="submit" class="submit-btn">Войти</button>
             </form>
 
@@ -281,6 +284,28 @@
 
         // Инициализация клиентом Supabase
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Cloudflare Turnstile: на localhost тестовый ключ, на сайте настоящий
+        const TURNSTILE_SITE_KEY = ['localhost', '127.0.0.1'].includes(location.hostname)
+            ? '1x00000000000000000000AA'
+            : '0x4AAAAAAG2eCBIs_tl43Eyh';
+        const CAPTCHA_WAIT_MSG = 'Подождите пару секунд, идёт проверка, что вы не робот';
+        let turnstileWidgetId = null;
+        function onTurnstileLoad() {
+            turnstileWidgetId = turnstile.render('#turnstileBox', {
+                sitekey: TURNSTILE_SITE_KEY,
+                language: 'ru',
+                appearance: 'interaction-only'
+            });
+        }
+        function getCaptchaToken() {
+            if (!window.turnstile || turnstileWidgetId === null) return '';
+            return turnstile.getResponse(turnstileWidgetId) || '';
+        }
+        // Токен одноразовый: после каждой попытки берём новый
+        function resetCaptcha() {
+            if (window.turnstile && turnstileWidgetId !== null) turnstile.reset(turnstileWidgetId);
+        }
 
         // Получение или создание уникального ID для текущего браузера/устройства
         function getDeviceUUID() {
@@ -300,14 +325,26 @@
             const password = document.getElementById('password').value;
             const btn = document.querySelector('.submit-btn');
 
+            const captchaToken = getCaptchaToken();
+            if (!captchaToken) {
+                alert(CAPTCHA_WAIT_MSG);
+                return;
+            }
+
             btn.disabled = true;
             btn.textContent = 'Вход...';
 
             try {
-                const { data, error } = await supabaseClient.auth.signInWithPassword({
-                    email: email,
-                    password: password,
-                });
+                let data, error;
+                try {
+                    ({ data, error } = await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password,
+                        options: { captchaToken },
+                    }));
+                } finally {
+                    resetCaptcha();
+                }
 
                 if (error) {
                     alert('Ошибка входа: ' + error.message);
