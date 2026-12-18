@@ -472,6 +472,7 @@
 
             try {
                 // 1. Регистрация пользователя в Supabase Auth + сохранение имени в user_metadata
+                const src = (window.dsTrack && window.dsTrack.source && window.dsTrack.source()) || {};
                 let data, error;
                 try {
                     ({ data, error } = await supabaseClient.auth.signUp({
@@ -486,7 +487,10 @@
                                 privacy_consent_at: consentTime,
                                 offer_version: OFFER_VERSION,
                                 marketing_consent: newsOk,
-                                marketing_consent_at: newsOk ? consentTime : null
+                                marketing_consent_at: newsOk ? consentTime : null,
+                                // откуда пришёл человек: первая и последняя реклама / сайт-источник
+                                source_first: src.first,
+                                source_last: src.last
                             }
                         }
                     }));
@@ -497,6 +501,9 @@
                 if (error) {
                     throw error;
                 }
+
+                // реклама Instagram: «создал аккаунт»
+                try { if (window.dsAds) window.dsAds.event('CompleteRegistration'); } catch (e) {}
 
                 // 2. Записываем профиль с именем в таблицу profiles БЕЗ активной подписки (subscription_expires_at: null)
                 if (data && data.user) {

@@ -7,6 +7,13 @@
      answer — ответил на вопрос (сам ловит кнопки, которые получают класс correct / wrong)
      result — итог теста / ДЗ / экзамена (страница вызывает window.dsTrack.result(...))
    Подгружает assets/path.js («Мой путь») и сообщает ему события через window-событие ds:track.
+   Подгружает assets/ads.js (пиксель Instagram) и запоминает, откуда пришёл человек:
+   метки utm из рекламы или сайт-источник. Первый и последний источник лежат в localStorage
+   (ds_src_first / ds_src_last), их отдаёт window.dsTrack.source(), регистрация сохраняет их в аккаунт.
+   Своя ссылка для рекламы: любая страница + ?from=имя (например /test/?from=reel1), их делает reklama.html.
+   В записи visit: item — сайт, с которого перешли; answer — «src=…» (с чем пришёл сейчас)
+   или «first=…» (с чем пришёл впервые, если сейчас без метки). Когда человек вошёл в аккаунт,
+   один раз пишется visit с «first=…» уже с его аккаунтом — так reklama.html видит регистрации и оплаты.
    Ничего не показывает на странице и не мешает её работе: при любой ошибке просто молчит.
    ========================================================================== */
 (function () {
@@ -119,6 +126,43 @@
     else if (!timer) timer = setTimeout(function () { flush(false); }, 4000);
   }
 
+  // ---- откуда пришёл человек: метки utm из рекламы или сайт-источник ----
+  function sourceNow() {
+    var o = null;
+    try {
+      var p = new URLSearchParams(location.search);
+      var from = (p.get("from") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60);
+      if (from) o = { source: from, medium: "link" };
+      if (!o) ["source", "medium", "campaign", "content", "term"].forEach(function (k) {
+        var v = p.get("utm_" + k);
+        if (v) { o = o || {}; o[k] = cut(v, 100); }
+      });
+      if (!o && p.get("fbclid")) o = { source: "meta", medium: "paid" };
+      if (!o && document.referrer) {
+        var rh = new URL(document.referrer).host;
+        if (rh && rh !== location.host) o = { source: rh.replace(/^www\./, ""), medium: "referral" };
+      }
+    } catch (e) {}
+    if (o) { o.landing = page; o.at = new Date().toISOString(); }
+    return o;
+  }
+  // коротко для журнала: «reel1», «instagram / paid / кампания / объявление», «google.com»
+  function sourceText(o) {
+    if (!o) return "";
+    if (o.medium === "link" || o.medium === "referral") return o.source || "";
+    return [o.source, o.medium, o.campaign, o.content].filter(Boolean).join(" / ");
+  }
+  function readSource(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+  var srcNow = sourceNow();
+  try {
+    if (srcNow) {
+      if (!localStorage.getItem("ds_src_first")) localStorage.setItem("ds_src_first", JSON.stringify(srcNow));
+      localStorage.setItem("ds_src_last", JSON.stringify(srcNow));
+    }
+  } catch (e) {}
+
   // ---- публичные функции для страниц ----
   window.dsTrack = {
     answer: function (item, correct, answer, right) {
@@ -128,8 +172,21 @@
     result: function (score, total, item) {
       push({ event: "result", score: score | 0, total: total | 0, item: cut(item, 300) || null });
       flush(true);
+    },
+    // первый и последний источник человека (для записи в аккаунт при регистрации)
+    source: function () {
+      return { first: readSource("ds_src_first"), last: readSource("ds_src_last") };
     }
   };
+
+  // ---- пиксель Instagram (assets/ads.js) ----
+  try {
+    if (!window.dsAds && !document.getElementById("ds-ads-js")) {
+      var as = document.createElement("script");
+      as.id = "ds-ads-js"; as.src = "/assets/ads.js?v=1"; as.defer = true;
+      (document.head || document.documentElement).appendChild(as);
+    }
+  } catch (e) {}
 
   // ---- «Мой путь»: прогрессия ученика (отметки шагов, повтор ошибок) ----
   try {
@@ -202,7 +259,21 @@
       sessionStorage.setItem("ds_visit", "1");
       var ref = document.referrer || "";
       try { if (ref && new URL(ref).host === location.host) ref = ""; } catch (x) {}
-      push({ event: "visit", item: cut(ref, 300) || null });
+      var first = readSource("ds_src_first");
+      var mark = srcNow ? "src=" + sourceText(srcNow) : first ? "first=" + sourceText(first) : "";
+      push({ event: "visit", item: cut(ref, 300) || null, answer: cut(mark, 200) || null });
+    }
+  } catch (e) {}
+
+  // ---- человек вошёл в аккаунт: один раз отмечаем, по какой ссылке он когда-то пришёл ----
+  try {
+    var firstSrc = readSource("ds_src_first");
+    var raw = firstSrc && userToken() && localStorage.getItem(AUTH_STORAGE_KEY);
+    var su = raw && JSON.parse(raw);
+    var uid = su && ((su.user && su.user.id) || (su.currentSession && su.currentSession.user && su.currentSession.user.id));
+    if (uid && localStorage.getItem("ds_src_uid") !== uid) {
+      localStorage.setItem("ds_src_uid", uid);
+      push({ event: "visit", item: null, answer: cut("first=" + sourceText(firstSrc), 200) });
     }
   } catch (e) {}
 
