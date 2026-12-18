@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors Speak — Speaking Club: домашнее задание</title>
+  <meta name="description" content="Домашнее задание Speaking Club для врачей: опрос пациента, подозрение и диагноз на английском. ЛОР, маммолог, рентгенолог, нейрореабилитолог, детский эндокринолог.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/ds.css?v=2">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg, #F5F9FE); color: var(--ink, #13243A); font-family: Montserrat, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .top { background: var(--sky-700, #0070BF); color: #fff; padding: 14px 16px 22px; }
+    .top-row { max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; opacity: .92; background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
+    .lang button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 9px; padding: 6px 10px; font: 800 12px Montserrat, sans-serif; cursor: pointer; }
+    .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
+    .top h1 { max-width: 680px; margin: 14px auto 4px; font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .top p { max-width: 680px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
+    main { max-width: 680px; margin: -10px auto 40px; padding: 0 14px; }
+    .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 22px; padding: 22px 20px; box-shadow: 0 6px 22px rgba(11,79,138,.08); margin: 0 0 14px; }
+    .kick { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
+    .h { font-size: 19px; font-weight: 800; margin: 6px 0 12px; line-height: 1.3; }
+    .p { font-size: 14px; line-height: 1.55; color: var(--ink-2, #33475E); margin: 0 0 12px; }
+    .specs { display: grid; gap: 10px; }
+    .spec { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; cursor: pointer; font-family: inherit; color: inherit; }
+    .spec:hover { border-color: var(--sky-500, #2BA8F0); }
+    .spec .ic { font-size: 28px; width: 46px; height: 46px; border-radius: 14px; background: var(--sky-50, #EAF4FD); display: flex; align-items: center; justify-content: center; flex: 0 0 46px; }
+    .spec b { display: block; font-size: 16px; font-weight: 800; }
+    .spec small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3, #5A6B80); margin-top: 2px; }
+    .spec .pr { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--sky-700, #0070BF); white-space: nowrap; }
+    .steps { display: grid; gap: 8px; }
+    .step { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; cursor: pointer; font-family: inherit; color: inherit; }
+    .step:hover { border-color: var(--sky-500, #2BA8F0); }
+    .step .n { width: 32px; height: 32px; border-radius: 50%; background: var(--sky-50, #EAF4FD); color: var(--sky-900, #0B4F8A); font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; flex: 0 0 32px; }
+    .step.done .n { background: var(--ok, #1A7F5A); color: #fff; }
+    .step b { display: block; font-size: 15px; font-weight: 800; }
+    .step small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3, #5A6B80); margin-top: 2px; line-height: 1.35; }
+    .step .sc { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--ok, #1A7F5A); white-space: nowrap; }
+    .grp { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3, #5A6B80); margin: 14px 2px 2px; }
+    .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 18px; border-radius: 14px; background: var(--sky-700, #0070BF); color: #fff; font: 800 15px Montserrat, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+    .b:disabled { background: var(--line, #DCE7F3); color: var(--ink-3, #5A6B80); cursor: default; }
+    .b.g { background: var(--sky-50, #EAF4FD); color: var(--sky-900, #0B4F8A); }
+    .b.w { width: 100%; margin-top: 16px; }
+    .b.sm { padding: 9px 13px; font-size: 13px; border-radius: 11px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .row2 .b { width: 100%; }
+    .linkbtn { background: none; border: 0; color: var(--sky-700, #0070BF); font: 700 13px Montserrat, sans-serif; text-decoration: underline; cursor: pointer; padding: 8px 0 0; }
+    .prog { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sky-700, #0070BF); gap: 10px; }
+    .bar { height: 7px; background: var(--sky-50, #EAF4FD); border-radius: 6px; overflow: hidden; margin: 8px 0 18px; }
+    .bar i { display: block; height: 100%; background: var(--sky-700, #0070BF); transition: width .3s; }
+    .ask { font-size: 14px; font-weight: 700; color: var(--ink-2, #33475E); margin: 0 0 10px; line-height: 1.45; }
+    .en { font-size: 22px; font-weight: 800; line-height: 1.35; margin: 0 0 16px; }
+    .sent { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 0 0 16px; }
+    .sent u { text-decoration: none; display: inline-block; min-width: 70px; border-bottom: 2.5px solid var(--sky-700, #0070BF); }
+    .sent u.ok { color: var(--ok, #1A7F5A); border-color: var(--ok, #1A7F5A); }
+    .quote { background: var(--sky-50, #EAF4FD); border-left: 4px solid var(--sky-700, #0070BF); border-radius: 12px; padding: 12px 14px; font-size: 16px; font-weight: 700; margin: 0 0 16px; line-height: 1.45; }
+    .quote small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sky-700, #0070BF); margin-bottom: 4px; }
+    .sit { background: var(--sun-50, #FFF8E1); border: 1px solid #F2DB8B; border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 700; line-height: 1.45; margin: 0 0 16px; color: var(--ink, #13243A); }
+    .opts { display: grid; gap: 8px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; font: 700 14.5px/1.4 Montserrat, sans-serif; color: var(--ink, #13243A); cursor: pointer; }
+    .opt:hover:not(:disabled) { border-color: var(--sky-500, #2BA8F0); }
+    .opt:disabled { cursor: default; }
+    .opt.ok { border-color: var(--ok, #1A7F5A); background: var(--ok-bg, #E8F5EF); }
+    .opt.no { border-color: var(--err, #B42318); background: var(--err-bg, #FDECEA); }
+    .opt .num { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--sky-700, #0070BF); color: #fff; font-size: 12px; font-weight: 900; align-items: center; justify-content: center; margin-right: 8px; vertical-align: 1px; }
+    .fb { border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; margin: 14px 0 0; font-weight: 600; }
+    .fb.ok { background: var(--ok-bg, #E8F5EF); color: #0F5A3F; }
+    .fb.no { background: var(--err-bg, #FDECEA); color: #7A1A12; }
+    .fb b { font-weight: 800; }
+    .fb .tr { display: block; margin-top: 6px; font-style: italic; color: var(--ink, #13243A); font-weight: 700; }
+    .play { display: flex; align-items: center; gap: 12px; background: var(--sky-50, #EAF4FD); border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; flex-wrap: wrap; }
+    .play .pb { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--sky-700, #0070BF); color: #fff; font-size: 20px; cursor: pointer; flex: 0 0 52px; }
+    .play span { font-size: 13px; font-weight: 700; color: var(--sky-900, #0B4F8A); line-height: 1.4; flex: 1; min-width: 150px; }
+    .play .slow { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); color: var(--sky-900, #0B4F8A); border-radius: 10px; padding: 7px 10px; font: 800 12px Montserrat, sans-serif; cursor: pointer; }
+    .play .slow.on { background: var(--sky-700, #0070BF); color: #fff; border-color: var(--sky-700, #0070BF); }
+    .placed { display: grid; gap: 6px; margin: 0 0 14px; min-height: 20px; }
+    .placed div { padding: 10px 12px; border-radius: 12px; background: var(--sky-50, #EAF4FD); font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .placed div.ok { background: var(--ok-bg, #E8F5EF); }
+    .placed div.no { background: var(--err-bg, #FDECEA); }
+    .placed .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--sky-700, #0070BF); color: #fff; font-size: 11px; font-weight: 900; align-items: center; justify-content: center; margin-right: 8px; }
+    .rec { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 6px; }
+    .rec .b.on { background: var(--err, #B42318); }
+    .rec audio { height: 38px; max-width: 100%; }
+    .model { background: #FBFCFE; border: 1.5px solid var(--line, #DCE7F3); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.6; font-weight: 600; margin: 12px 0 0; }
+    .model small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sky-700, #0070BF); margin-bottom: 6px; }
+    .tip { font-size: 12.5px; color: var(--ink-3, #5A6B80); font-weight: 600; line-height: 1.45; margin: 8px 0 0; }
+    .big { font-size: 40px; font-weight: 900; color: var(--sky-900, #0B4F8A); margin: 4px 0; }
+    .ri { padding: 10px 0; border-top: 1px solid var(--subtle, #EDF3FB); font-size: 13.5px; line-height: 1.45; }
+    .ri .y { color: var(--err, #B42318); } .ri .r { color: var(--ok, #1A7F5A); font-weight: 700; }
+    .hide { display: none !important; }
+  </style>
+  <script src="/assets/track.js?v=1" defer></script>
+  <script src="/assets/site.js?v=2" defer></script>
+  <script src="ent.js?v=1"></script>
+  <script src="mammo.js?v=1"></script>
+  <script src="radio.js?v=1"></script>
+  <script src="neuro.js?v=1"></script>
+  <script src="endo.js?v=1"></script>
+</head>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <button type="button" class="back" id="back">← На главную</button>
+      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+    </div>
+    <h1 id="title">Speaking Club: домашнее задание</h1>
+    <p id="sub"></p>
+  </header>
+  <main id="app"></main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ===================== ТЕКСТЫ ИНТЕРФЕЙСА ===================== */
+var T = {
+  ru: {
+    home: "← На главную", toSpecs: "← Специальности", toSteps: "← Все задания",
+    title: "Speaking Club: домашнее задание",
+    sub: "Опрос пациента на английском: начало приёма, подозрение, диагноз. Выберите свою специальность.",
+    pick: "Ваша специальность", pickP: "Задания идут от простого к сложному: сначала слова, потом фразы, потом слушаем пациентов и говорим сами. Делайте по порядку — займёт около 30 минут.",
+    done: "готово",
+    grp: ["Слова", "Фразы", "Слушаем пациента", "Говорим сами"],
+    steps: {
+      vocab: ["Слова", "Выберите перевод"],
+      gaps: ["Слово в предложении", "Вставьте пропущенное слово"],
+      phrases: ["Как лучше сказать", "Выберите фразу для ситуации"],
+      before: ["Что было до этого?", "Какая реплика прозвучала прямо перед этой"],
+      order: ["Порядок приёма", "Соберите разговор по порядку"],
+      listen: ["На что жалуется пациент?", "Послушайте и выберите жалобу"],
+      reply: ["Что ответить?", "Послушайте и выберите ответ врача"],
+      speak: ["Ваша очередь", "Скажите вслух и сравните с образцом"]
+    },
+    ask: {
+      vocab: "Что значит это слово?",
+      gaps: "Какое слово пропущено?",
+      phrases: "Как лучше сказать по-английски?",
+      before: "Какая реплика прозвучала прямо перед этой?",
+      order: "Нажимайте реплики по порядку — от начала приёма до конца.",
+      listen: "Послушайте пациента. На что он жалуется?",
+      reply: "Послушайте пациента. Что лучше ответить?"
+    },
+    who: { Patient: "Пациент", Doctor: "Врач", Parent: "Родитель" },
+    play: "Нажмите, чтобы послушать. Можно слушать сколько угодно раз.",
+    slow: "🐢 Медленнее", showText: "Не разобрали? Показать текст",
+    right: "Верно!", wrong: "Не совсем.", correctIs: "Правильно:", said: "Пациент сказал:",
+    next: "Дальше", finish: "Готово", reset: "Сначала", check: "Проверить",
+    orderOk: "Всё по порядку!", orderNo: "Правильный порядок отмечен номерами ниже.",
+    sitL: "Ситуация", say: "Скажите ответ вслух по-английски. Если хотите, запишите себя и послушайте.",
+    recStart: "🎙 Записать себя", recStop: "⏹ Остановить", recNo: "Запись недоступна в этом браузере — просто скажите вслух.",
+    showModel: "Показать образец", modelL: "Как можно сказать", playModel: "▶ Послушать образец",
+    modelTip: "Ваш ответ не обязан совпадать дословно. Главное — сказать то же по смыслу.",
+    card: "Ситуация", of: "из",
+    resH: "Задание выполнено", resP: "правильных ответов", again: "Ещё раз", nextStep: "Следующее задание",
+    mistakes: "Ошибки", yours: "Ваш ответ:", allDone: "Все задания выполнены! Принесите на клуб свой ответ из последнего задания — потренируем вживую.",
+    speakDone: "Отлично! Повторите образцы вслух ещё 2–3 раза — так фразы запоминаются быстрее."
+  },
+  kz: {
+    home: "← Басты бетке", toSpecs: "← Мамандықтар", toSteps: "← Барлық тапсырма",
+    title: "Speaking Club: үй тапсырмасы",
+    sub: "Науқасты ағылшынша сұрастыру: қабылдаудың басы, күдік, диагноз. Мамандығыңызды таңдаңыз.",
+    pick: "Сіздің мамандығыңыз", pickP: "Тапсырмалар оңайдан қиынға қарай жүреді: алдымен сөздер, сосын сөйлемдер, сосын науқасты тыңдаймыз және өзіміз сөйлейміз. Ретімен орындаңыз — шамамен 30 минут.",
+    done: "дайын",
+    grp: ["Сөздер", "Сөйлемдер", "Науқасты тыңдаймыз", "Өзіміз сөйлейміз"],
+    steps: {
+      vocab: ["Сөздер", "Аудармасын таңдаңыз"],
+      gaps: ["Сөйлемдегі сөз", "Түсіп қалған сөзді қойыңыз"],
+      phrases: ["Қалай айтқан дұрыс", "Жағдайға сай сөйлемді таңдаңыз"],
+      before: ["Алдында не айтылды?", "Дәл осының алдында қай сөз айтылды"],
+      order: ["Қабылдау реті", "Әңгімені ретімен құраңыз"],
+      listen: ["Науқас неге шағымданады?", "Тыңдап, шағымды таңдаңыз"],
+      reply: ["Не деп жауап беру керек?", "Тыңдап, дәрігердің жауабын таңдаңыз"],
+      speak: ["Сіздің кезегіңіз", "Дауыстап айтып, үлгімен салыстырыңыз"]
+    },
+    ask: {
+      vocab: "Бұл сөз нені білдіреді?",
+      gaps: "Қай сөз түсіп қалды?",
+      phrases: "Ағылшынша қалай айтқан дұрыс?",
+      before: "Дәл осы сөздің алдында қай сөз айтылды?",
+      order: "Сөздерді ретімен басыңыз — қабылдаудың басынан соңына дейін.",
+      listen: "Науқасты тыңдаңыз. Ол неге шағымданады?",
+      reply: "Науқасты тыңдаңыз. Қалай жауап берген дұрыс?"
+    },
+    who: { Patient: "Науқас", Doctor: "Дәрігер", Parent: "Ата-ана" },
+    play: "Тыңдау үшін басыңыз. Қанша рет болса да тыңдай аласыз.",
+    slow: "🐢 Баяуырақ", showText: "Түсінбедіңіз бе? Мәтінді көрсету",
+    right: "Дұрыс!", wrong: "Дәл емес.", correctIs: "Дұрысы:", said: "Науқас айтты:",
+    next: "Әрі қарай", finish: "Дайын", reset: "Басынан", check: "Тексеру",
+    orderOk: "Бәрі ретімен!", orderNo: "Дұрыс реті төменде нөмірмен көрсетілген.",
+    sitL: "Жағдай", say: "Жауабыңызды ағылшынша дауыстап айтыңыз. Қаласаңыз, өзіңізді жазып алып тыңдаңыз.",
+    recStart: "🎙 Өзімді жазу", recStop: "⏹ Тоқтату", recNo: "Бұл браузерде жазу мүмкін емес — жай дауыстап айтыңыз.",
+    showModel: "Үлгіні көрсету", modelL: "Былай айтуға болады", playModel: "▶ Үлгіні тыңдау",
+    modelTip: "Жауабыңыз сөзбе-сөз сәйкес келуі шарт емес. Бастысы — мағынасы бірдей болсын.",
+    card: "Жағдай", of: "/",
+    resH: "Тапсырма орындалды", resP: "дұрыс жауап", again: "Тағы бір рет", nextStep: "Келесі тапсырма",
+    mistakes: "Қателер", yours: "Сіздің жауабыңыз:", allDone: "Барлық тапсырма орындалды! Соңғы тапсырмадағы жауабыңызды клубқа ала келіңіз — тірідей жаттығамыз.",
+    speakDone: "Керемет! Үлгілерді тағы 2–3 рет дауыстап қайталаңыз — сөйлемдер тезірек есте қалады."
+  }
+};
+var STEPS = ["vocab", "gaps", "phrases", "before", "order", "listen", "reply", "speak"];
+var GROUP = { vocab: 0, phrases: 1, listen: 2, speak: 3 }; // перед этим шагом — заголовок группы
+
+/* ===================== ОБЩЕЕ ===================== */
+var KEY = "ds_club_v1";
+var D = {}; (window.CLUB || []).forEach(function (s) { D[s.id] = s; });
+var app = document.getElementById("app");
+var S = null; // текущее задание
+function L() { try { return localStorage.getItem("selected_lang") === "kz" ? "kz" : "ru"; } catch (e) { return "ru"; } }
+function t(k) { return T[L()][k]; }
+function tx(v) { return typeof v === "string" ? v : v[L() === "kz" ? 1 : 0]; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function prog() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function saveProg(spec, step, score, total) {
+  var p = prog(); p[spec] = p[spec] || {};
+  var old = p[spec][step];
+  if (!old || score / total >= old[0] / old[1]) p[spec][step] = [score, total];
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+}
+function log(item, ok, ans, right) { try { if (window.dsTrack) window.dsTrack.answer("Клуб · " + S.spec.id + " · " + item, ok, ans, right); } catch (e) {} }
+
+var player = null;
+function stopAudio() { if (player) { player.pause(); player = null; } document.querySelectorAll(".pb").forEach(function (b) { b.textContent = "▶"; }); }
+function playFile(f, btn, slow) {
+  var same = player && player.__f === f && !player.paused;
+  stopAudio();
+  if (same) return;
+  player = new Audio("audio/" + f + ".mp3"); player.__f = f;
+  player.playbackRate = slow ? 0.8 : 1;
+  if (btn) { btn.textContent = "⏸"; player.onended = function () { btn.textContent = "▶"; }; }
+  player.play().catch(function () { if (btn) btn.textContent = "▶"; });
+}
+
+/* ===================== НАВИГАЦИЯ ===================== */
+// Адрес: /club/#ent — специальность, /club/#ent/vocab — задание. Ссылку на специальность можно дать врачу.
+function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
+window.addEventListener("hashchange", route);
+function route() {
+  stopAudio(); stopRec();
+  var h = location.hash.slice(1).split("/"), spec = D[h[0]];
+  document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === L()); });
+  document.getElementById("title").textContent = spec ? spec.icon + " " + tx(spec.name) : t("title");
+  document.getElementById("sub").textContent = spec ? "Speaking Club · " + spec.en : t("sub");
+  var back = document.getElementById("back");
+  if (!spec) { back.textContent = t("home"); back.onclick = function () { location.href = "/"; }; specs(); }
+  else if (STEPS.indexOf(h[1]) < 0) { back.textContent = t("toSpecs"); back.onclick = function () { go(""); }; steps(spec); }
+  else {
+    back.textContent = t("toSteps"); back.onclick = function () { go(spec.id); };
+    if (!S || S.spec !== spec || S.step !== h[1]) start(spec, h[1]);
+    draw();
+  }
+  window.scrollTo(0, 0);
+}
+function setLang(l) {
+  try { localStorage.setItem("selected_lang", l); localStorage.setItem("doctors_speak_lang", l); } catch (e) {}
+  document.body.className = document.body.className.replace(/\blang-(ru|kz)\b/g, "").trim() + " lang-" + l;
+  document.documentElement.lang = l === "kz" ? "kk" : "ru";
+  // в задании «Слова» варианты зависят от языка — собираем заново
+  if (S && S.step === "vocab" && !S.done) S = null;
+  route();
+}
+document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-l")); }; });
+
+/* ===================== ЭКРАН 1: СПЕЦИАЛЬНОСТИ ===================== */
+function specs() {
+  var p = prog();
+  app.innerHTML = '<div class="panel"><div class="kick">Speaking Club</div><div class="h">' + t("pick") + '</div><p class="p">' + t("pickP") + '</p><div class="specs">' +
+    Object.keys(D).map(function (id) {
+      var s = D[id], n = Object.keys(p[id] || {}).length;
+      return '<button type="button" class="spec" data-s="' + id + '"><span class="ic">' + s.icon + '</span><span><b>' + esc(tx(s.name)) + '</b><small>' + esc(s.en) + '</small></span>' +
+        (n ? '<span class="pr">' + n + "/" + STEPS.length + " " + t("done") + "</span>" : "") + "</button>";
+    }).join("") + "</div></div>";
+  app.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-s")); }; });
+}
+
+/* ===================== ЭКРАН 2: ЗАДАНИЯ СПЕЦИАЛЬНОСТИ ===================== */
+function steps(spec) {
+  var p = prog()[spec.id] || {}, st = t("steps");
+  app.innerHTML = '<div class="panel"><div class="kick">' + esc(spec.en) + '</div><p class="p">' + t("pickP") + '</p><div class="steps">' +
+    STEPS.map(function (k, i) {
+      var r = p[k];
+      return (GROUP[k] !== undefined ? '<div class="grp">' + t("grp")[GROUP[k]] + "</div>" : "") +
+        '<button type="button" class="step' + (r ? " done" : "") + '" data-k="' + k + '"><span class="n">' + (r ? "✓" : i + 1) + '</span><span><b>' + st[k][0] + "</b><small>" + st[k][1] + "</small></span>" +
+        (r && k !== "speak" ? '<span class="sc">' + r[0] + "/" + r[1] + "</span>" : "") + "</button>";
+    }).join("") + "</div>" +
+    (Object.keys(p).length === STEPS.length ? '<div class="fb ok" style="margin-top:14px">' + t("allDone") + "</div>" : "") + "</div>";
+  app.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { S = null; go(spec.id + "/" + b.getAttribute("data-k")); }; });
+}
+
+/* ===================== ЗАДАНИЕ ===================== */
+// Каждый вопрос: { prompt (html), a (правильный ответ), o (варианты), why?, audio?, text? }
+function build(spec, step) {
+  if (step === "vocab") {
+    var li = L() === "kz" ? 2 : 1;
+    return mix(spec.vocab).map(function (v) {
+      var others = mix(spec.vocab.filter(function (x) { return x !== v; })).slice(0, 3).map(function (x) { return x[li]; });
+      return { key: v[0], prompt: '<div class="en">' + esc(v[0]) + "</div>", a: v[li], o: mix([v[li]].concat(others)) };
+    });
+  }
+  if (step === "gaps") return mix(spec.gaps).map(function (g) {
+    return { key: g.s, s: g.s, a: g.o[0], o: mix(g.o) };
+  });
+  if (step === "phrases") return spec.phrases.map(function (q) {
+    return { key: q.sit[0], sit: q.sit, a: q.o[0], o: mix(q.o), why: q.why };
+  });
+  if (step === "before") return mix(spec.before).map(function (q) {
+    return { key: q.line, who: q.who, line: q.line, a: q.o[0], o: mix(q.o) };
+  });
+  if (step === "listen" || step === "reply") return mix(spec[step]).map(function (q) {
+    return { key: q.f, audio: q.f, text: q.text, a: q.o[0], o: mix(q.o) };
+  });
+  if (step === "order") return [{ key: "order", lines: spec.order, o: mix(spec.order), placed: [] }];
+  if (step === "speak") return spec.speak.map(function (q) { return { key: q.f, sit: q.sit, model: q.model, f: q.f }; });
+}
+function prompt(q) {
+  if (q.sit) return '<div class="sit">' + esc(tx(q.sit)) + "</div>";
+  if (q.line) return '<div class="quote"><small>' + t("who")[q.who] + " · " + q.who + "</small>" + esc(q.line) + "</div>";
+  return q.prompt;
+}
+function start(spec, step) { S = { spec: spec, step: step, items: build(spec, step), i: 0, score: 0, total: 0, wrong: [], answered: false, done: false }; }
+
+function head() {
+  var n = S.items.length, st = t("steps")[S.step];
+  return '<div class="prog"><span>' + st[0] + "</span><span>" + (S.step === "order" ? "" : Math.min(S.i + 1, n) + " " + t("of") + " " + n) + "</span></div>" +
+    '<div class="bar"><i style="width:' + Math.round(S.i / n * 100) + '%"></i></div>';
+}
+
+function draw() {
+  if (S.done) return result();
+  var q = S.items[S.i];
+  if (S.step === "order") return drawOrder(q);
+  if (S.step === "speak") return drawSpeak(q);
+  var html = head() + '<p class="ask">' + t("ask")[S.step] + "</p>";
+  if (S.step === "gaps") html += '<div class="sent">' + esc(q.s).replace("___", "<u" + (S.answered ? ' class="ok">' + esc(q.a) : ">&nbsp;") + "</u>") + "</div>";
+  else if (q.audio) {
+    html += '<div class="play"><button type="button" class="pb" id="pb">▶</button><span>' + t("play") + '</span><button type="button" class="slow' + (S.slow ? " on" : "") + '" id="slow">' + t("slow") + "</button></div>";
+    if (!S.answered) html += '<button type="button" class="linkbtn" id="showtx" style="margin:-8px 0 10px">' + t("showText") + "</button><div id=\"tx\"></div>";
+  } else html += prompt(q);
+  html += '<div class="opts">' + q.o.map(function (o, k) {
+    var cls = "";
+    if (S.answered) cls = o === q.a ? " ok" : (o === q.pick ? " no" : "");
+    return '<button type="button" class="opt' + cls + '" data-o="' + k + '"' + (S.answered ? " disabled" : "") + ">" + esc(o) + "</button>";
+  }).join("") + "</div>";
+  if (S.answered) {
+    var ok = q.pick === q.a;
+    html += '<div class="fb ' + (ok ? "ok" : "no") + '"><b>' + (ok ? t("right") : t("wrong")) + "</b>" + (ok ? "" : " " + t("correctIs") + " <b>" + esc(q.a) + "</b>") +
+      (q.why ? "<br>" + esc(tx(q.why)) : "") + (q.text ? '<span class="tr">' + t("said") + " “" + esc(q.text) + "”</span>" : "") + "</div>" +
+      '<button type="button" class="b w" id="nx">' + (S.i + 1 < S.items.length ? t("next") : t("finish")) + "</button>";
+  }
+  app.innerHTML = '<div class="panel">' + html + "</div>";
+
+  var pb = document.getElementById("pb");
+  if (pb) {
+    pb.onclick = function () { playFile(q.audio, pb, S.slow); };
+    document.getElementById("slow").onclick = function () { S.slow = !S.slow; this.classList.toggle("on", S.slow); if (player) player.playbackRate = S.slow ? 0.8 : 1; };
+    var stx = document.getElementById("showtx");
+    if (stx) stx.onclick = function () { q.peek = true; stx.remove(); document.getElementById("tx").innerHTML = '<div class="quote" style="font-style:italic">' + esc(q.text) + "</div>"; };
+    if (!S.answered && !q.autoplayed) { q.autoplayed = true; setTimeout(function () { playFile(q.audio, pb, S.slow); }, 250); }
+  }
+  app.querySelectorAll("[data-o]").forEach(function (b) {
+    b.onclick = function () {
+      if (S.answered) return;
+      q.pick = q.o[+b.getAttribute("data-o")];
+      var ok = q.pick === q.a;
+      S.answered = true; S.total++;
+      if (ok) S.score++; else S.wrong.push(q);
+      log(S.step + " · " + String(q.key).slice(0, 80), ok, q.pick, ok ? null : q.a);
+      stopAudio(); draw();
+    };
+  });
+  var nx = document.getElementById("nx");
+  if (nx) { nx.onclick = next; nx.focus({ preventScroll: true }); }
+}
+function next() {
+  S.answered = false; S.i++;
+  if (S.i >= S.items.length) finish();
+  draw(); window.scrollTo(0, 0);
+}
+function finish() {
+  S.done = true;
+  if (S.step === "speak") S.score = S.total = S.items.length;
+  saveProg(S.spec.id, S.step, S.score, S.total);
+  try { if (window.dsTrack) window.dsTrack.result(S.score, S.total, "Клуб · " + S.spec.en + " · " + T.ru.steps[S.step][0]); } catch (e) {}
+}
+
+/* ---------- Порядок приёма ---------- */
+function drawOrder(q) {
+  var n = q.lines.length, full = q.placed.length === n;
+  var html = head() + '<p class="ask">' + t("ask").order + "</p>";
+  html += '<div class="placed">' + q.placed.map(function (line, k) {
+    var cls = full ? (line === q.lines[k] ? "ok" : "no") : "";
+    return '<div class="' + cls + '"><span class="num">' + (k + 1) + "</span>" + esc(line) + "</div>";
+  }).join("") + "</div>";
+  if (!full) {
+    html += '<div class="opts">' + q.o.map(function (line, k) {
+      return q.placed.indexOf(line) >= 0 ? "" : '<button type="button" class="opt" data-o="' + k + '">' + esc(line) + "</button>";
+    }).join("") + "</div>";
+    if (q.placed.length) html += '<button type="button" class="linkbtn" id="rs">' + t("reset") + "</button>";
+  } else {
+    var right = q.placed.filter(function (l, k) { return l === q.lines[k]; }).length;
+    html += '<div class="fb ' + (right === n ? "ok" : "no") + '"><b>' + (right === n ? t("orderOk") : right + " / " + n + ". " + t("orderNo")) + "</b></div>";
+    if (right < n) html += '<div class="placed" style="margin-top:12px">' + q.lines.map(function (l, k) { return '<div class="ok"><span class="num">' + (k + 1) + "</span>" + esc(l) + "</div>"; }).join("") + "</div>";
+    html += '<button type="button" class="b w" id="nx">' + t("finish") + "</button>";
+  }
+  app.innerHTML = '<div class="panel">' + html + "</div>";
+  app.querySelectorAll("[data-o]").forEach(function (b) {
+    b.onclick = function () {
+      q.placed.push(q.o[+b.getAttribute("data-o")]);
+      if (q.placed.length === n) {
+        S.total = n; S.score = q.placed.filter(function (l, k) { return l === q.lines[k]; }).length;
+        log("order", S.score === n, S.score + "/" + n);
+      }
+      drawOrder(q);
+    };
+  });
+  var rs = document.getElementById("rs"); if (rs) rs.onclick = function () { q.placed = []; drawOrder(q); };
+  var nx = document.getElementById("nx"); if (nx) nx.onclick = function () { S.i = 1; finish(); draw(); window.scrollTo(0, 0); };
+}
+
+/* ---------- Ваша очередь: сказать вслух, записать себя, сравнить с образцом ---------- */
+var rec = null, recUrl = {};
+function stopRec() { if (rec && rec.state === "recording") rec.stop(); }
+function drawSpeak(q) {
+  var canRec = !!(navigator.mediaDevices && window.MediaRecorder);
+  var html = head() +
+    '<div class="sit"><div class="kick" style="margin-bottom:4px">' + t("sitL") + "</div>" + esc(tx(q.sit)) + "</div>" +
+    '<p class="ask">' + t("say") + "</p>" +
+    (canRec ? '<div class="rec"><button type="button" class="b sm g" id="rec">' + t("recStart") + "</button>" +
+      (recUrl[q.key] ? '<audio controls src="' + recUrl[q.key] + '"></audio>' : "") + "</div>" : '<p class="tip">' + t("recNo") + "</p>") +
+    (q.shown
+      ? '<div class="model"><small>' + t("modelL") + "</small>" + esc(q.model) + '</div><div class="play" style="margin:10px 0 0"><button type="button" class="pb" id="pb">▶</button><span>' + t("playModel").replace("▶ ", "") + '</span></div><p class="tip">' + t("modelTip") + "</p>" +
+        '<button type="button" class="b w" id="nx">' + (S.i + 1 < S.items.length ? t("next") : t("finish")) + "</button>"
+      : '<button type="button" class="b w" id="sm">' + t("showModel") + "</button>");
+  app.innerHTML = '<div class="panel">' + html + "</div>";
+
+  var rb = document.getElementById("rec");
+  if (rb) rb.onclick = function () {
+    if (rec && rec.state === "recording") { rec.stop(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var chunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (recUrl[q.key]) URL.revokeObjectURL(recUrl[q.key]);
+        recUrl[q.key] = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+        if (S && S.items[S.i] === q) drawSpeak(q);
+      };
+      rec.start(); stopAudio();
+      rb.textContent = t("recStop"); rb.classList.add("on");
+    }).catch(function () { rb.outerHTML = '<p class="tip">' + t("recNo") + "</p>"; });
+  };
+  var sm = document.getElementById("sm"); if (sm) sm.onclick = function () { stopRec(); q.shown = true; drawSpeak(q); };
+  var pb = document.getElementById("pb"); if (pb) pb.onclick = function () { playFile(q.f, pb, false); };
+  var nx = document.getElementById("nx"); if (nx) nx.onclick = function () { stopRec(); stopAudio(); next(); };
+}
+
+/* ---------- Итог задания ---------- */
+function result() {
+  var spec = S.spec, k = STEPS.indexOf(S.step), nextK = STEPS[k + 1];
+  var html = '<div class="kick">' + t("steps")[S.step][0] + '</div><div class="h">' + t("resH") + "</div>";
+  if (S.step === "speak") html += '<p class="p">' + t("speakDone") + "</p>";
+  else html += '<div class="big">' + S.score + " / " + S.total + '</div><p class="p">' + t("resP") + "</p>";
+  if (S.wrong.length) {
+    html += '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">' + t("mistakes") + " (" + S.wrong.length + ")</summary>" +
+      S.wrong.map(function (q) {
+        var title = q.s ? esc(q.s) : q.text ? "“" + esc(q.text) + "”" : q.line ? "“" + esc(q.line) + "”" : prompt(q).replace(/<[^>]+>/g, " ");
+        return '<div class="ri">' + title + '<br><span class="y">' + t("yours") + " " + esc(q.pick) + '</span><br><span class="r">' + t("correctIs") + " " + esc(q.a) + "</span></div>";
+      }).join("") + "</details>";
+  }
+  html += '<div class="row2"><button type="button" class="b g" id="ag">' + t("again") + "</button>" +
+    (nextK ? '<button type="button" class="b" id="nk">' + t("nextStep") + "</button>" : '<button type="button" class="b" id="nk">' + t("toSteps").replace("← ", "") + "</button>") + "</div>";
+  app.innerHTML = '<div class="panel">' + html + "</div>";
+  document.getElementById("ag").onclick = function () { start(spec, S.step); draw(); window.scrollTo(0, 0); };
+  document.getElementById("nk").onclick = function () { S = null; go(nextK ? spec.id + "/" + nextK : spec.id); };
+}
+
+route();
+})();
+</script>
+</body>
+</html>
