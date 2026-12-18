@@ -272,6 +272,8 @@
     <link rel="stylesheet" href="/assets/ds.css?v=2">
     <script src="/assets/track.js?v=1" defer></script>
     <script src="/assets/site.js?v=2" defer></script>
+    <!-- Cloudflare Turnstile (проверка «не робот») -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </head>
 <body>
 
@@ -330,6 +332,7 @@
                 <p class="consent-note"><b class="consent-req">*</b> обязательные пункты</p>
             </div>
 
+            <div id="turnstileBox" style="display:flex; justify-content:center;"></div>
             <button type="submit" id="submitBtn" class="submit-btn">Создать аккаунт</button>
 
             <div class="auth-footer">
@@ -343,6 +346,28 @@
         const SUPABASE_URL = "https://jjfkiqmqoscnodcvdktf.supabase.co";
         const SUPABASE_KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Cloudflare Turnstile: на localhost тестовый ключ, на сайте настоящий
+        const TURNSTILE_SITE_KEY = ['localhost', '127.0.0.1'].includes(location.hostname)
+            ? '1x00000000000000000000AA'
+            : '0x4AAAAAAG2eCBIs_tl43Eyh';
+        const CAPTCHA_WAIT_MSG = 'Подождите пару секунд, идёт проверка, что вы не робот';
+        let turnstileWidgetId = null;
+        function onTurnstileLoad() {
+            turnstileWidgetId = turnstile.render('#turnstileBox', {
+                sitekey: TURNSTILE_SITE_KEY,
+                language: 'ru',
+                appearance: 'interaction-only'
+            });
+        }
+        function getCaptchaToken() {
+            if (!window.turnstile || turnstileWidgetId === null) return '';
+            return turnstile.getResponse(turnstileWidgetId) || '';
+        }
+        // Токен одноразовый: после каждой попытки берём новый
+        function resetCaptcha() {
+            if (window.turnstile && turnstileWidgetId !== null) turnstile.reset(turnstileWidgetId);
+        }
 
         // Редакция оферты и политики: при каждом новом тексте от юриста
         // поставить сюда его дату, например "2026-12-15". Она запишется в аккаунт.
@@ -434,27 +459,40 @@
                 return;
             }
 
+            const captchaToken = getCaptchaToken();
+            if (!captchaToken) {
+                statusBox.className = 'status-box error';
+                statusBox.textContent = CAPTCHA_WAIT_MSG;
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.textContent = 'Создаем аккаунт...';
             const consentTime = new Date().toISOString();
 
             try {
                 // 1. Регистрация пользователя в Supabase Auth + сохранение имени в user_metadata
-                const { data, error } = await supabaseClient.auth.signUp({
-                    email: email,
-                    password: pass1,
-                    options: {
-                        data: {
-                            name: userName,
-                            // когда и какую редакцию документов принял человек (доказательство согласия)
-                            offer_accepted_at: consentTime,
-                            privacy_consent_at: consentTime,
-                            offer_version: OFFER_VERSION,
-                            marketing_consent: newsOk,
-                            marketing_consent_at: newsOk ? consentTime : null
+                let data, error;
+                try {
+                    ({ data, error } = await supabaseClient.auth.signUp({
+                        email: email,
+                        password: pass1,
+                        options: {
+                            captchaToken,
+                            data: {
+                                name: userName,
+                                // когда и какую редакцию документов принял человек (доказательство согласия)
+                                offer_accepted_at: consentTime,
+                                privacy_consent_at: consentTime,
+                                offer_version: OFFER_VERSION,
+                                marketing_consent: newsOk,
+                                marketing_consent_at: newsOk ? consentTime : null
+                            }
                         }
-                    }
-                });
+                    }));
+                } finally {
+                    resetCaptcha();
+                }
 
                 if (error) {
                     throw error;
