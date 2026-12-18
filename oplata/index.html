@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors Speak — Оплата доступа</title>
+  <meta name="description" content="Оплата доступа к платформе Doctors Speak через Kaspi: STANDARD, PRO или PREMIUM.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/ds.css?v=2">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg, #F5F9FE); color: var(--ink, #13243A); font-family: Montserrat, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .top { background: var(--sky-700, #0070BF); color: #fff; padding: 14px 16px 22px; }
+    .top-row { max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; opacity: .92; }
+    .lang button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 9px; padding: 6px 10px; font: 800 12px Montserrat, sans-serif; cursor: pointer; }
+    .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
+    .top h1 { max-width: 680px; margin: 14px auto 4px; font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .top p { max-width: 680px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
+    main { max-width: 680px; margin: -10px auto 40px; padding: 0 14px; }
+    .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 22px; padding: 22px 20px; box-shadow: 0 6px 22px rgba(11,79,138,.08); margin: 0 0 14px; }
+    .kick { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
+    .h { font-size: 19px; font-weight: 800; margin: 6px 0 12px; line-height: 1.3; }
+    .p { font-size: 14px; line-height: 1.55; color: var(--ink-2, #33475E); margin: 0 0 12px; }
+    .p:last-child { margin-bottom: 0; }
+    .opts { display: grid; gap: 8px; }
+    .opt { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; width: 100%; text-align: left; padding: 14px 15px; border-radius: 14px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; font-family: Montserrat, sans-serif; color: var(--ink, #13243A); cursor: pointer; }
+    .opt:hover { border-color: var(--sky-500, #2BA8F0); }
+    .opt.sel { border-color: var(--sky-700, #0070BF); background: var(--sky-50, #EAF4FD); }
+    .opt .n { font-size: 15px; font-weight: 900; }
+    .opt .n em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--sun-ink, #8A6A00); background: var(--sun-50, #FFF8E1); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+    .opt .pr { font-size: 16px; font-weight: 900; color: var(--sky-900, #0B4F8A); white-space: nowrap; grid-row: span 2; }
+    .opt .d { font-size: 13px; font-weight: 600; color: var(--ink-3, #5A6B80); line-height: 1.4; }
+    .more { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--sky-700, #0070BF); }
+    .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 18px; border-radius: 14px; background: var(--sky-700, #0070BF); color: #fff; font: 800 15px Montserrat, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+    .b:disabled { background: var(--line, #DCE7F3); color: var(--ink-3, #5A6B80); cursor: default; }
+    .b.g { background: var(--sky-50, #EAF4FD); color: var(--sky-900, #0B4F8A); }
+    .b.sun { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
+    .b.w { width: 100%; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: var(--sky-50, #EAF4FD); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; }
+    .sum span { font-size: 13px; font-weight: 700; color: var(--sky-900, #0B4F8A); }
+    .sum b { font-size: 26px; font-weight: 900; color: var(--sky-900, #0B4F8A); white-space: nowrap; }
+    ol.steps { margin: 0 0 14px; padding-left: 20px; font-size: 14px; line-height: 1.55; color: var(--ink-2, #33475E); }
+    ol.steps li { margin: 0 0 6px; }
+    label.f { display: block; font-size: 13px; font-weight: 800; margin: 14px 0 6px; }
+    input.in { width: 100%; font: 600 15px Montserrat, sans-serif; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line, #DCE7F3); background: #fff; color: var(--ink, #13243A); }
+    input.in:focus { outline: none; border-color: var(--sky-500, #2BA8F0); }
+    .hint { font-size: 12px; font-weight: 600; color: var(--ink-3, #5A6B80); margin: 6px 0 14px; line-height: 1.4; }
+    .note { background: var(--sun-50, #FFF8E1); border: 1px solid #F2DB8B; color: var(--sun-ink, #8A6A00); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin: 0 0 14px; line-height: 1.45; }
+    .ok { background: var(--ok-bg, #E8F5EF); color: var(--ok, #1A7F5A); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.5; margin: 0 0 14px; }
+    .err { background: var(--err-bg, #FDECEA); color: var(--err, #B42318); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; line-height: 1.45; margin: 10px 0 0; }
+    .acc { font-size: 14px; font-weight: 700; color: var(--ink-2, #33475E); }
+    .acc b { color: var(--ink, #13243A); }
+    .hyb { background: var(--sky-900, #0B4F8A); color: #fff; border-radius: 22px; padding: 20px; margin: 0 0 14px; }
+    .hyb .h { color: #fff; margin-top: 0; }
+    .hyb .p { color: rgba(255,255,255,.88); }
+    .hyb .b { background: #fff; color: var(--sky-900, #0B4F8A); }
+    .hide { display: none !important; }
+    @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/track.js?v=1" defer></script>
+  <script src="/assets/site.js?v=2" defer></script>
+</head>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="/tarifs/" data-t="back">← Тарифы</a>
+      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+    </div>
+    <h1 data-t="title">Оплата доступа</h1>
+    <p data-t="sub">Оплата через Kaspi. Доступ откроется в вашем аккаунте после проверки оплаты, обычно в течение дня.</p>
+  </header>
+
+  <main>
+    <!-- 1. Тариф -->
+    <section class="panel">
+      <div class="kick" data-t="k1">Шаг 1</div>
+      <div class="h" data-t="h1">Выберите тариф</div>
+      <div class="opts" id="plans"></div>
+      <a class="more" href="/tarifs/" data-t="more">Подробнее, что входит в каждый тариф →</a>
+    </section>
+
+    <!-- 2. Аккаунт -->
+    <section class="panel" id="accPanel">
+      <div class="kick" data-t="k2">Шаг 2</div>
+      <div class="h" data-t="h2">Ваш аккаунт</div>
+      <div id="accGuest" class="hide">
+        <p class="p" data-t="guest">Доступ открывается в вашем аккаунте на сайте. Создайте аккаунт (1 минута) или войдите, если он уже есть.</p>
+        <div class="two">
+          <a class="b w" id="regLink" href="/register.html" data-t="reg">Создать аккаунт</a>
+          <a class="b g w" id="loginLink" href="/login.html" data-t="login">Войти</a>
+        </div>
+      </div>
+      <div id="accUser" class="hide">
+        <p class="acc"><span data-t="you">Аккаунт:</span> <b id="accEmail"></b></p>
+        <p class="p hide" id="accNow"></p>
+      </div>
+      <p class="p" id="accLoading" data-t="loading">Проверяем вход…</p>
+    </section>
+
+    <!-- 3. Оплата -->
+    <section class="panel" id="payPanel">
+      <div class="kick" data-t="k3">Шаг 3</div>
+      <div class="h" data-t="h3">Оплата в Kaspi</div>
+
+      <div class="sum"><span id="sumLabel"></span><b id="sumValue"></b></div>
+
+      <div id="payForm">
+        <ol class="steps">
+          <li data-t="s1">Нажмите «Оплатить в Kaspi» и введите сумму, указанную выше.</li>
+          <li data-t="s2">Вернитесь на эту страницу, напишите имя или телефон, с которого платили, и нажмите «Я оплатил».</li>
+        </ol>
+        <a class="b sun w" id="kaspiBtn" href="https://pay.kaspi.kz/pay/gngz80fp" target="_blank" rel="noopener noreferrer" data-t="kaspi">Оплатить в Kaspi</a>
+
+        <label class="f" for="payer" data-t="payerL">Имя или телефон в Kaspi, с которого платили</label>
+        <input class="in" id="payer" maxlength="120" autocomplete="off" placeholder="Например: Айгерим С. или +7 701 …">
+        <div class="hint" data-t="payerH">По нему мы быстро найдём ваш платёж.</div>
+
+        <button class="b w" id="paidBtn" type="button" data-t="paid">Я оплатил</button>
+        <div class="err hide" id="payErr"></div>
+      </div>
+
+      <div id="payDone" class="hide">
+        <div class="ok" id="doneText"></div>
+        <p class="p" data-t="doneP">Если доступ нужен срочно или прошло больше дня, напишите нам:</p>
+        <a class="b g w" id="waDone" href="#" target="_blank" rel="noopener noreferrer" data-t="wa">Написать в WhatsApp</a>
+      </div>
+    </section>
+
+    <!-- Гибрид -->
+    <section class="hyb">
+      <div class="h" data-t="hybH">Нужны занятия с преподавателем?</div>
+      <p class="p" data-t="hybP">Гибрид-формат: весь сайт (PREMIUM) + 4 личных занятия по 60 минут, проверка ДЗ и кураторство. 57 990 ₸ в месяц. Время занятий согласуем в WhatsApp.</p>
+      <a class="b" id="waHybrid" href="#" target="_blank" rel="noopener noreferrer" data-t="hybB">Записаться в WhatsApp</a>
+    </section>
+  </main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+'use strict';
+var SUPABASE_URL = "https://jjfkiqmqoscnodcvdktf.supabase.co";
+var SUPABASE_KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
+var WA = "https://wa.me/77081595038?text=";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Цены — как на странице /tarifs/. Поменяли там — поменяйте и здесь (и в admin.html, PLAN_PRICES).
+var PLANS = [
+  { id: "standard", name: "STANDARD", price: 7990,
+    ru: "Все тренажёры: лексика, грамматика, опрос пациента, чтение статей",
+    kz: "Барлық тренажерлер: лексика, грамматика, науқасты сұрастыру, мақала оқу" },
+  { id: "pro", name: "PRO", price: 17990,
+    ru: "Тренажёры + все конспекты, теория и домашние задания",
+    kz: "Тренажерлер + барлық конспектілер, теория және үй тапсырмалары" },
+  { id: "premium", name: "PREMIUM", price: 22990, top: true,
+    ru: "Всё из PRO + все видеоуроки курса",
+    kz: "PRO-дағының бәрі + курстың барлық видеосабақтары" }
+];
+
+var T = {
+  ru: {
+    back: "← Тарифы", title: "Оплата доступа",
+    sub: "Оплата через Kaspi. Доступ откроется в вашем аккаунте после проверки оплаты, обычно в течение дня.",
+    k1: "Шаг 1", h1: "Выберите тариф", more: "Подробнее, что входит в каждый тариф →", popular: "ЧАЩЕ ВЫБИРАЮТ",
+    k2: "Шаг 2", h2: "Ваш аккаунт",
+    guest: "Доступ открывается в вашем аккаунте на сайте. Создайте аккаунт (1 минута) или войдите, если он уже есть.",
+    reg: "Создать аккаунт", login: "Войти", you: "Аккаунт:", loading: "Проверяем вход…",
+    now: function (t, d) { return "Сейчас у вас " + t + " до " + d + ". Оплата продлит доступ с этой даты."; },
+    k3: "Шаг 3", h3: "Оплата в Kaspi", perMonth: function (n) { return "К оплате · " + n + ", 1 месяц"; },
+    s1: "Нажмите «Оплатить в Kaspi» и введите сумму, указанную выше.",
+    s2: "Вернитесь на эту страницу, напишите имя или телефон, с которого платили, и нажмите «Я оплатил».",
+    kaspi: "Оплатить в Kaspi", payerL: "Имя или телефон в Kaspi, с которого платили",
+    payerH: "По нему мы быстро найдём ваш платёж.", paid: "Я оплатил", sending: "Отправляем…",
+    needLogin: "Сначала войдите или создайте аккаунт (шаг 2): доступ открывается именно в нём.",
+    needPayer: "Напишите имя или телефон, с которого платили.",
+    fail: "Не получилось отправить. Попробуйте ещё раз или напишите нам в WhatsApp.",
+    done: function (p, s) { return "✓ Заявка принята: " + p + ", " + s + ". Проверим оплату и откроем доступ, обычно в течение дня. Обновите страницу сайта, когда придёт подтверждение."; },
+    pending: function (p, d) { return "✓ Ваша заявка на " + p + " от " + d + " ждёт проверки. Доступ откроется после подтверждения оплаты."; },
+    doneP: "Если доступ нужен срочно или прошло больше дня, напишите нам:", wa: "Написать в WhatsApp",
+    waPaid: function (p, s, e) { return "Здравствуйте! Я оплатил(а) " + p + " (" + s + ") через Kaspi на kazdoctors.com. Аккаунт: " + e; },
+    hybH: "Нужны занятия с преподавателем?",
+    hybP: "Гибрид-формат: весь сайт (PREMIUM) + 4 личных занятия по 60 минут, проверка ДЗ и кураторство. 57 990 ₸ в месяц. Время занятий согласуем в WhatsApp.",
+    hybB: "Записаться в WhatsApp",
+    waHyb: "Здравствуйте! Хочу записаться на гибрид-формат (сайт + 4 занятия с преподавателем, 57 990 ₸)"
+  },
+  kz: {
+    back: "← Тарифтер", title: "Доступқа төлем",
+    sub: "Төлем Kaspi арқылы. Төлем тексерілгеннен кейін доступ аккаунтыңызда ашылады, әдетте бір күн ішінде.",
+    k1: "1-қадам", h1: "Тарифті таңдаңыз", more: "Әр тарифке не кіретінін толығырақ көру →", popular: "ЖИІ ТАҢДАЙДЫ",
+    k2: "2-қадам", h2: "Сіздің аккаунтыңыз",
+    guest: "Доступ сайттағы аккаунтыңызда ашылады. Аккаунт ашыңыз (1 минут) немесе бар болса, кіріңіз.",
+    reg: "Аккаунт ашу", login: "Кіру", you: "Аккаунт:", loading: "Кіруді тексеріп жатырмыз…",
+    now: function (t, d) { return "Қазір сізде " + t + " " + d + " дейін. Төлем доступты осы күннен бастап ұзартады."; },
+    k3: "3-қадам", h3: "Kaspi арқылы төлеу", perMonth: function (n) { return "Төлеуге · " + n + ", 1 ай"; },
+    s1: "«Kaspi арқылы төлеу» батырмасын басып, жоғарыдағы соманы енгізіңіз.",
+    s2: "Осы бетке қайтып оралыңыз, қай атпен немесе телефоннан төлегеніңізді жазып, «Мен төледім» батырмасын басыңыз.",
+    kaspi: "Kaspi арқылы төлеу", payerL: "Kaspi-де төлеген аты-жөніңіз немесе телефоныңыз",
+    payerH: "Осы арқылы төлеміңізді тез табамыз.", paid: "Мен төледім", sending: "Жіберіп жатырмыз…",
+    needLogin: "Алдымен кіріңіз немесе аккаунт ашыңыз (2-қадам): доступ сонда ашылады.",
+    needPayer: "Қай атпен немесе телефоннан төлегеніңізді жазыңыз.",
+    fail: "Жіберу мүмкін болмады. Қайталап көріңіз немесе WhatsApp-қа жазыңыз.",
+    done: function (p, s) { return "✓ Өтінім қабылданды: " + p + ", " + s + ". Төлемді тексеріп, доступты ашамыз, әдетте бір күн ішінде."; },
+    pending: function (p, d) { return "✓ " + p + " тарифіне " + d + " күнгі өтініміңіз тексерілуде. Төлем расталғаннан кейін доступ ашылады."; },
+    doneP: "Доступ шұғыл керек болса немесе бір күннен көп уақыт өтсе, бізге жазыңыз:", wa: "WhatsApp-қа жазу",
+    waPaid: function (p, s, e) { return "Сәлеметсіз бе! kazdoctors.com сайтында " + p + " (" + s + ") тарифін Kaspi арқылы төледім. Аккаунт: " + e; },
+    hybH: "Оқытушымен сабақтар керек пе?",
+    hybP: "Гибрид формат: бүкіл сайт (PREMIUM) + 60 минуттық 4 жеке сабақ, үй жұмысын тексеру және менторлық. Айына 57 990 ₸. Сабақ уақытын WhatsApp-та келісеміз.",
+    hybB: "WhatsApp арқылы жазылу",
+    waHyb: "Сәлеметсіз бе! Гибрид форматқа жазылғым келеді (сайт + оқытушымен 4 сабақ, 57 990 ₸)"
+  }
+};
+
+var $ = function (id) { return document.getElementById(id); };
+var fmt = function (n) { return n.toLocaleString("ru-RU").replace(/\u00a0/g, " ") + " ₸"; };
+function L() {
+  try { return (localStorage.getItem("doctors_speak_lang") || localStorage.getItem("selected_lang")) === "kz" ? "kz" : "ru"; }
+  catch (e) { return "ru"; }
+}
+function t(k) { return T[L()][k]; }
+
+var params = new URLSearchParams(location.search);
+var plan = PLANS.filter(function (p) { return p.id === (params.get("plan") || "").toLowerCase(); })[0] || PLANS[2];
+var user = null, pending = null, sent = null;
+
+function renderPlans() {
+  $("plans").innerHTML = PLANS.map(function (p) {
+    return '<button type="button" class="opt' + (p.id === plan.id ? " sel" : "") + '" data-p="' + p.id + '">' +
+      '<span class="n">' + p.name + (p.top ? "<em>" + t("popular") + "</em>" : "") + '</span>' +
+      '<span class="pr">' + fmt(p.price) + '</span>' +
+      '<span class="d">' + p[L()] + '</span></button>';
+  }).join("");
+}
+
+function nextUrl() { return "/oplata/?plan=" + plan.id; }
+
+function render() {
+  var lang = L();
+  document.documentElement.lang = lang === "kz" ? "kk" : "ru";
+  document.body.classList.toggle("lang-kz", lang === "kz");
+  document.body.classList.toggle("lang-ru", lang !== "kz");
+  document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === lang); });
+  document.querySelectorAll("[data-t]").forEach(function (el) {
+    var v = T[lang][el.getAttribute("data-t")];
+    if (typeof v === "string") el.textContent = v;
+  });
+  renderPlans();
+  $("sumLabel").textContent = t("perMonth")(plan.name);
+  $("sumValue").textContent = fmt(plan.price);
+  var next = encodeURIComponent(nextUrl());
+  $("regLink").href = "/register.html?next=" + next;
+  $("loginLink").href = "/login.html?next=" + next;
+  $("waHybrid").href = WA + encodeURIComponent(t("waHyb"));
+
+  $("accLoading").classList.toggle("hide", user !== null);
+  $("accGuest").classList.toggle("hide", user !== false);
+  $("accUser").classList.toggle("hide", !user);
+  if (user) {
+    $("accEmail").textContent = user.email || "";
+    var now = user.profile;
+    var active = now && now.tier && now.tier !== "free" && now.subscription_expires_at && new Date(now.subscription_expires_at) > new Date();
+    $("accNow").classList.toggle("hide", !active);
+    if (active) $("accNow").textContent = t("now")(String(now.tier).toUpperCase(), new Date(now.subscription_expires_at).toLocaleDateString("ru-RU"));
+  }
+
+  var showDone = !!(sent || pending);
+  $("payForm").classList.toggle("hide", showDone);
+  $("payDone").classList.toggle("hide", !showDone);
+  if (sent) $("doneText").textContent = t("done")(sent.name, fmt(sent.price));
+  else if (pending) $("doneText").textContent = t("pending")(String(pending.plan).toUpperCase(), new Date(pending.created_at).toLocaleDateString("ru-RU"));
+  var d = sent || (pending && { name: String(pending.plan).toUpperCase(), price: pending.amount });
+  if (d) $("waDone").href = WA + encodeURIComponent(t("waPaid")(d.name, fmt(d.price), (user && user.email) || ""));
+}
+
+function setLang(l) {
+  try { localStorage.setItem("selected_lang", l); localStorage.setItem("doctors_speak_lang", l); } catch (e) {}
+  render();
+}
+document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-l")); }; });
+
+$("plans").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-p]");
+  if (!b) return;
+  plan = PLANS.filter(function (p) { return p.id === b.getAttribute("data-p"); })[0] || plan;
+  try { history.replaceState(null, "", "?plan=" + plan.id); } catch (x) {}
+  render();
+});
+
+$("kaspiBtn").addEventListener("click", function () {
+  try { if (window.dsAds) window.dsAds.event("InitiateCheckout", { content_name: plan.name, value: plan.price, currency: "KZT" }); } catch (e) {}
+});
+
+function showErr(msg) { $("payErr").textContent = msg; $("payErr").classList.toggle("hide", !msg); }
+
+$("paidBtn").addEventListener("click", async function () {
+  showErr("");
+  if (!user) { showErr(t("needLogin")); $("accPanel").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  var payer = $("payer").value.trim();
+  if (!payer) { showErr(t("needPayer")); $("payer").focus(); return; }
+  var btn = $("paidBtn");
+  btn.disabled = true; btn.textContent = t("sending");
+  try {
+    var r = await sb.from("payment_requests").insert({
+      email: (user.email || "").slice(0, 200), plan: plan.id, months: 1, amount: plan.price, payer: payer.slice(0, 120)
+    });
+    if (r.error) throw r.error;
+    sent = { name: plan.name, price: plan.price };
+    render();
+    window.scrollTo({ top: $("payPanel").offsetTop - 10, behavior: "smooth" });
+  } catch (err) {
+    var m = (err && err.message) || "";
+    showErr(/Слишком много заявок/.test(m) ? m : t("fail"));
+  } finally {
+    btn.disabled = false; btn.textContent = t("paid");
+  }
+});
+
+async function loadUser() {
+  try {
+    var s = await sb.auth.getSession();
+    var session = s && s.data && s.data.session;
+    if (!session) { user = false; return; }
+    user = { id: session.user.id, email: session.user.email, profile: null };
+    var pr = await sb.from("profiles").select("tier,subscription_expires_at").eq("id", user.id).maybeSingle();
+    if (!pr.error) user.profile = pr.data;
+    var rq = await sb.from("payment_requests").select("plan,amount,created_at")
+      .eq("user_id", user.id).eq("status", "new").order("created_at", { ascending: false }).limit(1);
+    if (!rq.error && rq.data && rq.data.length) pending = rq.data[0];
+  } catch (e) {
+    if (user === null) user = false;
+  }
+}
+
+render();
+loadUser().then(render);
+})();
+</script>
+</body>
+</html>
