@@ -10,7 +10,10 @@
    Подгружает assets/ads.js (пиксель Instagram) и запоминает, откуда пришёл человек:
    метки utm из рекламы или сайт-источник. Первый и последний источник лежат в localStorage
    (ds_src_first / ds_src_last), их отдаёт window.dsTrack.source(), регистрация сохраняет их в аккаунт.
-   В записи visit: item — сайт, с которого перешли, answer — метки рекламы.
+   Своя ссылка для рекламы: любая страница + ?from=имя (например /test/?from=reel1), их делает reklama.html.
+   В записи visit: item — сайт, с которого перешли; answer — «src=…» (с чем пришёл сейчас)
+   или «first=…» (с чем пришёл впервые, если сейчас без метки). Когда человек вошёл в аккаунт,
+   один раз пишется visit с «first=…» уже с его аккаунтом — так reklama.html видит регистрации и оплаты.
    Ничего не показывает на странице и не мешает её работе: при любой ошибке просто молчит.
    ========================================================================== */
 (function () {
@@ -128,7 +131,9 @@
     var o = null;
     try {
       var p = new URLSearchParams(location.search);
-      ["source", "medium", "campaign", "content", "term"].forEach(function (k) {
+      var from = (p.get("from") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60);
+      if (from) o = { source: from, medium: "link" };
+      if (!o) ["source", "medium", "campaign", "content", "term"].forEach(function (k) {
         var v = p.get("utm_" + k);
         if (v) { o = o || {}; o[k] = cut(v, 100); }
       });
@@ -140,6 +145,12 @@
     } catch (e) {}
     if (o) { o.landing = page; o.at = new Date().toISOString(); }
     return o;
+  }
+  // коротко для журнала: «reel1», «instagram / paid / кампания / объявление», «google.com»
+  function sourceText(o) {
+    if (!o) return "";
+    if (o.medium === "link" || o.medium === "referral") return o.source || "";
+    return [o.source, o.medium, o.campaign, o.content].filter(Boolean).join(" / ");
   }
   function readSource(key) {
     try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
@@ -248,10 +259,21 @@
       sessionStorage.setItem("ds_visit", "1");
       var ref = document.referrer || "";
       try { if (ref && new URL(ref).host === location.host) ref = ""; } catch (x) {}
-      var utm = srcNow && srcNow.medium !== "referral"
-        ? [srcNow.source, srcNow.medium, srcNow.campaign, srcNow.content].filter(Boolean).join(" / ")
-        : "";
-      push({ event: "visit", item: cut(ref, 300) || null, answer: cut(utm, 200) || null });
+      var first = readSource("ds_src_first");
+      var mark = srcNow ? "src=" + sourceText(srcNow) : first ? "first=" + sourceText(first) : "";
+      push({ event: "visit", item: cut(ref, 300) || null, answer: cut(mark, 200) || null });
+    }
+  } catch (e) {}
+
+  // ---- человек вошёл в аккаунт: один раз отмечаем, по какой ссылке он когда-то пришёл ----
+  try {
+    var firstSrc = readSource("ds_src_first");
+    var raw = firstSrc && userToken() && localStorage.getItem(AUTH_STORAGE_KEY);
+    var su = raw && JSON.parse(raw);
+    var uid = su && ((su.user && su.user.id) || (su.currentSession && su.currentSession.user && su.currentSession.user.id));
+    if (uid && localStorage.getItem("ds_src_uid") !== uid) {
+      localStorage.setItem("ds_src_uid", uid);
+      push({ event: "visit", item: null, answer: cut("first=" + sourceText(firstSrc), 200) });
     }
   } catch (e) {}
 
