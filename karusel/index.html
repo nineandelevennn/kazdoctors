@@ -81,12 +81,9 @@ details.help pre { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Menlo, 
 .slide .tag.en { background: var(--sky-900); color: #fff; }
 
 /* обложка */
-.slide.cover .body { left: 150px; }
-.slide.cover .hoist { position: absolute; left: 0; top: 30px; bottom: 0; width: 76px; background: var(--sky-50); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
 .slide.cover .title { font: 700 calc(var(--k) * 108px)/1.04 var(--serif); color: var(--ink); letter-spacing: -1px; }
 .slide.cover .kz { font: 500 calc(var(--k) * 38px)/1.3 var(--sans); color: var(--ink-3); margin-top: 32px; }
 .slide.cover .lead { font: 500 calc(var(--k) * 40px)/1.35 var(--sans); color: var(--ink-2); margin-top: 48px; padding-top: 36px; border-top: 2px solid var(--line); }
-.slide.cover .bigorn { position: absolute; right: -110px; bottom: -70px; opacity: .08; }
 
 /* фраза */
 .slide .sit { font: 600 calc(var(--k) * 30px)/1.3 var(--sans); color: var(--ink-3); margin-bottom: calc(var(--k) * 30px); }
@@ -237,60 +234,50 @@ kz: тақырып
 <script>
 const HANDLE = '@doctors.speak';
 
-const EXAMPLE = `@обложка Ложные друзья врача
-Ангина ≠ *angina*
-kz: Ангина — бұл angina емес
-мелко: и ещё 5 слов, по которым сразу слышно русскоязычного врача
+const EXAMPLE = `@обложка Скажите так
+Иностранец на приёме: *первые 30 секунд*
+kz: Шетелдік пациент: алғашқы 30 секунд
+мелко: 5 фраз, с которых начинают приём в США
 
-@ошибка Ангина
-нет: The patient has angina.
-да: The patient has *tonsillitis*.
-почему: Angina по-английски — это стенокардия. Ангина — tonsillitis или strep throat.
-kz: Ағылшынша angina — стенокардия. Баспа — tonsillitis.
+@фраза Вы зашли в палату
+en: Hi, I'm Dr. Karymsakov. I'm *one of the doctors* taking care of you today.
+ru: Здравствуйте, я доктор Карымсаков, один из врачей, которые вас сегодня ведут.
+kz: Сәлеметсіз бе, мен дәрігер Карымсақовпын, бүгін сізді емдейтін дәрігерлердің бірімін.
 
-@ошибка Реанимация
-нет: He was taken to reanimation.
-да: He was taken to the *ICU*.
-почему: Reanimation звучит как «оживление» из фантастики. Отделение — ICU, а сами действия — resuscitation.
-kz: Реанимация бөлімі — ICU.
+@фраза Проверьте, что перед вами нужный пациент
+en: Can you tell me your *full name and date of birth*?
+ru: Назовите, пожалуйста, полное имя и дату рождения.
+kz: Толық аты-жөніңізді және туған күніңізді айтып беріңізші.
+заметка: В американских больницах так спрашивают при каждой встрече, даже если вы уже знакомы.
 
-@ошибка Инсульт
-нет: The patient had an insult.
-да: The patient had a *stroke*.
-почему: Insult — это «оскорбление».
-kz: Insult — қорлау. Инсульт — stroke.
+@фраза Спросите разрешения
+en: Is it okay if I ask you *a few questions*?
+ru: Можно задать вам несколько вопросов?
+kz: Сізге бірнеше сұрақ қойсам бола ма?
 
-@ошибка Анамнез
-нет: Let's collect the anamnesis.
-да: Let's *take a history*.
-почему: Слово anamnesis в клинике почти не услышите. Говорят history: history of present illness, past medical history.
-kz: Анамнез жинау — take a history.
+@ошибка Узнайте, зачем пришёл
+нет: What are your complaints?
+да: What *brings you in* today?
+почему: Complaints по-английски чаще значит «претензии». Chief complaint пишут в истории болезни, но пациента так не спрашивают.
+kz: Complaints — көбіне «наразылық». Пациенттен бұлай сұрамайды.
 
-@ошибка Препарат
-нет: Which preparations do you take?
-да: What *medications* are you taking?
-почему: Preparation — это «подготовка». Лекарство — medication или drug.
-kz: Дәрі — medication немесе drug.
+@фраза Дайте выговориться
+en: *Tell me more* about that.
+ru: Расскажите об этом подробнее.
+kz: Осы туралы толығырақ айтып беріңізші.
+заметка: Первые 1–2 минуты не перебивайте. Уточняющие вопросы потом.
 
-@ошибка Консилиум
-нет: We gathered a consilium.
-да: We discussed it at a *case conference*.
-почему: Consilium носитель не поймёт. Для онкологии есть отдельное слово: tumor board.
-kz: Консилиум — case conference.
+@шпаргалка Первые 30 секунд
+- Hi, I'm Dr. ___ — представиться
+- Full name and date of birth? — проверить пациента
+- Is it okay if I ask…? — спросить разрешения
+- What brings you in today? — узнать причину
+- Tell me more about that. — дать выговориться
 
-@шпаргалка Сохраните себе
-- tonsillitis — ангина
-- angina — стенокардия
-- ICU — реанимация
-- stroke — инсульт
-- take a history — собрать анамнез
-- medications — препараты
-- case conference — консилиум
-
-@финал Сохраните и отправьте коллеге
-kz: Сақтап қойыңыз
-- Какое слово вы тоже путали? Напишите в комментариях
-кнопка: Потренируйте живой приём в игре «Смена»
+@финал Сохраните перед дежурством
+kz: Кезекшілік алдында сақтап қойыңыз
+- Отправьте коллеге, к которому приходят иностранцы
+кнопка: Отработайте такой приём в игре «Смена»
 мелко: kazdoctors.com · PREMIUM 3 дня бесплатно, без карты`;
 
 const BLANK = `@обложка Рубрика
@@ -308,7 +295,6 @@ kz: Сақтап қойыңыз
 кнопка: Потренируйтесь на kazdoctors.com
 мелко: PREMIUM 3 дня бесплатно, без карты`;
 
-const ORN = (size, color) => `<svg width="${size}" height="${size * 0.7}" viewBox="0 0 100 70" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 66 V34 C50 14 31 6 20 13 C11 19 14 33 25 31 C32 30 32 21 26 20"/><path d="M50 34 C50 14 69 6 80 13 C89 19 86 33 75 31 C68 30 68 21 74 20"/><path d="M50 52 L40 60 M50 52 L60 60"/></svg>`;
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = s => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>');
@@ -414,11 +400,10 @@ function slideHtml(b, i, n, rub, lastQuiz) {
       body = `<div class="h">Неизвестный тип: @${esc(b.type)}</div><div class="para">Посмотрите «Как писать текст» слева.</div>`;
   }
   const isLast = i === n - 1;
-  const hoist = b.type === 'обложка' ? `<div class="hoist">${Array.from({ length: 9 }, () => ORN(44, '#E0AC00')).join('')}</div><div class="bigorn">${ORN(560, '#0B4F8A')}</div>` : '';
-  return `<div class="${cls}">${hoist}<div class="band"></div><div class="band2"></div>
+  return `<div class="${cls}"><div class="band"></div><div class="band2"></div>
     <div class="head"><span class="rub"><i></i>${esc(rub)}</span><span class="cnt">${i + 1}/${n}</span></div>
     <div class="${bodyCls}">${body}</div>
-    <div class="foot"><span class="hand">${ORN(40, b.type === 'финал' ? '#FEC50C' : '#E0AC00')}${HANDLE}</span><span class="next">${isLast ? '' : 'листайте →'}</span></div></div>`;
+    <div class="foot"><span class="hand">${HANDLE}</span><span class="next">${isLast ? '' : 'листайте →'}</span></div></div>`;
 }
 
 function fit(slide) {
