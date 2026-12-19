@@ -77,6 +77,7 @@
     .sale { background: var(--sky-900, #0B4F8A); color: #fff; border-radius: 22px; padding: 22px 20px; margin: 0 0 14px; }
     .sale .h { color: #fff; } .sale .p { color: rgba(255,255,255,.88); }
     .sale .b { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
+    .sale .b.g { background: rgba(255,255,255,.14); color: #fff; }
     .hide { display: none !important; }
   </style>
   <script src="/assets/path.js?v=1" id="ds-path-js"></script>
@@ -192,7 +193,8 @@ var T = {
     rev: "Разбор ответов", revNone: "Ошибок нет — отлично!", yours: "Ваш ответ", right: "Верно",
     again: "Пройти тест заново",
     saleK: "Доступ", saleFree: "Бесплатно попробовать: урок 8, тренажёры, первые смены «Неотложки» и первый доклад.",
-    saleH: "Тариф Pro открывает всё, что вам рекомендовано", saleP: "Видеоуроки, опрос пациента с аудио, чтение статей, презентации и все игры. Занимайтесь сами, когда удобно.",
+    saleH: "Всё, что вам рекомендовано, открыто в PREMIUM", saleP: "Видеоуроки, опрос пациента с аудио, чтение статей, презентации и все игры. Попробуйте 3 дня бесплатно, без оплаты и без карты: начните с шага выше и посмотрите, как вам.",
+    saleTrial: "🎁 Попробовать PREMIUM 3 дня бесплатно", saleCmp: "Сравнить тарифы",
     saleH2: "Вам подойдёт живая практика", saleP2: "Самостоятельные материалы дадут вам немного. Для вашей цели полезнее Speaking Club или индивидуальные занятия.",
     saleBtn: "Посмотреть тарифы"
   },
@@ -218,7 +220,8 @@ var T = {
     rev: "Жауаптарды талдау", revNone: "Қате жоқ — керемет!", yours: "Сіздің жауабыңыз", right: "Дұрысы",
     again: "Тестті қайта тапсыру",
     saleK: "Қолжетімділік", saleFree: "Тегін байқап көру: 8-сабақ, тренажёрлар, «Неотложканың» алғашқы ауысымдары және бірінші баяндама.",
-    saleH: "Pro тарифі сізге ұсынылғанның бәрін ашады", saleP: "Видеосабақтар, аудиосы бар науқастан сұрау, мақала оқу, презентациялар және барлық ойындар. Өзіңізге ыңғайлы уақытта оқыңыз.",
+    saleH: "Сізге ұсынылғанның бәрі PREMIUM-да ашық", saleP: "Видеосабақтар, аудиосы бар науқастан сұрау, мақала оқу, презентациялар және барлық ойындар. 3 күн тегін байқап көріңіз, төлемсіз және картасыз: жоғарыдағы қадамнан бастаңыз.",
+    saleTrial: "🎁 PREMIUM-ды 3 күн тегін байқау", saleCmp: "Тарифтерді салыстыру",
     saleH2: "Сізге тікелей практика сай келеді", saleP2: "Өз бетімен оқитын материалдар сізге аз береді. Мақсатыңызға Speaking Club немесе жеке сабақтар пайдалырақ.",
     saleBtn: "Тарифтерді көру"
   }
@@ -423,7 +426,9 @@ function result() {
     '<a class="b g" href="/put/?choose=1">' + t("pathOther") + "</a></div></div>" : "";
 
   var sale = '<div class="sale"><div class="kick" style="color:var(--sun-500,#FEC50C)">' + t("saleK") + '</div><div class="h">' + (allOk ? t("saleH2") : t("saleH")) + "</div>" +
-    '<p class="p">' + (allOk ? t("saleP2") : t("saleP") + " " + t("saleFree")) + '</p><a class="b" href="/tarifs/">' + t("saleBtn") + " →</a></div>";
+    '<p class="p">' + (allOk ? t("saleP2") : t("saleP")) + '</p>' +
+    (allOk ? '<a class="b" href="/tarifs/">' + t("saleBtn") + " →</a>"
+           : '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="/oplata/?trial=1">' + t("saleTrial") + '</a><a class="b g" href="/tarifs/">' + t("saleCmp") + "</a></div>") + "</div>";
 
   app.innerHTML = '<div class="panel"><div class="kick">' + t("rk") + '</div><div class="p" style="margin:8px 0 0;font-weight:700">' + t("lvlPre") + '</div><div class="lvl">' + level() + "</div>" +
     '<p class="p" style="font-size:12.5px">' + t("lvlNote") + "</p>" +
