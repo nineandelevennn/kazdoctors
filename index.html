@@ -1213,6 +1213,17 @@
         .trial-banner b { font-weight: 900; }
         .trial-banner a { display: inline-block !important; margin-top: 8px; background: var(--sky-700, #0070BF); color: #fff; text-decoration: none; font-weight: 800; font-size: .8rem; padding: 9px 14px; border-radius: 10px; }
         .gh-hero { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 18px 16px; box-shadow: 0 6px 20px rgba(11,79,138,.06); }
+        .gh-proof { display: block !important; font-size: .72rem; font-weight: 700; color: var(--ink-3, #5A6B80); margin: 0 0 6px; }
+        .gh-proof span { display: none; }
+        body.lang-ru .gh-proof span[lang-val="ru"], body.lang-kz .gh-proof span[lang-val="kz"] { display: inline; }
+        /* Отзыв-цитата под «Попробуйте сами»: серым курсивом, фразы сменяются */
+        .gh-quote { display: block !important; margin: 14px 2px 0; padding-left: 12px; border-left: 2px solid var(--sky-100, #CFE6FA); font-size: .8rem; font-style: italic; color: var(--ink-3, #5A6B80); line-height: 1.5; min-height: 3.2em; transition: opacity .4s ease; }
+        .gh-quote.fade { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) { .gh-quote { transition: none; } }
+        /* Кнопка вопроса в WhatsApp (гости и FREE) */
+        .wa-ask { display: none; position: fixed; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 900; width: 44px; height: 44px; border-radius: 50%; background: #25D366; color: #fff; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(19,36,58,.22); text-decoration: none; }
+        body.is-guest .wa-ask, body.no-sub .wa-ask { display: flex; }
+        .wa-ask svg { width: 24px; height: 24px; }
         .gh-hero h2 { font-size: 1.12rem; font-weight: 900; color: var(--ink, #13243A); line-height: 1.3; margin: 0 0 6px; }
         .gh-hero .gh-lead { font-size: .84rem; color: var(--ink-2, #33475E); line-height: 1.5; margin: 0 0 12px; }
         .gh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -1319,6 +1330,7 @@
         <div class="trial-banner" id="trialBanner"></div>
 
         <section class="gh-hero guest-only" id="guestHero">
+            <div class="gh-proof"><span lang-val="ru">Уже 300+ врачей учились с нами</span><span lang-val="kz">Бізбен 300-ден астам дәрігер оқыды</span></div>
             <h2><span lang-val="ru">Медицинский английский за 10–15 минут в день</span><span lang-val="kz">Медициналық ағылшын — күніне 10–15 минут</span></h2>
             <p class="gh-lead" lang-val="ru">Видеоуроки, тренажёры и игры-симуляторы: опрос пациента, статьи PubMed, доклад на конференции. Можно начать даже с уровня A1.</p>
             <p class="gh-lead" lang-val="kz">Видеосабақтар, тренажерлер және симулятор-ойындар: науқасты сұрастыру, PubMed мақалалары, конференциядағы баяндама. A1 деңгейінен бастауға болады.</p>
@@ -1398,6 +1410,7 @@
                 <span class="ic" style="font-size:1.4rem">🩺</span>
                 <span><b><span lang-val="ru">Тренажёр опроса пациента</span><span lang-val="kz">Науқасты сұрастыру тренажері</span></b><small><span lang-val="ru">Демо: задайте вопросы пациенту на английском</span><span lang-val="kz">Демо: науқасқа ағылшынша сұрақ қойыңыз</span></small></span>
             </a>
+            <blockquote class="gh-quote" id="ghQuote">«Маған курс қатты ұнады: 16 видео көріп, түсініп, зейінім ашылды. Рахмет сіздерге»</blockquote>
         </section>
 
         <!-- «Мой путь»: карточка «Сегодня» / «С чего начать» — рисует assets/path.js -->
@@ -2067,6 +2080,10 @@
 
     <!-- Компактная плавающая строка -->
 
+    <a class="wa-ask" href="https://wa.me/77081595038?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%AF%20%D0%BF%D0%BE%20%D0%BF%D0%BE%D0%B2%D0%BE%D0%B4%D1%83%20%D0%BC%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%20%D0%B0%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B3%D0%BE" target="_blank" rel="noopener noreferrer" aria-label="Задать вопрос в WhatsApp" title="Задать вопрос в WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.7 2.2 13.9 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>
+    </a>
+
     <div class="lock-modal" id="lockModal" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
         <div class="lock-box">
             <div class="lk" id="lockKick"></div>
@@ -2203,6 +2220,26 @@
         document.getElementById('lockClose').textContent = t.close;
         document.getElementById('lockModal').classList.add('open');
     }
+    // Отзывы учеников под «Попробуйте сами» — слова как написаны, сменяются раз в 7 секунд
+    const QUOTES = [
+        'Маған курс қатты ұнады: 16 видео көріп, түсініп, зейінім ашылды. Рахмет сіздерге',
+        'Благодаря курсам @doctors.speak понимание медицинского английского за 1 месяц обучения помогло мне обходиться без помощи переводчика',
+        'Я тоже стала понимать на слух термины в медицинских вебинарах',
+        'Понравилось, как вы объясняете. Все очень доходчиво и понятно. С примерами, а что самое главное без лишней воды',
+        'Коллеги, кто хочет подтянуть медицинский английский. I highly recommend',
+        'Очень понравилось! Спасибо большое, сразу порядок в голове'
+    ];
+    (function rotateQuotes() {
+        const q = document.getElementById('ghQuote');
+        if (!q) return;
+        let i = 0;
+        setInterval(() => {
+            if (document.hidden || q.offsetParent === null) return;
+            q.classList.add('fade');
+            setTimeout(() => { i = (i + 1) % QUOTES.length; q.textContent = '«' + QUOTES[i] + '»'; q.classList.remove('fade'); }, 400);
+        }, 7000);
+    })();
+
     function closeLock() { document.getElementById('lockModal').classList.remove('open'); }
     document.addEventListener('click', (e) => {
         const row = e.target.closest && e.target.closest('a.module-row');
