@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B4F8A">
+<title>Конструктор каруселей — Doctors Speak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+@font-face { font-family: "PT Serif K"; src: url("/dogovor/fonts/PTSerif-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "PT Serif K"; src: url("/dogovor/fonts/PTSerif-Bold.ttf") format("truetype"); font-weight: 700; }
+:root {
+  --sky-50: #EAF4FD; --sky-100: #CFE6FA; --sky-500: #2BA8F0; --sky-700: #0070BF; --sky-900: #0B4F8A;
+  --flag: #00AFCA; --sun-50: #FFF8E1; --sun-500: #FEC50C; --sun-600: #E0AC00; --sun-ink: #8A6A00;
+  --bg: #F5F9FE; --subtle: #EDF3FB; --line: #DCE7F3; --line-2: #B4C6DA;
+  --ink: #13243A; --ink-2: #33475E; --ink-3: #5A6B80;
+  --ok: #1A7F5A; --ok-bg: #E8F5EF; --err: #B42318; --err-bg: #FDECEA;
+  --serif: "PT Serif K", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100dvh; }
+
+/* ---------- интерфейс ---------- */
+.app { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 20px; padding: 16px; max-width: 1500px; margin: 0 auto; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; position: sticky; top: 16px; align-self: start; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; gap: 10px; }
+.panel h1 { font-size: 1.05rem; font-weight: 800; color: var(--sky-900); }
+.panel .sub { font-size: .8rem; color: var(--ink-3); line-height: 1.4; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 600 .85rem var(--sans); padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+.btn:hover { background: var(--subtle); }
+.btn.main { background: var(--sky-700); border-color: var(--sky-700); color: #fff; }
+.btn.main:hover { background: var(--sky-900); }
+.btn.gold { background: var(--sun-500); border-color: var(--sun-500); color: var(--ink); }
+.btn:disabled { opacity: .6; cursor: wait; }
+textarea { width: 100%; flex: 1; min-height: 340px; resize: vertical; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font: 15px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); background: var(--subtle); outline: none; }
+textarea:focus { border-color: var(--sky-500); background: #fff; }
+.status { font-size: .8rem; color: var(--ink-3); min-height: 1.2em; }
+.status.err { color: var(--err); }
+details.help { font-size: .82rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+details.help summary { cursor: pointer; font-weight: 700; color: var(--sky-900); }
+details.help pre { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Menlo, monospace; margin-top: 8px; color: var(--ink-2); }
+.slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-content: start; }
+.thumb { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 20px rgba(11,79,138,.12); background: #fff; cursor: pointer; }
+.thumb > .slide { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.thumb .num { position: absolute; right: 8px; bottom: 8px; background: rgba(19,36,58,.75); color: #fff; font: 600 11px var(--sans); padding: 3px 7px; border-radius: 8px; pointer-events: none; }
+.thumb .warn { position: absolute; left: 8px; top: 8px; background: var(--err); color: #fff; font: 600 11px var(--sans); padding: 3px 7px; border-radius: 8px; }
+#stage { position: absolute; left: -30000px; top: 0; }
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; padding: 10px; }
+  .panel { position: static; max-height: none; }
+  textarea { min-height: 260px; }
+  .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+/* ---------- слайд 1080×1350 ---------- */
+.slide { width: 1080px; height: 1350px; background: #fff; position: relative; overflow: hidden; font-family: var(--sans); color: var(--ink); --k: 1; }
+.slide .band { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: var(--flag); }
+.slide .band2 { position: absolute; left: 0; right: 0; top: 22px; height: 8px; background: var(--sun-500); }
+.slide .head { position: absolute; left: 96px; right: 96px; top: 76px; display: flex; justify-content: space-between; align-items: center; }
+.slide .rub { font: 700 25px var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--sky-900); display: flex; align-items: center; gap: 14px; }
+.slide .rub i { width: 14px; height: 14px; border-radius: 50%; background: var(--sun-500); display: inline-block; }
+.slide .cnt { font: 600 25px var(--sans); color: var(--ink-3); }
+.slide .foot { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; align-items: center; font: 700 27px var(--sans); color: var(--sky-700); }
+.slide .foot .hand { display: flex; align-items: center; gap: 14px; }
+.slide .foot .next { color: var(--ink-3); font-weight: 600; }
+.slide .body { position: absolute; left: 88px; right: 88px; top: 160px; bottom: 140px; display: flex; flex-direction: column; justify-content: center; }
+.slide .body.top { justify-content: flex-start; padding-top: 30px; }
+.slide b, .slide strong { color: var(--sky-700); font-weight: inherit; }
+.slide .h { font: 700 calc(var(--k) * 76px)/1.1 var(--serif); color: var(--ink); }
+.slide .hkz { font: 500 calc(var(--k) * 32px)/1.35 var(--sans); color: var(--ink-3); margin-top: calc(var(--k) * 14px); }
+.slide .rule { width: 120px; height: 8px; background: var(--sun-500); margin-bottom: 44px; }
+.slide .tag { display: inline-block; font: 700 22px var(--sans); letter-spacing: 2px; padding: 6px 12px; border-radius: 8px; margin-right: 18px; vertical-align: 4px; }
+.slide .tag.ru { background: var(--sky-50); color: var(--sky-900); }
+.slide .tag.kz { background: var(--sun-50); color: var(--sun-ink); }
+.slide .tag.en { background: var(--sky-900); color: #fff; }
+
+/* обложка */
+.slide.cover .body { left: 150px; }
+.slide.cover .hoist { position: absolute; left: 0; top: 30px; bottom: 0; width: 76px; background: var(--sky-50); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+.slide.cover .title { font: 700 calc(var(--k) * 108px)/1.04 var(--serif); color: var(--ink); letter-spacing: -1px; }
+.slide.cover .kz { font: 500 calc(var(--k) * 38px)/1.3 var(--sans); color: var(--ink-3); margin-top: 32px; }
+.slide.cover .lead { font: 500 calc(var(--k) * 40px)/1.35 var(--sans); color: var(--ink-2); margin-top: 48px; padding-top: 36px; border-top: 2px solid var(--line); }
+.slide.cover .bigorn { position: absolute; right: -110px; bottom: -70px; opacity: .08; }
+
+/* фраза */
+.slide .sit { font: 600 calc(var(--k) * 30px)/1.3 var(--sans); color: var(--ink-3); margin-bottom: calc(var(--k) * 30px); }
+.slide .en { font: 700 calc(var(--k) * 64px)/1.18 var(--serif); color: var(--ink); }
+.slide .tr { margin-top: calc(var(--k) * 46px); padding-top: calc(var(--k) * 40px); border-top: 2px solid var(--line); display: flex; flex-direction: column; gap: calc(var(--k) * 26px); }
+.slide .tr p { font: 500 calc(var(--k) * 36px)/1.35 var(--sans); color: var(--ink-2); }
+.slide .note { margin-top: calc(var(--k) * 44px); background: var(--sky-50); border-left: 8px solid var(--sky-700); padding: calc(var(--k) * 26px) 32px; font: 500 calc(var(--k) * 32px)/1.4 var(--sans); color: var(--sky-900); }
+
+/* ошибка */
+.slide .pair { display: flex; flex-direction: column; gap: calc(var(--k) * 22px); margin-top: calc(var(--k) * 34px); }
+.slide .card { border-radius: 22px; padding: calc(var(--k) * 30px) 36px; }
+.slide .card .lab { font: 800 25px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: calc(var(--k) * 12px); }
+.slide .card .txt { font: 700 calc(var(--k) * 58px)/1.18 var(--serif); }
+.slide .card.no { background: var(--err-bg); }
+.slide .card.no .lab, .slide .card.no .txt { color: var(--err); }
+.slide .card.no .txt { color: #7A1B14; }
+.slide .card.yes { background: var(--ok-bg); }
+.slide .card.yes .lab { color: var(--ok); }
+.slide .card.yes .txt { color: #0E4D36; }
+.slide .why { margin-top: calc(var(--k) * 44px); font: 500 calc(var(--k) * 40px)/1.4 var(--sans); color: var(--ink-2); }
+.slide .whykz { margin-top: calc(var(--k) * 20px); font: 500 calc(var(--k) * 35px)/1.4 var(--sans); color: var(--ink-3); }
+
+/* список */
+.slide .list { margin-top: calc(var(--k) * 44px); display: flex; flex-direction: column; gap: calc(var(--k) * 26px); }
+.slide .li { display: flex; gap: 28px; align-items: flex-start; }
+.slide .li .n { flex: 0 0 auto; width: calc(var(--k) * 60px); height: calc(var(--k) * 60px); border-radius: 50%; background: var(--sky-700); color: #fff; font: 700 calc(var(--k) * 30px) var(--sans); display: flex; align-items: center; justify-content: center; }
+.slide .li .t { font: 500 calc(var(--k) * 38px)/1.35 var(--sans); color: var(--ink); padding-top: calc(var(--k) * 6px); }
+.slide .li .t small { display: block; font-size: .8em; color: var(--ink-3); margin-top: 4px; }
+
+/* квиз */
+.slide .q { font: 700 calc(var(--k) * 58px)/1.2 var(--serif); color: var(--ink); }
+.slide .opts { margin-top: calc(var(--k) * 44px); display: flex; flex-direction: column; gap: calc(var(--k) * 20px); }
+.slide .opt { display: flex; gap: 26px; align-items: center; border: 3px solid var(--line); border-radius: 20px; padding: calc(var(--k) * 24px) 30px; font: 600 calc(var(--k) * 38px)/1.3 var(--sans); color: var(--ink); }
+.slide .opt .l { flex: 0 0 auto; width: calc(var(--k) * 56px); height: calc(var(--k) * 56px); border-radius: 14px; background: var(--sky-50); color: var(--sky-900); font: 800 calc(var(--k) * 28px) var(--sans); display: flex; align-items: center; justify-content: center; }
+.slide .opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.slide .opt.right .l { background: var(--ok); color: #fff; }
+.slide .opt.dim { opacity: .45; }
+.slide .hint { margin-top: calc(var(--k) * 38px); font: 600 calc(var(--k) * 30px) var(--sans); color: var(--sun-ink); }
+
+/* шпаргалка */
+.slide .sheet { margin-top: calc(var(--k) * 40px); border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
+.slide .sr { display: flex; gap: 24px; padding: calc(var(--k) * 24px) 32px; border-top: 2px solid var(--line); align-items: baseline; }
+.slide .sr:first-child { border-top: 0; }
+.slide .sr:nth-child(even) { background: var(--subtle); }
+.slide .sr .a { flex: 1 1 50%; font: 700 calc(var(--k) * 40px)/1.3 var(--sans); color: var(--sky-900); }
+.slide .sr .b { flex: 1 1 50%; font: 500 calc(var(--k) * 38px)/1.3 var(--sans); color: var(--ink-2); }
+
+/* цитата */
+.slide .qm { font: 700 260px/0.7 var(--serif); color: var(--sun-500); height: 130px; }
+.slide .quote { font: 400 calc(var(--k) * 54px)/1.3 var(--serif); color: var(--ink); }
+.slide .who { margin-top: calc(var(--k) * 44px); font: 700 calc(var(--k) * 32px)/1.35 var(--sans); color: var(--sky-900); }
+.slide .who small { display: block; font-weight: 500; color: var(--ink-3); margin-top: 6px; }
+
+/* текст */
+.slide .para { font: 500 calc(var(--k) * 38px)/1.45 var(--sans); color: var(--ink-2); margin-top: calc(var(--k) * 30px); }
+
+/* финал */
+.slide.final { background: var(--sky-900); }
+.slide.final .rub, .slide.final .cnt { color: #CFE6FA; }
+.slide.final .foot { color: #fff; }
+.slide.final .h { color: #fff; font-size: calc(var(--k) * 80px); }
+.slide.final .hkz { color: #9CC3E6; }
+.slide.final .rule { background: var(--sun-500); }
+.slide.final .list .li .n { background: var(--sun-500); color: var(--ink); }
+.slide.final .list .li .t { color: #fff; }
+.slide.final .cta { margin-top: calc(var(--k) * 56px); background: var(--sun-500); color: var(--ink); border-radius: 24px; padding: calc(var(--k) * 34px) 40px; }
+.slide.final .cta .c1 { font: 800 calc(var(--k) * 40px)/1.25 var(--sans); }
+.slide.final .cta .c2 { font: 600 calc(var(--k) * 30px)/1.35 var(--sans); margin-top: 8px; color: #4A3A00; }
+.slide.final b { color: var(--sun-500); }
+.slide.final .cta b { color: var(--sky-900); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <h1>Конструктор каруселей @doctors.speak</h1>
+    <p class="sub">Пишите текст, слайды собираются сами. Нажмите на слайд, чтобы скачать его отдельно. Черновик сохраняется в этом браузере.</p>
+    <div class="row">
+      <button class="btn" id="bExample">Пример</button>
+      <button class="btn" id="bBlank">Пустой шаблон</button>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Текст карусели"></textarea>
+    <div class="row">
+      <button class="btn main" id="bShare">Сохранить в Фото</button>
+      <button class="btn gold" id="bZip">Скачать ZIP</button>
+    </div>
+    <div class="status" id="status"></div>
+    <details class="help">
+      <summary>Как писать текст</summary>
+<pre>Каждый слайд начинается со строки @тип.
+*слово* — выделить синим.
+
+@обложка Рубрика
+Заголовок (крупно)
+kz: строка по-казахски
+мелко: подзаголовок
+
+@фраза Ситуация (необязательно)
+en: английская фраза
+ru: перевод
+kz: аударма
+заметка: совет
+
+@ошибка Заголовок (необязательно)
+нет: как говорят
+да: как правильно
+почему: объяснение
+kz: түсіндірме
+
+@список Заголовок
+kz: тақырып
+- пункт
+- пункт | мелкая подпись
+
+@квиз Вопрос
+a) вариант
+b) верный вариант *
+c) вариант
+
+@ответ
+почему: объяснение
+kz: түсіндірме
+(показывает квиз с отмеченным ответом)
+
+@шпаргалка Заголовок
+- angina — стенокардия
+
+@цитата
+Текст цитаты
+кто: Имя, кто она
+подпись: чего добилась
+
+@текст Заголовок
+Абзац текста.
+kz: қазақша
+
+@финал Заголовок
+kz: тақырып
+- пункт
+кнопка: крупная строка
+мелко: мелкая строка</pre>
+    </details>
+  </div>
+  <div class="slides" id="slides"></div>
+</div>
+<div id="stage"></div>
+
+<script>
+const HANDLE = '@doctors.speak';
+
+const EXAMPLE = `@обложка Ложные друзья врача
+Ангина ≠ *angina*
+kz: Ангина — бұл angina емес
+мелко: и ещё 5 слов, по которым сразу слышно русскоязычного врача
+
+@ошибка Ангина
+нет: The patient has angina.
+да: The patient has *tonsillitis*.
+почему: Angina по-английски — это стенокардия. Ангина — tonsillitis или strep throat.
+kz: Ағылшынша angina — стенокардия. Баспа — tonsillitis.
+
+@ошибка Реанимация
+нет: He was taken to reanimation.
+да: He was taken to the *ICU*.
+почему: Reanimation звучит как «оживление» из фантастики. Отделение — ICU, а сами действия — resuscitation.
+kz: Реанимация бөлімі — ICU.
+
+@ошибка Инсульт
+нет: The patient had an insult.
+да: The patient had a *stroke*.
+почему: Insult — это «оскорбление».
+kz: Insult — қорлау. Инсульт — stroke.
+
+@ошибка Анамнез
+нет: Let's collect the anamnesis.
+да: Let's *take a history*.
+почему: Слово anamnesis в клинике почти не услышите. Говорят history: history of present illness, past medical history.
+kz: Анамнез жинау — take a history.
+
+@ошибка Препарат
+нет: Which preparations do you take?
+да: What *medications* are you taking?
+почему: Preparation — это «подготовка». Лекарство — medication или drug.
+kz: Дәрі — medication немесе drug.
+
+@ошибка Консилиум
+нет: We gathered a consilium.
+да: We discussed it at a *case conference*.
+почему: Consilium носитель не поймёт. Для онкологии есть отдельное слово: tumor board.
+kz: Консилиум — case conference.
+
+@шпаргалка Сохраните себе
+- tonsillitis — ангина
+- angina — стенокардия
+- ICU — реанимация
+- stroke — инсульт
+- take a history — собрать анамнез
+- medications — препараты
+- case conference — консилиум
+
+@финал Сохраните и отправьте коллеге
+kz: Сақтап қойыңыз
+- Какое слово вы тоже путали? Напишите в комментариях
+кнопка: Потренируйте живой приём в игре «Смена»
+мелко: kazdoctors.com · PREMIUM 3 дня бесплатно, без карты`;
+
+const BLANK = `@обложка Рубрика
+Заголовок
+kz: Тақырып
+мелко: Подзаголовок
+
+@фраза
+en: English phrase
+ru: Перевод
+kz: Аударма
+
+@финал Сохраните и отправьте коллеге
+kz: Сақтап қойыңыз
+кнопка: Потренируйтесь на kazdoctors.com
+мелко: PREMIUM 3 дня бесплатно, без карты`;
+
+const ORN = (size, color) => `<svg width="${size}" height="${size * 0.7}" viewBox="0 0 100 70" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 66 V34 C50 14 31 6 20 13 C11 19 14 33 25 31 C32 30 32 21 26 20"/><path d="M50 34 C50 14 69 6 80 13 C89 19 86 33 75 31 C68 30 68 21 74 20"/><path d="M50 52 L40 60 M50 52 L60 60"/></svg>`;
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = s => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+
+function parse(text) {
+  const blocks = [];
+  let cur = null;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (line.startsWith('@')) {
+      const m = line.slice(1).match(/^(\S+)\s*(.*)$/);
+      cur = { type: (m ? m[1] : '').toLowerCase(), arg: m ? m[2] : '', kv: {}, items: [], text: [] };
+      blocks.push(cur);
+      return;
+    }
+    if (!cur || !line) return;
+    const opt = line.match(/^([a-eа-д])\)\s*(.+)$/i);
+    if (opt) { cur.items.push({ opt: true, l: opt[1].toUpperCase(), t: opt[2] }); return; }
+    if (line.startsWith('- ')) { cur.items.push({ t: line.slice(2) }); return; }
+    const kv = line.match(/^(en|ru|kz|нет|да|почему|заметка|мелко|кнопка|кто|подпись):\s*(.*)$/i);
+    if (kv) { cur.kv[kv[1].toLowerCase()] = kv[2]; return; }
+    cur.text.push(line);
+  });
+  return blocks;
+}
+
+function optsHtml(items, reveal) {
+  return '<div class="opts">' + items.filter(i => i.opt).map(i => {
+    const right = /\*\s*$/.test(i.t);
+    const t = i.t.replace(/\s*\*\s*$/, '');
+    const cls = reveal ? (right ? ' right' : ' dim') : '';
+    return `<div class="opt${cls}"><span class="l">${i.l}</span><span>${fmt(t)}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function slideHtml(b, i, n, rub, lastQuiz) {
+  const kv = b.kv;
+  let cls = 'slide', body = '', bodyCls = 'body';
+  const T = b.text;
+  switch (b.type) {
+    case 'обложка':
+      cls += ' cover';
+      body = `<div class="rule"></div><div class="title">${fmt(T[0] || '')}</div>` +
+        (kv.kz ? `<div class="kz">${fmt(kv.kz)}</div>` : '') +
+        (kv['мелко'] ? `<div class="lead">${fmt(kv['мелко'])}</div>` : '');
+      break;
+    case 'фраза':
+      body = (b.arg ? `<div class="sit">${fmt(b.arg)}</div>` : '') +
+        `<div class="en">${fmt(kv.en || T[0] || '')}</div><div class="tr">` +
+        (kv.ru ? `<p><span class="tag ru">RU</span>${fmt(kv.ru)}</p>` : '') +
+        (kv.kz ? `<p><span class="tag kz">KZ</span>${fmt(kv.kz)}</p>` : '') + '</div>' +
+        (kv['заметка'] ? `<div class="note">${fmt(kv['заметка'])}</div>` : '');
+      break;
+    case 'ошибка':
+      body = (b.arg ? `<div class="h">${fmt(b.arg)}</div>` : '') +
+        `<div class="pair"><div class="card no"><div class="lab">✕ Так говорят</div><div class="txt">${fmt(kv['нет'] || '')}</div></div>` +
+        `<div class="card yes"><div class="lab">✓ Так скажет носитель</div><div class="txt">${fmt(kv['да'] || '')}</div></div></div>` +
+        (kv['почему'] ? `<div class="why">${fmt(kv['почему'])}</div>` : '') +
+        (kv.kz ? `<div class="whykz"><span class="tag kz">KZ</span>${fmt(kv.kz)}</div>` : '');
+      break;
+    case 'список':
+      bodyCls += ' top';
+      body = `<div class="h">${fmt(b.arg)}</div>` + (kv.kz ? `<div class="hkz">${fmt(kv.kz)}</div>` : '') +
+        '<div class="list">' + b.items.map((it, k) => {
+          const [a, s] = it.t.split('|');
+          return `<div class="li"><span class="n">${k + 1}</span><span class="t">${fmt(a.trim())}${s ? `<small>${fmt(s.trim())}</small>` : ''}</span></div>`;
+        }).join('') + '</div>';
+      break;
+    case 'квиз':
+      body = `<div class="q">${fmt(b.arg || T[0] || '')}</div>` + optsHtml(b.items, false) +
+        `<div class="hint">Ответ — на следующем слайде →</div>`;
+      break;
+    case 'ответ': {
+      const q = lastQuiz || { arg: '', items: [], text: [] };
+      body = `<div class="q">${fmt(q.arg || q.text[0] || '')}</div>` + optsHtml(q.items, true) +
+        (kv['почему'] ? `<div class="why">${fmt(kv['почему'])}</div>` : '') +
+        (kv.kz ? `<div class="whykz"><span class="tag kz">KZ</span>${fmt(kv.kz)}</div>` : '');
+      break;
+    }
+    case 'шпаргалка':
+      bodyCls += ' top';
+      body = `<div class="h">${fmt(b.arg)}</div><div class="sheet">` + b.items.map(it => {
+        const [a, c] = it.t.split(/\s+[—–-]\s+/);
+        return `<div class="sr"><span class="a">${fmt(a || '')}</span><span class="b">${fmt(c || '')}</span></div>`;
+      }).join('') + '</div>';
+      break;
+    case 'цитата':
+      body = `<div class="qm">“</div><div class="quote">${fmt(T.join(' '))}</div>` +
+        (kv['кто'] ? `<div class="who">${fmt(kv['кто'])}${kv['подпись'] ? `<small>${fmt(kv['подпись'])}</small>` : ''}</div>` : '');
+      break;
+    case 'текст':
+      body = (b.arg ? `<div class="h">${fmt(b.arg)}</div>` : '') + T.map(p => `<div class="para">${fmt(p)}</div>`).join('') +
+        (kv.kz ? `<div class="whykz"><span class="tag kz">KZ</span>${fmt(kv.kz)}</div>` : '');
+      break;
+    case 'финал':
+      cls += ' final';
+      body = `<div class="rule"></div><div class="h">${fmt(b.arg || 'Сохраните и отправьте коллеге')}</div>` +
+        (kv.kz ? `<div class="hkz">${fmt(kv.kz)}</div>` : '') +
+        (b.items.length ? '<div class="list">' + b.items.map((it, k) => `<div class="li"><span class="n">${k + 1}</span><span class="t">${fmt(it.t)}</span></div>`).join('') + '</div>' : '') +
+        (kv['кнопка'] || kv['мелко'] ? `<div class="cta">${kv['кнопка'] ? `<div class="c1">${fmt(kv['кнопка'])}</div>` : ''}${kv['мелко'] ? `<div class="c2">${fmt(kv['мелко'])}</div>` : ''}</div>` : '');
+      break;
+    default:
+      body = `<div class="h">Неизвестный тип: @${esc(b.type)}</div><div class="para">Посмотрите «Как писать текст» слева.</div>`;
+  }
+  const isLast = i === n - 1;
+  const hoist = b.type === 'обложка' ? `<div class="hoist">${Array.from({ length: 9 }, () => ORN(44, '#E0AC00')).join('')}</div><div class="bigorn">${ORN(560, '#0B4F8A')}</div>` : '';
+  return `<div class="${cls}">${hoist}<div class="band"></div><div class="band2"></div>
+    <div class="head"><span class="rub"><i></i>${esc(rub)}</span><span class="cnt">${i + 1}/${n}</span></div>
+    <div class="${bodyCls}">${body}</div>
+    <div class="foot"><span class="hand">${ORN(40, b.type === 'финал' ? '#FEC50C' : '#E0AC00')}${HANDLE}</span><span class="next">${isLast ? '' : 'листайте →'}</span></div></div>`;
+}
+
+function fit(slide) {
+  const body = slide.querySelector('.body');
+  let k = 1;
+  slide.style.setProperty('--k', k);
+  while (body.scrollHeight > body.clientHeight + 1 && k > 0.55) {
+    k -= 0.04;
+    slide.style.setProperty('--k', k.toFixed(2));
+  }
+  return body.scrollHeight <= body.clientHeight + 1;
+}
+
+const $ = id => document.getElementById(id);
+let current = [];
+
+function render() {
+  const blocks = parse($('src').value);
+  const cover = blocks.find(b => b.type === 'обложка');
+  const rub = cover ? (cover.arg || '') : '';
+  const n = blocks.length;
+  let lastQuiz = null;
+  const box = $('slides');
+  box.innerHTML = '';
+  current = [];
+  blocks.forEach((b, i) => {
+    if (b.type === 'квиз') lastQuiz = b;
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    thumb.innerHTML = slideHtml(b, i, n, rub, lastQuiz) + `<span class="num">${i + 1}</span>`;
+    box.appendChild(thumb);
+    const slide = thumb.firstElementChild;
+    const ok = fit(slide);
+    if (!ok) thumb.insertAdjacentHTML('beforeend', '<span class="warn">Не влезает: сократите текст</span>');
+    current.push(slide);
+    thumb.addEventListener('click', () => downloadOne(i));
+  });
+  scaleThumbs();
+  localStorage.setItem('karusel-draft', $('src').value);
+}
+
+function scaleThumbs() {
+  document.querySelectorAll('.thumb').forEach(t => {
+    const s = t.clientWidth / 1080;
+    t.firstElementChild.style.transform = `scale(${s})`;
+  });
+}
+
+async function toBlob(i) {
+  const stage = $('stage');
+  const clone = current[i].cloneNode(true);
+  clone.style.transform = 'none';
+  stage.innerHTML = '';
+  stage.appendChild(clone);
+  const canvas = await html2canvas(clone, { width: 1080, height: 1350, scale: 1, backgroundColor: null, logging: false, useCORS: true });
+  stage.innerHTML = '';
+  return new Promise(r => canvas.toBlob(r, 'image/png'));
+}
+
+function baseName() {
+  const cover = parse($('src').value).find(b => b.type === 'обложка');
+  const t = cover && cover.text[0] ? cover.text[0] : 'karusel';
+  return t.replace(/[*≠]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40).toLowerCase() || 'karusel';
+}
+
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function status(msg, err) { $('status').textContent = msg; $('status').className = 'status' + (err ? ' err' : ''); }
+
+async function allBlobs() {
+  await document.fonts.ready;
+  const out = [];
+  for (let i = 0; i < current.length; i++) {
+    status(`Готовлю слайд ${i + 1} из ${current.length}…`);
+    out.push(await toBlob(i));
+  }
+  return out;
+}
+
+async function downloadOne(i) {
+  status(`Готовлю слайд ${i + 1}…`);
+  const blob = await toBlob(i);
+  save(blob, `${baseName()}-${String(i + 1).padStart(2, '0')}.png`);
+  status('Готово');
+}
+
+async function doZip() {
+  const btn = $('bZip'); btn.disabled = true;
+  try {
+    const blobs = await allBlobs();
+    const zip = new JSZip();
+    const name = baseName();
+    blobs.forEach((b, i) => zip.file(`${name}-${String(i + 1).padStart(2, '0')}.png`, b));
+    save(await zip.generateAsync({ type: 'blob' }), `${name}.zip`);
+    status(`Готово: ${blobs.length} слайдов в ZIP`);
+  } catch (e) { status('Не получилось: ' + e.message, true); }
+  btn.disabled = false;
+}
+
+async function doShare() {
+  const btn = $('bShare'); btn.disabled = true;
+  try {
+    const blobs = await allBlobs();
+    const name = baseName();
+    const files = blobs.map((b, i) => new File([b], `${name}-${String(i + 1).padStart(2, '0')}.png`, { type: 'image/png' }));
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files });
+      status('Готово');
+    } else {
+      files.forEach(f => save(f, f.name));
+      status('Этот браузер не умеет «Поделиться» — скачал картинки по одной');
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') status('');
+    else status('Не получилось: ' + e.message, true);
+  }
+  btn.disabled = false;
+}
+
+let timer;
+$('src').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 250); });
+$('bExample').addEventListener('click', () => { $('src').value = EXAMPLE; render(); });
+$('bBlank').addEventListener('click', () => { if (confirm('Заменить текст пустым шаблоном?')) { $('src').value = BLANK; render(); } });
+$('bZip').addEventListener('click', doZip);
+$('bShare').addEventListener('click', doShare);
+window.addEventListener('resize', scaleThumbs);
+
+$('src').value = localStorage.getItem('karusel-draft') || EXAMPLE;
+Promise.all([
+  document.fonts.load('700 60px "PT Serif K"', 'ӘҒҚ'),
+  document.fonts.load('400 60px "PT Serif K"', 'ӘҒҚ'),
+  document.fonts.load('600 40px "Inter"', 'ӘҒҚ'),
+  document.fonts.load('500 40px "Inter"', 'ӘҒҚ'),
+  document.fonts.load('700 40px "Inter"', 'ӘҒҚ'),
+  document.fonts.load('800 40px "Inter"', 'ӘҒҚ'),
+]).catch(() => {}).finally(render);
+</script>
+</body>
+</html>
