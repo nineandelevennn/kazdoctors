@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Статистика обучения — Doctors Speak</title>
-    <link rel="stylesheet" href="/assets/ds.css?v=2">
+    <link rel="stylesheet" href="/assets/ds.css?v=3">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/assets/path.js?v=1" id="ds-path-js"></script>
     <style>
@@ -152,7 +152,7 @@
         reading: "Практика чтения", chunks: "Чанки"
     };
     const NAMES = {
-        "/": "Главная", "/test/": "Тест уровня", "/tbltfree/": "Quick Practice", "/listening/": "Listening",
+        "/": "Главная", "/test/": "Тест", "/tbltfree/": "Quick Practice", "/listening/": "Listening",
         "/anatomic/": "Тренажёр Anatomy", "/clinical/": "Тренажёр Clinical", "/academic/": "Тренажёр Academic",
         "/grammar/": "Хаб видеокурса", "/grammar/exam/": "Экзамен", "/interviews/": "Опрос: тренажёр",
         "/cheatsheet/": "Опрос: шпаргалка", "/inter/": "Опрос: учебник", "/interaudio/": "Опрос: аудиоуроки",
@@ -306,7 +306,7 @@
             if (e.event === "time") u.sec += e.seconds || 0;
             if (e.event === "video" && e.answer === "watch") u.vsec += e.seconds || 0;
         });
-        const users = Object.entries(byUser).sort((a, b) => b[1].sec - a[1].sec || b[1].ans - a[1].ans).slice(0, 150);
+        const users = Object.entries(byUser).sort((a, b) => (a[1].last < b[1].last ? 1 : a[1].last > b[1].last ? -1 : 0)).slice(0, 150); // сначала кто заходил последним
         const nameOf = (id) => { const p = profiles[id] || students[id] || {}; return p.name || p.email || id.slice(0, 8); };
         $("usersTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Тариф</th><th class="n">Дней</th><th class="n">Время</th><th class="n">Видео</th><th class="n">Ответов</th><th class="n">Верно</th><th>Последний раз</th></tr></thead><tbody>` +
             (users.length ? users.map(([id, u]) => {
@@ -385,7 +385,7 @@
         const ids = [...new Set(Object.keys(pathData.state).concat(Object.keys(pathData.done)).concat(Object.keys(pathData.groups)))]
             .filter(id => !cur || pathData.groups[id] === cur);
         const rows = ids.map(id => ({ id, s: students[id] || {}, p: pathOf(id) }))
-            .sort((a, b) => ((b.p && b.p.n) || 0) - ((a.p && a.p.n) || 0));
+            .sort((a, b) => { const x = (a.p && a.p.last) || "", y = (b.p && b.p.last) || ""; return x < y ? 1 : x > y ? -1 : 0; }); // сначала у кого шаг был последним
         $("pathTbl").innerHTML = `<thead><tr><th>Ученик</th><th>Группа</th><th>Этап</th><th>Следующий шаг</th><th class="n">Пройдено</th><th>Последний шаг</th><th class="n">Дней без шага</th></tr></thead><tbody>` +
             (rows.length ? rows.map(({ id, s, p }) => {
                 const d = p && p.last ? daysAgo(p.last) : null;
