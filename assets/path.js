@@ -81,7 +81,7 @@
 
   var STAGES = [
     { id: "test", ru: "Тест уровня", kz: "Деңгей тесті", steps: [
-      { id: "0.1", kind: "result", tier: "free", min: 10, ru: "Тест: что вам подойдёт", kz: "Тест: сізге не сай келеді", url: "/test/", page: "/test/", optional: true }] },
+      { id: "0.1", kind: "result", tier: "free", min: 5, ru: "Тест: что вам подойдёт", kz: "Тест: сізге не сай келеді", url: "/test/", page: "/test/", optional: true }] },
     { id: "course", ru: "Видеокурс", kz: "Видеокурс", steps: course() },
     { id: "exam", ru: "Итоговый экзамен", kz: "Қорытынды емтихан", steps: [
       { id: "2.1", kind: "result", tier: "pro", min: 60, ru: "Итоговый экзамен видеокурса (60 мин)", kz: "Видеокурстың қорытынды емтиханы (60 мин)", url: "/grammar/exam/", page: "/grammar/exam/" }] },
