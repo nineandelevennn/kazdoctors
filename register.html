@@ -532,17 +532,24 @@
                 }
 
                 const next = safeNext();
-                const waText = encodeURIComponent(`Здравствуйте! Меня зовут ${userName}, я зарегистрировался на сайте kazdoctors.com (${email}), хочу активировать доступ`);
+                const waText = encodeURIComponent('Здравствуйте! У меня вопрос по сайту kazdoctors.com. Мой email: ' + email);
+                // Шёл оплачивать тариф — ведём к оплате. Всем остальным главная кнопка — пробный период
+                const paying = next.startsWith('/oplata/') && !next.includes('trial=1');
+                const go = u => data && data.session ? u : 'login.html?next=' + encodeURIComponent(u);
+                const mainBtn = 'background:var(--kz-gold); color:var(--sky-900); padding:12px; border-radius:12px; text-decoration:none; font-weight:900;';
+                const restBtn = 'background:#fff; color:var(--sky-900); border:1px solid var(--line-2); padding:10px; border-radius:12px; text-decoration:none; font-weight:800;';
 
                 statusBox.className = 'status-box success';
                 statusBox.innerHTML = `
                     ✅ <strong>Добро пожаловать, ${userName}! Аккаунт создан.</strong><br>
                     Ваш email: <b>${email}</b>.<br>
-                    Для активации полного доступа напишите администратору или перейдите на главную страницу (вам уже открыт тариф FREE).
+                    ${paying ? 'Осталось оплатить выбранный тариф.' : 'Дальше можно открыть весь сайт на 3 дня: бесплатно и без карты.'}
                     <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
-                        ${next ? `<a href="${data && data.session ? next : 'login.html?next=' + encodeURIComponent(next)}" style="background:var(--kz-blue); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Продолжить оплату →</a>` : ''}
-                        <a href="https://wa.me/77081595038?text=${waText}" target="_blank" style="background:var(--ok-mid); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Активировать платный тариф (WhatsApp)</a>
-                        <a href="index.html" style="background:var(--kz-blue); color:#fff; padding:9px; border-radius:10px; text-decoration:none; font-weight:800;">Перейти на главную</a>
+                        ${paying
+                            ? `<a href="${go(next)}" style="${mainBtn}">Перейти к оплате →</a>`
+                            : `<a href="${go('/oplata/?trial=1')}" style="${mainBtn}">Открыть PREMIUM на 3 дня бесплатно →</a>`}
+                        <a href="index.html" style="${restBtn}">Перейти на главную</a>
+                        <a href="https://wa.me/77081595038?text=${waText}" target="_blank" rel="noopener" style="color:inherit; padding:6px; font-weight:700;">Есть вопрос? Напишите в WhatsApp</a>
                     </div>
                 `;
                 submitBtn.textContent = '✅ Готово';

@@ -267,7 +267,7 @@ var params = new URLSearchParams(location.search);
 var TRIAL = params.get("trial") === "1";
 var trialUntil = null;
 var plan = PLANS.filter(function (p) { return p.id === (params.get("plan") || "").toLowerCase(); })[0] || PLANS[2];
-var months = [1, 3, 6].indexOf(+params.get("months")) >= 0 ? +params.get("months") : 6;
+var months = [1, 3, 6].indexOf(+params.get("months")) >= 0 ? +params.get("months") : 1;
 var user = null, pending = null, sent = null;
 function price() { return plan.prices[months]; }
 function title() { return plan.name + ", " + t("mon")[months]; }

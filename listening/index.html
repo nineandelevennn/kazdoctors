@@ -462,13 +462,14 @@
             <a href="https://kazdoctors.com/tarifs" id="tierStatusBadge" class="tier-status-badge">Тариф: FREE</a>
         </div>
         <h1>Аудио-тренажер в дорогу</h1>
-        <p class="subtitle">Все 8 выпусков открыты бесплатно • Қазақша & Русский</p>
+        <p class="subtitle">Все 4 выпуска открыты бесплатно</p>
     </header>
 
     <main>
         <!-- Панель фильтрации и кнопка «Раскрыть / Скрыть все видео» -->
         <div class="controls-card">
-            <div class="filter-row">
+            <!-- Казахские выпуски пока спрятаны. Вернуть: SHOW_KZ = true в скрипте ниже и убрать hidden здесь -->
+            <div class="filter-row" hidden style="display:none">
                 <button type="button" class="filter-btn active" id="fBtnAll" onclick="setFilter('all')">Все (8)</button>
                 <button type="button" class="filter-btn" id="fBtnKz" onclick="setFilter('kz')">🇰🇿 Қазақша (4)</button>
                 <button type="button" class="filter-btn" id="fBtnRu" onclick="setFilter('ru')">🇷🇺 Русский (4)</button>
@@ -552,13 +553,14 @@
             { id: "kz4", lang: "kz", title: "Выпуск 4 (Қазақша)", words: "wheezing, malaise, fatigue, numbness, weakness" },
 
             // Русские выпуски (1–4)
-            { id: "ru1", lang: "ru", title: "Выпуск 1 (Русский)", words: "cough, shortness of breath, headache, earache, blurry vision" },
-            { id: "ru2", lang: "ru", title: "Выпуск 2 (Русский)", words: "dehydration, edema, GFR, rigidity, jaundice" },
-            { id: "ru3", lang: "ru", title: "Выпуск 3 (Русский)", words: "inhale, exhale, breathe in, breathe out, pale" },
-            { id: "ru4", lang: "ru", title: "Выпуск 4 (Русский)", words: "wheezing, malaise, fatigue, numbness, weakness" }
+            { id: "ru1", lang: "ru", title: "Выпуск 1", words: "cough, shortness of breath, headache, earache, blurry vision" },
+            { id: "ru2", lang: "ru", title: "Выпуск 2", words: "dehydration, edema, GFR, rigidity, jaundice" },
+            { id: "ru3", lang: "ru", title: "Выпуск 3", words: "inhale, exhale, breathe in, breathe out, pale" },
+            { id: "ru4", lang: "ru", title: "Выпуск 4", words: "wheezing, malaise, fatigue, numbness, weakness" }
         ];
 
-        let currentFilter = "all";
+        const SHOW_KZ = false; // казахские выпуски пока спрятаны
+        let currentFilter = SHOW_KZ ? "all" : "ru";
         let areAllExpanded = false;
 
         function setFilter(filter) {
@@ -587,7 +589,7 @@
                 const header = document.createElement('div');
                 header.className = 'lang-section-title';
                 header.innerHTML = `<span>${sec.label}</span>`;
-                container.appendChild(header);
+                if (SHOW_KZ) container.appendChild(header);
 
                 const list = TRACKS.filter(t => t.lang === sec.code);
                 list.forEach((track, idx) => {
