@@ -840,8 +840,11 @@
         Полный интерактивный учебник с озвученным разговорником (HPI, PMH, Explaining), разбором 6 клинических диалогов и практикумом открыт для подписок «Про», «Премиум» и «ВИП».
       </p>
       <div class="pw-buttons">
+        <a href="/oplata/?trial=1" class="pw-btn-primary" id="pwTrialBtn" style="display:none;">
+          Попробовать 3 дня бесплатно
+        </a>
         <a href="https://kazdoctors.com/tarifs" class="pw-btn-primary" id="pwTarifsBtn">
-          Перейти к тарифам (kazdoctors.com/tarifs)
+          Посмотреть тарифы
         </a>
         <a href="https://wa.me/77081595038?text=Здравствуйте!%20Хочу%20подключить%20доступ%20к%20учебнику%20Patient%20Interviewing" target="_blank" class="pw-btn-secondary" id="pwContactBtn">
           Написать нам в WhatsApp
@@ -926,6 +929,7 @@
     };
 
     let currentViewerState = { isLoggedIn: false, hasActiveSub: false, tier: "none" };
+    let canTrial = true; // false, если пробный период на аккаунте уже брали
     let currentLang = localStorage.getItem('doctors_speak_lang') || 'ru';
     let activeCaseIdx = 0;
     let activeCaseStage = 0; // 0 = Chief Complaint, 1 = Remaining History, 2 = Explaining + Chunks
@@ -950,18 +954,20 @@
 
         let { data: profile } = await supabaseClient
           .from("profiles")
-          .select("id, email, tier, subscription_expires_at")
+          .select("id, email, tier, subscription_expires_at, trial_started_at")
           .eq("id", user.id)
           .maybeSingle();
 
         if (!profile && userEmail) {
           const resByEmail = await supabaseClient
             .from("profiles")
-            .select("id, email, tier, subscription_expires_at")
+            .select("id, email, tier, subscription_expires_at, trial_started_at")
             .ilike("email", userEmail)
             .maybeSingle();
           profile = resByEmail.data;
         }
+
+        canTrial = !(profile && profile.trial_started_at);
 
         if (!profile || !profile.subscription_expires_at) {
           currentViewerState = { isLoggedIn: true, hasActiveSub: false, tier: "none" };
@@ -1010,14 +1016,24 @@
       updatePaywallTexts(isLoggedIn, reasonTier);
     }
 
+    // Кнопка «3 дня бесплатно» на закрытой странице: гостям и тем, кто ещё не пробовал
+    function updateTrialButton(reasonTier) {
+      const show = canTrial && reasonTier !== "standard";
+      const trialBtn = document.getElementById("pwTrialBtn");
+      trialBtn.style.display = show ? "" : "none";
+      trialBtn.textContent = currentLang === "kz" ? "3 күн тегін байқап көру" : "Попробовать 3 дня бесплатно";
+      document.getElementById("pwTarifsBtn").className = show ? "pw-btn-secondary" : "pw-btn-primary";
+    }
+
     function updatePaywallTexts(isLoggedIn, reasonTier) {
+      updateTrialButton(reasonTier);
       const isKz = (currentLang === "kz");
       document.getElementById("pwBadgeText").textContent = isKz
         ? "ПРО / ПРЕМИУМ / ВИП ТАРИФТЕРІНДЕ ҚОЛЖЕТІМДІ"
         : "ДОСТУПНО В ТАРИФАХ ПРО / ПРЕМИУМ / ВИП";
       document.getElementById("pwTarifsBtn").textContent = isKz
-        ? "Тарифтер бетіне өту (kazdoctors.com/tarifs)"
-        : "Перейти к тарифам (kazdoctors.com/tarifs)";
+        ? "Тарифтерді көру"
+        : "Посмотреть тарифы";
 
       const titleEl = document.getElementById("pwTitleText");
       const descEl = document.getElementById("pwDescText");

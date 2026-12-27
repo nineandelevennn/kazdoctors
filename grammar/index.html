@@ -2906,6 +2906,7 @@
         };
 
         let currentUserTier = "none";
+        let canTrial = true; // false, если пробный период на аккаунте уже брали
         let canWatchVideo = false;
         let canAccessProMaterials = false;
 
@@ -2970,6 +2971,8 @@
                 if (smartPromoCard) smartPromoCard.style.display = 'flex';
             }
 
+            stickyBtn.href = "https://kazdoctors.com/tarifs";
+
             if (tier === 'premium' || tier === 'vip') {
                 stickyBar.style.display = 'none';
             } else if (tier === 'pro') {
@@ -2992,8 +2995,13 @@
                 stickyTitle.textContent = isKz ? "Барлық 15 сабақ, конспект және видеоны ашыңыз!" : "Откройте все 15 уроков, конспекты и видеоразборы!";
                 stickySub.textContent = isKz ? "Айына 7,990 ₸ бастап • Сенімді медициналық B1 деңгейі" : "От 7,990 ₸/мес • Выход на уверенный медицинский B1";
                 stickyBtn.textContent = isKz ? "Тарифтер ➔" : "Выбрать тариф ➔";
+                if (canTrial) {
+                    stickySub.textContent = isKz ? "PREMIUM 3 күнге тегін, картасыз" : "PREMIUM на 3 дня: бесплатно и без карты";
+                    stickyBtn.textContent = isKz ? "Тегін байқау ➔" : "Попробовать ➔";
+                    stickyBtn.href = "/oplata/?trial=1";
+                }
 
-                badgeEl.textContent = isKz ? "МЕДИЦИНАЛЫҚ АҒЫЛШЫН ТІЛІН ЖҮЙЕЛІ МЕҢГЕРУ" : "СИСТЕМНЫЙ МЕДИЦИНСКИЙ АНГЛИЙСКОЙ ДЛЯ ВРАЧЕЙ";
+                badgeEl.textContent = isKz ? "МЕДИЦИНАЛЫҚ АҒЫЛШЫН ТІЛІН ЖҮЙЕЛІ МЕҢГЕРУ" : "СИСТЕМНЫЙ МЕДИЦИНСКИЙ АНГЛИЙСКИЙ ДЛЯ ВРАЧЕЙ";
                 titleEl.textContent = isKz
                     ? "Дәл қазір тегін модульдерді (Чанктар мен 8-сабақ) байқап көріңіз немесе барлық 15 сабақты ашыңыз!"
                     : "Попробуйте бесплатные модули (Чанки и весь Урок №8) прямо сейчас или откройте все 15 уроков курса!";
@@ -3040,7 +3048,8 @@
                             <div class="paywall-title">Здесь находится подробный видеоурок темы</div>
                             <p class="paywall-desc">${subtitleText}</p>
                             <div class="paywall-actions">
-                                <a href="https://kazdoctors.com/tarifs" class="paywall-btn tarifs">
+                                ${canTrial && tierLevel === 0 ? '<a href="/oplata/?trial=1" class="paywall-btn tarifs">Попробовать 3 дня бесплатно</a>' : ''}
+                                <a href="https://kazdoctors.com/tarifs" class="paywall-btn ${canTrial && tierLevel === 0 ? 'contact' : 'tarifs'}">
                                     Тарифы (Премиум / ВИП)
                                 </a>
                                 <a href="https://wa.me/77081595038?text=Здравствуйте!%20Хочу%20подключить%20доступ%20к%20видеокурсу%20Medical%20English" target="_blank" class="paywall-btn contact">
@@ -3138,7 +3147,8 @@
                             <div class="paywall-title">Практика аудирования и говорения (Listening)</div>
                             <p class="paywall-desc">${subtitleText}</p>
                             <div class="paywall-actions">
-                                <a href="https://kazdoctors.com/tarifs" class="paywall-btn tarifs">
+                                ${canTrial && tierLevel === 0 ? '<a href="/oplata/?trial=1" class="paywall-btn tarifs">Попробовать 3 дня бесплатно</a>' : ''}
+                                <a href="https://kazdoctors.com/tarifs" class="paywall-btn ${canTrial && tierLevel === 0 ? 'contact' : 'tarifs'}">
                                     Тарифы (Про / Премиум / ВИП)
                                 </a>
                                 <a href="https://wa.me/77081595038?text=Здравствуйте!%20Хочу%20подключить%20доступ%20к%20курсу%20Medical%20English" target="_blank" class="paywall-btn contact">
@@ -3179,18 +3189,20 @@
             try {
                 let { data: profile } = await supabaseClient
                     .from('profiles')
-                    .select('tier, subscription_expires_at')
+                    .select('tier, subscription_expires_at, trial_started_at')
                     .eq('id', user.id)
                     .maybeSingle();
 
                 if (!profile && userEmail) {
                     const resByEmail = await supabaseClient
                         .from('profiles')
-                        .select('tier, subscription_expires_at')
+                        .select('tier, subscription_expires_at, trial_started_at')
                         .ilike('email', userEmail)
                         .maybeSingle();
                     profile = resByEmail.data;
                 }
+
+                canTrial = !(profile && profile.trial_started_at);
 
                 if (!profile || !profile.subscription_expires_at) {
                     return "none";

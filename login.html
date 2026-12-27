@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KazDoctors — Вход в систему</title>
+    <title>Вход — Doctors Speak</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -208,6 +208,50 @@
             font-weight: 600;
         }
 
+        .login-hint {
+            display: none;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 16px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: var(--white);
+        }
+        .login-hint.show { display: block; }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .new-here {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--white);
+        }
+        .new-here a {
+            display: block;
+            margin-top: 9px;
+            padding: 11px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            color: var(--white);
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
         footer {
             position: relative;
             z-index: 1;
@@ -242,13 +286,16 @@
 
     <header class="ds-plain">
         <div class="brand-badge">kazdoctors.com</div>
-        <h1>KazDoctors</h1>
+        <h1>Doctors Speak</h1>
         <p class="subtitle">Вход в личный кабинет</p>
     </header>
 
     <main>
         <div class="login-card">
             <div class="card-title">Авторизация</div>
+
+            <!-- Показываем, если человека привела сюда закрытая страница -->
+            <div class="login-hint" id="loginHint">Этот раздел открывается после входа. Нет аккаунта? Создайте его и получите 3 дня PREMIUM бесплатно.</div>
             
             <form id="loginForm" onsubmit="handleLogin(event)">
                 <div class="form-group">
@@ -270,6 +317,13 @@
                 <div id="turnstileBox" style="display:flex; justify-content:center;"></div>
                 <button type="submit" class="submit-btn">Войти</button>
             </form>
+
+            <a class="forgot-link" target="_blank" rel="noopener" href="https://wa.me/77081595038?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%AF%20%D0%B7%D0%B0%D0%B1%D1%8B%D0%BB(%D0%B0)%20%D0%BF%D0%B0%D1%80%D0%BE%D0%BB%D1%8C%20%D0%BE%D1%82%20kazdoctors.com">Забыли пароль? Напишите нам в WhatsApp</a>
+
+            <div class="new-here">
+                Ещё нет аккаунта?
+                <a href="register.html" id="registerLink">Создать аккаунт</a>
+            </div>
 
             <a href="index.html" class="back-link">← Вернуться на главную</a>
         </div>
@@ -324,6 +378,20 @@
                 return /^\/(?!\/)/.test(n) && !/[\\\s]/.test(n) ? n : '';
             } catch (e) { return ''; }
         }
+
+        // Ссылка «Создать аккаунт» сохраняет, куда человек шёл
+        (function () {
+            const n = safeNext();
+            if (n) document.getElementById('registerLink').href = 'register.html?next=' + encodeURIComponent(n);
+            // Пришёл с закрытой страницы сайта (урок, тренажёр) — объясняем, почему он здесь
+            try {
+                const from = new URL(document.referrer);
+                const open = /^\/(index\.html|login(\.html)?|register(\.html)?|oplata\/?|tarifs\/?|test\/?|oferta\/?|privacy\/?)?$/;
+                if (!n && from.origin === location.origin && !open.test(from.pathname)) {
+                    document.getElementById('loginHint').classList.add('show');
+                }
+            } catch (e) {}
+        })();
 
         // Функция входа
         async function handleLogin(event) {
