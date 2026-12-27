@@ -334,65 +334,19 @@
     }
 
     /* Переключатель дорожек RU / KZ (әзірленуде) */
-    .track-lang-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .track-lang-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .track-tabs {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        width: 100%;
-    }
-
-    .track-tab-btn {
-        background: #fff;
-        border: 1.5px solid var(--sky-500);
-        color: var(--sky-900);
-        font-size: 0.8rem;
-        font-weight: 800;
-        min-height: 44px;
-        padding: 8px 10px;
-        border-radius: 12px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        text-align: center;
-        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .track-tab-btn.active {
-        background: var(--sky-900);
-        border-color: var(--sky-900);
-        color: #fff;
-    }
-
-    .soon-tag {
-      font-size: 0.62rem;
+    .ru-instead-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fff;
+      border: 1.5px solid var(--sky-500);
+      border-radius: 12px;
+      color: var(--sky-900);
+      font: inherit;
+      font-size: 0.85rem;
       font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--kz-gold-soft);
-      color: var(--sun-ink);
-      border: 1px solid #FDE68A;
-    }
-
-    .track-tab-btn.active .soon-tag {
-      background: rgba(245, 183, 0, 0.25);
-      color: var(--kz-gold);
-      border-color: rgba(245, 183, 0, 0.5);
+      cursor: pointer;
     }
 
     .video-box {
@@ -413,53 +367,6 @@
     }
 
     /* Заглушка для казахской дорожки «Әзірленуде» */
-    .dev-placeholder-box {
-      background: var(--subtle);
-      border: 1.5px dashed var(--border-color);
-      border-radius: 10px;
-      padding: 22px 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dev-badge {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--sun-ink);
-      background: var(--kz-gold-soft);
-      border: 1px solid #FDE68A;
-      padding: 3px 10px;
-      border-radius: 6px;
-    }
-
-    .dev-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--med-navy);
-    }
-
-    .dev-desc {
-      font-size: 0.77rem;
-      color: var(--text-secondary);
-      max-width: 420px;
-    }
-
-    .switch-ru-btn {
-      margin-top: 4px;
-      border: none;
-      background: var(--med-navy);
-      color: #FFFFFF;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
     /* Заглушка Paywall для гостей и Free/Standard */
     .paywall-box {
       background: var(--subtle);
@@ -716,9 +623,13 @@
   <script>
     // =========================================================================
     // 1. ВСТАВЬТЕ ВАШИ ССЫЛКИ НА VIMEO ДЛЯ 3 МОДУЛЕЙ ПРЕЗЕНТАЦИЙ
-    // Пока kzUrl оставлен пустым (""), на сайте автоматически горит «әзірленуде».
+    // Пока kzUrl оставлен пустым (""), на казахской странице идёт ролик-заглушка.
     // Когда загрузите казахские видео на Vimeo, просто впишите ссылки в kzUrl.
     // =========================================================================
+    // Короткий ролик «видео ещё не готово»: стоит вместо казахских уроков, пока их нет.
+    // Когда казахское видео будет готово, впишите ссылку в kzUrl нужного урока.
+    const KZ_SOON_URL = "https://player.vimeo.com/video/1256828634";
+
     const PRESENTATION_VIDEOS = [
       {
         ruUrl: "https://player.vimeo.com/video/1249509020",
@@ -765,8 +676,8 @@
     let currentLang = localStorage.getItem('selected_lang') || 'ru';
     let currentUserTier = "none";
     let isLoggedIn = false;
-    // По умолчанию выбрана русская дорожка (так как казахская пока «әзірленуде»)
-    const selectedTrackLang = ['ru', 'ru', 'ru'];
+    // KZ-страница: в каких уроках открыли русскую версию вместо заглушки
+    const ruInstead = {};
 
     function setPageLang(lang) {
       currentLang = lang;
@@ -811,62 +722,31 @@
         if (!body) return;
 
         if (unlocked) {
-          const trackLang = selectedTrackLang[idx] || 'ru';
-          const hasKzVideo = Boolean(mod.kzUrl && mod.kzUrl.trim().length > 0);
-          const kzSoonBadge = hasKzVideo ? '' : `<span class="soon-tag">әзірленуде</span>`;
-
-          let mediaContentHtml = '';
-
-          if (trackLang === 'kz' && !hasKzVideo) {
-            mediaContentHtml = `
-              <div class="dev-placeholder-box">
-                <span class="dev-badge">Әзірленуде</span>
-                <div class="dev-title">
-                  ${isKz ? "Бұл сабақтың қазақша нұсқасы әзірленуде" : "Казахская версия этого аудиоурока — әзірленуде"}
-                </div>
-                <p class="dev-desc">
-                  ${isKz
-                    ? "Қазіргі уақытта орысша аудио-түсіндірмелі нұсқасы толық дайын. Қазақша нұсқасы жақын арада осы жерге қосылады."
-                    : "Сейчас полностью доступна русская версия с разбором всех фраз на английском. Казахская версия скоро появится здесь."}
-                </p>
-                <button type="button" class="switch-ru-btn" onclick="switchTrackLang(${idx}, 'ru')">
-                  ${isKz ? "Орысша нұсқасын ашу (RU)" : "Открыть русскую версию (RU)"}
-                </button>
-              </div>
-            `;
-          } else {
-            const activeUrl = (trackLang === 'kz') ? mod.kzUrl : mod.ruUrl;
-            mediaContentHtml = `
-              <div class="video-box">
-                <iframe
-                  id="vimeoIframe${idx}"
-                  data-src="${activeUrl}"
-                  ${isOpen ? `src="${activeUrl}"` : ''}
-                  title="Presentations Audio Lesson ${idx + 1}"
-                  loading="lazy"
-                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  allowfullscreen>
-                </iframe>
-              </div>
-            `;
-          }
+          // аудио идёт на языке страницы; пока казахского видео нет, на KZ можно открыть русское
+          const noKzYet = isKz && !mod.kzUrl;
+          const useRu = !isKz || (noKzYet && ruInstead[idx]);
+          const activeUrl = useRu ? mod.ruUrl : (mod.kzUrl || KZ_SOON_URL);
+          const mediaContentHtml = `
+            <div class="video-box">
+              <iframe
+                id="vimeoIframe${idx}"
+                data-src="${activeUrl}"
+                ${isOpen ? `src="${activeUrl}"` : ''}
+                title="Presentations Audio Lesson ${idx + 1}"
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>
+            </div>
+          `;
 
           body.innerHTML = `
-            <div class="track-lang-bar">
-              <span class="track-lang-label">
-                ${isKz ? "Аудио-түсіндірме тілі:" : "Язык аудио-объяснений:"}
-              </span>
-              <div class="track-tabs">
-                <button type="button" class="track-tab-btn ${trackLang === 'ru' ? 'active' : ''}" onclick="switchTrackLang(${idx}, 'ru')">
-                  Орысша (RU)
-                </button>
-                <button type="button" class="track-tab-btn ${trackLang === 'kz' ? 'active' : ''}" onclick="switchTrackLang(${idx}, 'kz')">
-                  Қазақша (KZ) ${kzSoonBadge}
-                </button>
-              </div>
-            </div>
             ${mediaContentHtml}
+            ${noKzYet ? `
+              <button type="button" class="ru-instead-btn" onclick="toggleRuInstead(${idx})">
+                ${useRu ? "Қазақша нұсқасына оралу" : "Орысша нұсқасын ашу"}
+              </button>` : ''}
           `;
         } else {
           const currentTierLabel = TIER_NAMES[currentUserTier] || "FREE";
@@ -904,8 +784,8 @@
       });
     }
 
-    function switchTrackLang(idx, lang) {
-      selectedTrackLang[idx] = lang;
+    function toggleRuInstead(idx) {
+      ruInstead[idx] = !ruInstead[idx];
       renderAllModules();
     }
 
