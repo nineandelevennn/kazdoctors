@@ -382,6 +382,13 @@
         .daily-box .speak-word-btn { flex: 0 0 32px; }
         .daily-tr { font-size: .9rem; font-weight: 600; line-height: 1.45; color: var(--text-dark); margin-top: 6px; }
         .daily-note { font-size: .8rem; line-height: 1.45; color: var(--text-muted); margin-top: 6px; }
+        .daily-done { text-align: center; }
+        .dd-title { font-size: 1.15rem; font-weight: 800; color: var(--med-navy); }
+        .dd-text { font-size: .88rem; line-height: 1.45; color: var(--text-secondary); margin-top: 4px; }
+        .daily-done ul { list-style: none; margin: 12px 0; padding: 0; text-align: left; }
+        .daily-done li { padding: 8px 12px; margin-top: 6px; border-radius: 10px; font-size: .86rem; font-weight: 600; background: var(--teal-soft); color: #0F766E; }
+        .daily-done li.no { background: var(--err-bg); color: var(--err); }
+        .dd-next { font-size: .82rem; font-weight: 700; color: var(--text-secondary); }
         .daily-bad, .daily-good { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; }
         .daily-bad { background: var(--err-bg); color: var(--err); text-decoration: line-through; }
         .daily-good { background: var(--teal-soft); color: #0F766E; }
@@ -1369,7 +1376,7 @@
         <div class="woth-card guest-only" id="wothSection">
             <div class="woth-header">
                 <span class="woth-title"><span lang-val="ru">Слово дня</span><span lang-val="kz">Күннің сөзі</span></span>
-                <span class="woth-streak" id="wothStreakBadge">🔥 0</span>
+                <span class="woth-streak" id="wothStreakBadge"></span>
             </div>
             <div class="woth-tabs">
                 <button type="button" data-daily="word" class="on" onclick="showDaily('word')"><span lang-val="ru">Слово</span><span lang-val="kz">Сөз</span></button>
@@ -1383,6 +1390,13 @@
                 </div>
                 <div class="quiz-options" id="quizOptions"></div>
             </div>
+            <div id="dailyDone" class="daily-done" hidden>
+                <div class="dd-title" id="doneTitle"></div>
+                <div class="dd-text" id="doneText"></div>
+                <ul id="doneList"></ul>
+                <div class="dd-next"><span lang-val="ru">Новые слова, фраза и правило завтра.</span><span lang-val="kz">Жаңа сөздер, сөйлем және ереже ертең.</span></div>
+                <a class="gh-link" href="/test/"><span lang-val="ru">Узнать, с чего мне начать →</span><span lang-val="kz">Неден бастайтынымды білу →</span></a>
+            </div>
             <div id="dailyPhrase" class="daily-box" hidden>
                 <div class="daily-en"><span id="phraseEn"></span><button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button></div>
                 <div class="daily-tr" id="phraseTr"></div>
@@ -1395,7 +1409,7 @@
             </div>
             <div class="quiz-footer-row">
                 <div class="quiz-feedback" id="quizFeedback"></div>
-                <button type="button" class="next-word-btn" id="practiceMoreBtn" onclick="nextDaily()"><span lang-val="ru">Ещё ↻</span><span lang-val="kz">Тағы ↻</span></button>
+                <button type="button" class="next-word-btn" id="practiceMoreBtn" onclick="nextWord()"><span lang-val="ru">Дальше →</span><span lang-val="kz">Әрі қарай →</span></button>
             </div>
         </div>
 
@@ -2231,9 +2245,7 @@
             document.getElementById('l8NowPlayingLabel').textContent = lang === 'kz' ? item.labelKz : item.labelRu;
         }
 
-        if (typeof renderWordCardByIndex === 'function' && currentWordIndex >= 0) {
-            renderWordCardByIndex(currentWordIndex);
-        }
+        if (typeof renderDaily === 'function') renderDaily();
     }
 
     document.querySelectorAll('details.category-group').forEach((targetGroup) => {
@@ -2583,47 +2595,113 @@ const words = [
         { en: "Subsequent", kz: "Кейінгі", ru: "Последующий", cat: "academic" }
     ];
 
-    let currentWordIndex = -1;
-    let currentDistractorIndices = [];
-    let dailySolvedCount = parseInt(localStorage.getItem('ds_daily_words_solved') || '0', 10) || 0;
-
-    // номер дня по времени Казахстана: в полночь слово, фраза и правило меняются
-    const dayNumber = Math.floor((Date.now() + 5 * 3600000) / 86400000);
+    // ===== «Слово дня»: три слова, одна фраза и одно правило в день, потом итог =====
     const PHRASES = window.DS_PHRASES || [], RULES = window.DS_RULES || [];
-    let dailyTab = 'word';
-    let phraseIdx = dayNumber % (PHRASES.length || 1);
-    let ruleIdx = dayNumber % (RULES.length || 1);
+    const WORDS_A_DAY = 3;
+    // номер дня по времени Казахстана: в полночь задание меняется
+    const today = () => Math.floor((Date.now() + 5 * 3600000) / 86400000);
+    let dailyTab = 'word', currentWordIndex = -1;
 
-    function updateStreakBadge() {
-        const el = document.getElementById('wothStreakBadge');
-        if (el) el.textContent = `🔥 ${dailySolvedCount}`;
+    // day — какой день проходим, ans — ответы (1/0), last — последний пройденный день, streak — дней подряд
+    function loadDaily() {
+        let d = {};
+        try { d = JSON.parse(localStorage.getItem('ds_daily')) || {}; } catch (e) {}
+        if (d.day !== today() || !Array.isArray(d.ans)) { d.day = today(); d.ans = []; }
+        return d;
     }
+    let daily = loadDaily();
+    function saveDaily() { try { localStorage.setItem('ds_daily', JSON.stringify(daily)); } catch (e) {} }
+    const wordOfDay = i => ((daily.day * WORDS_A_DAY + i) * 17) % words.length;
 
     function renderDaily() {
-        const p = PHRASES[phraseIdx], r = RULES[ruleIdx], kz = currentLang === 'kz';
+        if (daily.day !== today()) daily = loadDaily();
+        const kz = currentLang === 'kz', p = PHRASES[daily.day % PHRASES.length], r = RULES[daily.day % RULES.length];
         const put = (id, text) => { document.getElementById(id).textContent = text; };
         if (p) { put('phraseEn', p.en); put('phraseTr', kz ? p.kz : p.ru); put('phraseNote', kz ? p.nkz : p.nru); }
         if (r) { put('ruleText', kz ? r.kz : r.ru); put('ruleBad', r.bad); put('ruleGood', r.good); }
+        // дни подряд: счёт жив, если вчерашнее или сегодняшнее задание пройдено
+        const streak = daily.last >= daily.day - 1 ? daily.streak || 0 : 0;
+        const badge = document.getElementById('wothStreakBadge');
+        badge.style.display = streak ? '' : 'none';
+        badge.textContent = kz ? `🔥 Қатарынан ${streak} күн` : `🔥 Дней подряд: ${streak}`;
+
+        document.getElementById('quizOptions').innerHTML = '';
+        if (daily.ans.length >= WORDS_A_DAY) renderDone(kz); else renderWord();
+        showDaily(dailyTab);
     }
+
+    function renderDone(kz) {
+        const ok = daily.ans.reduce((a, b) => a + b, 0), n = WORDS_A_DAY;
+        const t = ok === n ? ['Молодец! ' + ok + ' из ' + n, 'Все слова знаете. Так держать!', 'Жарайсыз! ' + ok + '/' + n, 'Барлық сөзді білесіз. Осылай жалғастырыңыз!']
+            : ok === n - 1 ? ['Хорошо! ' + ok + ' из ' + n, 'Одно слово осталось подучить.', 'Жақсы! ' + ok + '/' + n, 'Бір сөзді қайталау қалды.']
+            : ['Сегодня ' + ok + ' из ' + n, 'Не расстраивайтесь. Главное не сдаваться и идти дальше.', 'Бүгін ' + ok + '/' + n, 'Ренжімеңіз. Ең бастысы, берілмей, әрі қарай жүру.'];
+        document.getElementById('doneTitle').textContent = kz ? t[2] : t[0];
+        document.getElementById('doneText').textContent = kz ? t[3] : t[1];
+        const list = document.getElementById('doneList');
+        list.innerHTML = '';
+        daily.ans.forEach((good, i) => {
+            const w = words[wordOfDay(i)], li = document.createElement('li');
+            li.className = good ? '' : 'no';
+            li.textContent = `${good ? '✓' : '✗'} ${w.en}: ${w[currentLang]}`;
+            list.appendChild(li);
+        });
+    }
+
+    function renderWord() {
+        const i = daily.ans.length;
+        currentWordIndex = wordOfDay(i);
+        const word = words[currentWordIndex];
+        document.getElementById('wothTerm').textContent = word.en;
+        const feedback = document.getElementById('quizFeedback');
+        feedback.textContent = `${i + 1} / ${WORDS_A_DAY}`;
+        feedback.style.color = 'var(--text-muted)';
+        const others = words.filter(w => w.cat === word.cat && w !== word).sort(() => Math.random() - 0.5).slice(0, 2);
+        const box = document.getElementById('quizOptions');
+        [word, ...others].sort(() => Math.random() - 0.5).forEach(w => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-btn';
+            btn.textContent = w[currentLang];
+            btn.onclick = () => checkAnswer(btn, w === word, word);
+            box.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, isCorrect, word) {
+        document.querySelectorAll('#quizOptions .quiz-btn').forEach(btn => {
+            btn.disabled = true;
+            if (btn === selectedBtn) btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+            else if (!isCorrect && btn.textContent === word[currentLang]) btn.classList.add('correct');
+        });
+        daily.ans.push(isCorrect ? 1 : 0);
+        if (daily.ans.length >= WORDS_A_DAY && daily.last !== daily.day) {
+            daily.streak = daily.last === daily.day - 1 ? (daily.streak || 0) + 1 : 1;
+            daily.last = daily.day;
+        }
+        saveDaily();
+        const kz = currentLang === 'kz', feedback = document.getElementById('quizFeedback');
+        feedback.textContent = isCorrect ? (kz ? '✅ Дұрыс!' : '✅ Верно!') : (kz ? '❌ Қате' : '❌ Ошибка');
+        feedback.style.color = isCorrect ? 'var(--teal-accent)' : 'var(--red-accent)';
+        document.getElementById('practiceMoreBtn').style.display = 'inline-block';
+    }
+
+    function nextWord() { renderDaily(); }
 
     function showDaily(tab) {
         dailyTab = tab;
+        const answered = !!document.querySelector('#quizOptions .quiz-btn:disabled');
+        const done = daily.ans.length >= WORDS_A_DAY && !answered; // после третьего ответа ждём «Дальше»
         document.querySelectorAll('[data-daily]').forEach(b => b.classList.toggle('on', b.dataset.daily === tab));
-        document.getElementById('dailyWord').hidden = tab !== 'word';
+        document.getElementById('dailyWord').hidden = tab !== 'word' || done;
+        document.getElementById('dailyDone').hidden = tab !== 'word' || !done;
         document.getElementById('dailyPhrase').hidden = tab !== 'phrase';
         document.getElementById('dailyRule').hidden = tab !== 'rule';
-        document.getElementById('quizFeedback').hidden = tab !== 'word';
-        // в «Слове» кнопка «Ещё» появляется после ответа
-        const answered = !!document.querySelector('#quizOptions .quiz-btn:disabled');
-        document.getElementById('practiceMoreBtn').style.display = (tab !== 'word' || answered) ? 'inline-block' : 'none';
+        document.getElementById('quizFeedback').parentElement.style.display = tab === 'word' && !done ? '' : 'none';
+        document.getElementById('practiceMoreBtn').style.display = answered ? 'inline-block' : 'none';
     }
 
-    function nextDaily() {
-        if (dailyTab === 'word') return loadBonusWord();
-        if (dailyTab === 'phrase') phraseIdx = (phraseIdx + 1) % PHRASES.length;
-        else ruleIdx = (ruleIdx + 1) % RULES.length;
-        renderDaily();
-    }
+    // вернулись на открытую вкладку на следующий день — показать новое задание
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && daily.day !== today()) renderDaily(); });
 
     // карта сайта: раскрыть раздел и прокрутить к нему
     function openRoad(i) {
@@ -2633,94 +2711,9 @@ const words = [
         setTimeout(() => group.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     }
 
-    function pickWordAndDistractors(idx) {
-        currentWordIndex = idx;
-        const currentWord = words[currentWordIndex];
-        const sameCategoryIndices = words
-            .map((w, i) => ({ w, i }))
-            .filter(item => item.w.cat === currentWord.cat && item.i !== idx)
-            .map(item => item.i);
-
-        let picked = [idx];
-        while (picked.length < 3 && sameCategoryIndices.length > 0) {
-            const randIdx = sameCategoryIndices[Math.floor(Math.random() * sameCategoryIndices.length)];
-            if (!picked.includes(randIdx)) {
-                picked.push(randIdx);
-            }
-        }
-        currentDistractorIndices = picked.sort(() => Math.random() - 0.5);
-        renderWordCardByIndex(idx);
-    }
-
-    function renderWordCardByIndex(idx) {
-        currentWordIndex = idx;
-        const currentWord = words[currentWordIndex];
-
-        if (currentDistractorIndices.length === 0 || !currentDistractorIndices.includes(idx)) {
-            pickWordAndDistractors(idx);
-            return;
-        }
-
-        document.getElementById('wothTerm').textContent = currentWord.en;
-        document.getElementById('quizFeedback').textContent = "";
-        updateStreakBadge();
-
-        const optionsContainer = document.getElementById('quizOptions');
-        optionsContainer.innerHTML = '';
-
-        currentDistractorIndices.forEach(wordIdx => {
-            const wObj = words[wordIdx];
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'quiz-btn';
-            btn.textContent = wObj[currentLang];
-            btn.onclick = () => checkAnswer(btn, wordIdx === currentWordIndex);
-            optionsContainer.appendChild(btn);
-        });
-        renderDaily();
-        showDaily(dailyTab);
-    }
-
-    function checkAnswer(selectedBtn, isCorrect) {
-        const currentWord = words[currentWordIndex];
-        const correctText = currentWord[currentLang];
-
-        const allButtons = document.querySelectorAll('.quiz-btn');
-        allButtons.forEach(btn => {
-            btn.disabled = true;
-            if (btn === selectedBtn) {
-                btn.classList.add(isCorrect ? 'correct' : 'incorrect');
-            } else if (!isCorrect && btn.textContent === correctText) {
-                btn.classList.add('correct');
-            }
-        });
-
-        const feedback = document.getElementById('quizFeedback');
-        if (isCorrect) {
-            dailySolvedCount += 1;
-            localStorage.setItem('ds_daily_words_solved', dailySolvedCount.toString());
-            updateStreakBadge();
-            feedback.textContent = currentLang === 'kz' ? "✅ Дұрыс! Жарайсыз!" : "✅ Верно! Отличная работа!";
-            feedback.style.color = "var(--teal-accent)";
-        } else {
-            feedback.textContent = currentLang === 'kz' ? "❌ Қате. Тағы байқап көріңіз!" : "❌ Ошибка. Попробуйте ещё слово!";
-            feedback.style.color = "var(--red-accent)";
-        }
-
-        document.getElementById('practiceMoreBtn').style.display = "inline-block";
-    }
-
-    function loadBonusWord() {
-        let nextIdx = Math.floor(Math.random() * words.length);
-        if (nextIdx === currentWordIndex) {
-            nextIdx = (nextIdx + 1) % words.length;
-        }
-        pickWordAndDistractors(nextIdx);
-    }
-
     function speakDaily() {
         if (!('speechSynthesis' in window)) return;
-        const text = dailyTab === 'phrase' ? PHRASES[phraseIdx].en : dailyTab === 'rule' ? RULES[ruleIdx].good : words[currentWordIndex].en;
+        const text = document.getElementById(dailyTab === 'phrase' ? 'phraseEn' : dailyTab === 'rule' ? 'ruleGood' : 'wothTerm').textContent;
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
@@ -2729,7 +2722,6 @@ const words = [
     }
 
     setLanguage(currentLang);
-    pickWordAndDistractors((dayNumber * 17) % words.length);
 </script>
 
     <script src="/assets/newyear.js?v=1"></script>
