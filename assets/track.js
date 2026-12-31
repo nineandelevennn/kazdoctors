@@ -173,6 +173,20 @@
       push({ event: "result", score: score | 0, total: total | 0, item: cut(item, 300) || null });
       flush(true);
     },
+    // нажатие на кнопку (страница /opportunities/: WhatsApp + название конференции).
+    // Пишем как гость и без устройства: кто именно нажал, в журнале не видно.
+    // Нужен SQL «14-возможности-для-врачей.sql»: он разрешает вид записи click.
+    click: function (item, what) {
+      var row = { event: "click", page: page, item: cut(item, 300) || null, answer: cut(what, 200) || null, lang: lang() };
+      if (debug) console.log("[dsTrack]", row);
+      if (!enabled) return;
+      fetch(ENDPOINT, {
+        method: "POST",
+        keepalive: true,
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+    },
     // первый и последний источник человека (для записи в аккаунт при регистрации)
     source: function () {
       return { first: readSource("ds_src_first"), last: readSource("ds_src_last") };

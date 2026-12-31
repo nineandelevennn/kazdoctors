@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Возможности для врачей: международные конференции — Doctors Speak</title>
+  <meta name="description" content="Международные конференции для врачей из Казахстана: кому подходят, сколько стоят и до какого числа подать тезисы.">
+  <link rel="canonical" href="https://kazdoctors.com/opportunities/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Возможности для врачей">
+  <meta property="og:description" content="Международные конференции: кому подходят, сколько стоят и до какого числа подать тезисы.">
+  <meta property="og:url" content="https://kazdoctors.com/opportunities/">
+  <meta property="og:image" content="https://kazdoctors.com/icon-512.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/assets/ds.css?v=3">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+    .top { color: #fff; padding: 14px 16px 24px; }
+    .top-row, .top h1, .top p { max-width: 680px; margin-left: auto; margin-right: auto; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 0; }
+    .lang-switch { display: flex; border-radius: 10px; padding: 3px; gap: 2px; }
+    .lang-btn { border: 0; border-radius: 8px; min-width: 44px; min-height: 38px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .top h1 { margin-top: 12px; margin-bottom: 6px; font-size: 25px; line-height: 1.2; }
+    .top p { margin-top: 0; margin-bottom: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+    main { max-width: 680px; margin: 0 auto; padding: 16px 14px 8px; }
+    .hide { display: none !important; }
+
+    /* фильтры */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-height: 44px; padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--sky-900); border-color: var(--sky-900); color: #fff; }
+    .sw { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 8px 0 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .sw input { width: 22px; height: 22px; margin: 0; accent-color: var(--sky-900); flex: none; }
+
+    /* карточка */
+    .card { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 18px 16px; margin: 0 0 14px; overflow-wrap: anywhere; }
+    .spec { font-size: 13px; font-weight: 700; color: var(--sky-900); }
+    .card h2 { font-size: 18px; line-height: 1.3; margin: 4px 0 6px; color: var(--ink); }
+    .meta { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 0 0 12px; }
+    .dl { border-radius: 12px; padding: 11px 13px; margin: 0 0 12px; background: var(--sky-50); font-size: 14px; line-height: 1.45; }
+    .dl b { display: block; font-size: 16px; }
+    .dl.soon { background: var(--sun-50); }
+    .dl.closed { background: var(--subtle); color: var(--ink-2); }
+    .fit { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
+    .facts { margin: 0 0 14px; font-size: 14px; line-height: 1.5; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+    .facts dt { color: var(--ink-3); }
+    .facts dd { margin: 0; font-weight: 600; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn.ask { background: var(--sky-50); color: var(--sky-900); }
+    .btn.ask svg { width: 18px; height: 18px; transition: transform .2s ease; flex: none; }
+    .btn.ask[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .btn.wa { background: var(--sky-900); color: #fff; }
+    .qa { margin: 4px 0 0; }
+    .qa div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .qa div:last-child { border-bottom: 0; }
+    .qa dt { font-size: 14px; font-weight: 700; margin: 0 0 3px; }
+    .qa dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+    .none { color: var(--ink-3); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 14px; margin: 8px 0; font-size: 13px; color: var(--ink-3); }
+    .foot a { color: var(--sky-900); font-size: 14px; font-weight: 700; padding: 11px 0; text-underline-offset: 3px; }
+    .state { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 20px 16px; margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+    .state .btn { margin-top: 14px; }
+    .warn { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 4px 2px 0; }
+    @media (prefers-reduced-motion: reduce) { .btn.ask svg { transition: none; } }
+  </style>
+  <script src="/assets/track.js?v=2" defer></script>
+  <script src="/assets/site.js?v=3" defer></script>
+</head>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="/" data-t="back">← Главная</a>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn" data-l="kz">KZ</button>
+        <button type="button" class="lang-btn active" data-l="ru">RU</button>
+      </div>
+    </div>
+    <h1 data-t="title">Возможности для врачей</h1>
+    <p data-t="sub">Международные конференции: кому подходят, сколько стоят и до какого числа подать тезисы</p>
+  </header>
+
+  <main>
+    <div id="filters" class="hide">
+      <div class="chips" id="chips" role="group"></div>
+      <label class="sw"><input type="checkbox" id="online"><span data-t="online">Можно участвовать онлайн</span></label>
+    </div>
+    <div id="list" aria-live="polite"></div>
+    <p class="warn" data-t="warn">Условия могут измениться. Перед подачей проверьте официальный сайт.</p>
+  </main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+'use strict';
+/* Записи лежат в Supabase, таблица opportunities (SQL: «14-возможности-для-врачей.sql»).
+   Ключ ниже публичный, он же на всех страницах сайта: по нему видны только записи published. */
+var API = "https://jjfkiqmqoscnodcvdktf.supabase.co/rest/v1/opportunities";
+var KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
+var WA = "https://wa.me/77081595038?text=";
+var DAY = 86400000;
+var KZ_OFFSET = 5 * 3600000; // Казахстан UTC+5. Считаем сами: на старых телефонах часовой пояс Алматы устарел (+6)
+
+var SPECS = [
+  ["endocrinology", "Эндокринология", "Эндокринология"],
+  ["neonatology", "Неонатология", "Неонатология"],
+  ["ophthalmology", "Офтальмология", "Офтальмология"],
+  ["dentistry", "Стоматология", "Стоматология"],
+  ["gastroenterology", "Гастроэнтерология", "Гастроэнтерология"],
+  ["obgyn", "Акушерство и гинекология", "Акушерлік және гинекология"],
+  ["radiology", "Радиология", "Радиология"]
+];
+
+var T = {
+  ru: {
+    doc: "Возможности для врачей: международные конференции — Doctors Speak",
+    back: "← Главная", title: "Возможности для врачей",
+    sub: "Международные конференции: кому подходят, сколько стоят и до какого числа подать тезисы",
+    online: "Можно участвовать онлайн", all: "Все", chipsLabel: "Специальность",
+    warn: "Условия могут измениться. Перед подачей проверьте официальный сайт.",
+    loading: "Загружаем конференции…",
+    empty: "Сейчас открытых конференций нет. Мы проверяем новые и скоро добавим.",
+    noMatch: "По этим фильтрам ничего нет.", reset: "Показать все",
+    fail: "Не получилось загрузить список. Проверьте интернет и попробуйте ещё раз.", retry: "Попробовать ещё раз",
+    unknown: "На официальном сайте не указано", orOnline: "или онлайн",
+    dl: "Подать тезисы до", noTime: "время на сайте не указано",
+    night: function (a, b) { return "в ночь с " + a + " на " + b; }, kzTime: "по времени Казахстана",
+    closed: "Приём тезисов закрыт, можно участвовать слушателем",
+    dlUnknown: "Срок подачи тезисов", left: function (n) {
+      if (n < 1) return "Осталось меньше суток";
+      var d = n % 10, h = n % 100;
+      var one = d === 1 && h !== 11, few = d >= 2 && d <= 4 && (h < 12 || h > 14);
+      return (one ? "Остался " : "Осталось ") + n + (one ? " день" : few ? " дня" : " дней");
+    },
+    fit: "Подойдёт вам, если", price: "Участие", grant: "Грант", yes: "Есть", no: "Нет",
+    ask: "Подхожу ли я?", site: "Официальный сайт", checked: "Проверено",
+    wa: "Помочь с английским в тезисах",
+    waMsg: function (n) { return "Здравствуйте! Хочу подать тезисы на " + n + ". Нужна помощь с английским"; },
+    q: ["Сколько стоит подать тезисы?", "Сколько стоит участие?", "Есть ли грант на поездку?", "Какой нужен английский?",
+        "Какой нужен стаж?", "Нужны ли публикации?", "Подойдёт ли клинический случай?", "Можно ли участвовать онлайн?"],
+    mon: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+  },
+  /* ===== КАЗАХСКИЕ ТЕКСТЫ: НА ПРОВЕРКУ ===== */
+  kz: {
+    doc: "Дәрігерлерге арналған мүмкіндіктер: халықаралық конференциялар — Doctors Speak",
+    back: "← Басты бет", title: "Дәрігерлерге арналған мүмкіндіктер",
+    sub: "Халықаралық конференциялар: кімге сай келеді, қанша тұрады және тезисті қай күнге дейін жіберу керек",
+    online: "Онлайн қатысуға болады", all: "Барлығы", chipsLabel: "Мамандық",
+    warn: "Шарттар өзгеруі мүмкін. Тезис жібермес бұрын ресми сайтты тексеріңіз.",
+    loading: "Конференцияларды жүктеп жатырмыз…",
+    empty: "Қазір ашық конференция жоқ. Жаңаларын тексеріп жатырмыз, жақында қосамыз.",
+    noMatch: "Бұл сүзгілер бойынша ештеңе табылмады.", reset: "Барлығын көрсету",
+    fail: "Тізімді жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.", retry: "Қайталап көру",
+    unknown: "Ресми сайтта көрсетілмеген", orOnline: "немесе онлайн",
+    dl: "Тезис қабылдаудың соңғы мерзімі:", noTime: "сайтта уақыты көрсетілмеген",
+    night: function (a, b) { return a + "-нан " + b + "-на қараған түні"; }, kzTime: "Қазақстан уақытымен",
+    closed: "Тезис қабылдау аяқталды, тыңдаушы ретінде қатысуға болады",
+    dlUnknown: "Тезис жіберу мерзімі", left: function (n) { return n < 1 ? "Бір тәуліктен аз уақыт қалды" : n + " күн қалды"; },
+    fit: "Сізге сай келеді, егер", price: "Қатысу ақысы", grant: "Грант", yes: "Бар", no: "Жоқ",
+    ask: "Маған сай келе ме?", site: "Ресми сайт", checked: "Тексерілген күні:",
+    wa: "Тезистің ағылшыншасына көмектесу",
+    waMsg: function (n) { return "Сәлеметсіз бе! " + n + " конференциясына тезис жібергім келеді. Ағылшын тілінен көмек керек"; },
+    q: ["Тезис жіберу қанша тұрады?", "Қатысу қанша тұрады?", "Сапарға грант бар ма?", "Ағылшын тілі қандай деңгейде керек?",
+        "Қандай еңбек өтілі керек?", "Жарияланымдар керек пе?", "Клиникалық жағдай жарай ма?", "Онлайн қатысуға бола ма?"],
+    mon: ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
+  }
+};
+var FIELDS = ["abstract_fee", "participation_fee", "grant_info", "english_info", "experience_info", "publications_info", "case_report_info", "online_info"];
+
+var $ = function (id) { return document.getElementById(id); };
+var rows = null, failed = false, spec = "", onlyOnline = false, open = {};
+
+function L() {
+  try { return (localStorage.getItem("doctors_speak_lang") || localStorage.getItem("selected_lang")) === "kz" ? "kz" : "ru"; }
+  catch (e) { return document.body.classList.contains("lang-kz") ? "kz" : "ru"; }
+}
+var lang = L();
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+// Нет казахского текста, но есть русский: показываем русский, чтобы не написать «не указано» зря
+function f(r, k) { return ((r[k + "_" + lang] || r[k + "_ru"] || "") + "").trim(); }
+function val(s) { return s ? esc(s) : '<span class="none">' + T[lang].unknown + "</span>"; }
+
+/* ---- даты ---- */
+function kzNow() { return new Date(Date.now() + KZ_OFFSET); }              // читать только через getUTC*
+function kzToday() { return kzNow().toISOString().slice(0, 10); }
+function ymd(s) { var p = s.split("-"); return { y: +p[0], m: +p[1] - 1, d: +p[2] }; }
+function day(p, year) {
+  var m = T[lang].mon[p.m];
+  if (lang === "kz") return (year ? p.y + " жылғы " : "") + p.d + " " + m;
+  return p.d + " " + m + (year ? " " + p.y : "");
+}
+function range(a, b) {
+  a = ymd(a); b = ymd(b);
+  if (a.y === b.y && a.m === b.m) {
+    var d = a.d === b.d ? a.d : a.d + "–" + b.d;
+    return day({ y: a.y, m: a.m, d: d }, true);
+  }
+  return day(a, a.y !== b.y || lang === "kz") + " – " + day(b, a.y !== b.y || lang !== "kz");
+}
+function deadlineState(r) {
+  if (!r.abstract_deadline) return "unknown";
+  return new Date(r.abstract_deadline).getTime() >= Date.now() ? "open" : "closed";
+}
+function deadlineHtml(r) {
+  var t = T[lang], st = deadlineState(r);
+  if (st === "unknown") return '<div class="dl">' + t.dlUnknown + ": " + val("") + "</div>";
+  if (st === "closed") return '<div class="dl closed">' + t.closed + "</div>";
+  var ms = new Date(r.abstract_deadline).getTime();
+  var left = Math.floor((ms - Date.now()) / DAY);
+  var k = new Date(ms + KZ_OFFSET);
+  var p = { y: k.getUTCFullYear(), m: k.getUTCMonth(), d: k.getUTCDate() };
+  var note;
+  if (r.deadline_time_known === false) note = t.noTime;
+  else {
+    note = ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2) + " " + t.kzTime;
+    // 04:59 легко принять за «весь этот день ещё есть», поэтому пишем про ночь
+    if (k.getUTCHours() < 6) {
+      var b = new Date(k.getTime() - DAY);
+      note += ", " + t.night(b.getUTCDate(), p.d);
+    }
+  }
+  return '<div class="dl' + (left <= 14 ? " soon" : "") + '"><b>' + t.left(left) + "</b>" + t.dl + " " + day(p, true) + " (" + note + ")</div>";
+}
+
+/* ---- карточки ---- */
+function card(r) {
+  var t = T[lang], isOpen = !!open[r.slug];
+  var place = [f(r, "city"), f(r, "country")].filter(Boolean).join(", ");
+  if (r.online_available === true) place = place ? place + " " + t.orOnline : t.online;
+  var sp = SPECS.filter(function (s) { return s[0] === r.specialty; })[0];
+  var fit = f(r, "fits_if");
+  var url = /^https:\/\//.test(r.official_url || "") ? r.official_url : "";
+  var grant = r.grant_available === true ? t.yes : r.grant_available === false ? t.no : "";
+  return '<article class="card">' +
+    '<div class="spec">' + esc(sp ? sp[lang === "kz" ? 2 : 1] : r.specialty) + "</div>" +
+    "<h2>" + esc(r.title) + "</h2>" +
+    '<p class="meta">' + range(r.starts_on, r.ends_on) + (place ? "<br>" + esc(place) : "") + "</p>" +
+    deadlineHtml(r) +
+    (fit ? '<p class="fit"><b>' + t.fit + "</b> " + esc(fit) + "</p>" : "") +
+    '<dl class="facts"><dt>' + t.price + "</dt><dd>" + val(f(r, "price_from")) + "</dd><dt>" + t.grant + "</dt><dd>" + val(grant) + "</dd></dl>" +
+    '<button type="button" class="btn ask" data-ask="' + esc(r.slug) + '" aria-expanded="' + isOpen + '" aria-controls="qa-' + esc(r.slug) + '">' + t.ask +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+    '<dl class="qa' + (isOpen ? "" : " hide") + '" id="qa-' + esc(r.slug) + '">' +
+      FIELDS.map(function (k, i) { return "<div><dt>" + t.q[i] + "</dt><dd>" + val(f(r, k)) + "</dd></div>"; }).join("") + "</dl>" +
+    '<div class="foot">' +
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + t.site + " ↗</a>" : "") +
+      (r.checked_on ? "<span>" + t.checked + " " + day(ymd(r.checked_on), true) + "</span>" : "") + "</div>" +
+    '<a class="btn wa" data-wa="' + esc(r.title) + '" href="' + WA + encodeURIComponent(t.waMsg(r.title)) + '" target="_blank" rel="noopener noreferrer">' + t.wa + "</a>" +
+  "</article>";
+}
+function state(text, btn, id) {
+  return '<div class="state">' + text + (btn ? '<button type="button" class="btn ask" id="' + id + '">' + btn + "</button>" : "") + "</div>";
+}
+
+function actual() {
+  var today = kzToday(), order = { open: 0, unknown: 1, closed: 2 };
+  return (rows || []).filter(function (r) { return r.ends_on >= today; }).sort(function (a, b) {
+    var x = deadlineState(a), y = deadlineState(b);
+    if (x !== y) return order[x] - order[y];
+    if (x === "open") return new Date(a.abstract_deadline) - new Date(b.abstract_deadline);
+    return a.starts_on < b.starts_on ? -1 : a.starts_on > b.starts_on ? 1 : 0;
+  });
+}
+
+function render() {
+  lang = L();
+  var t = T[lang], kz = lang === "kz";
+  document.documentElement.lang = kz ? "kk" : "ru";
+  document.title = t.doc;
+  document.body.classList.toggle("lang-kz", kz);
+  document.body.classList.toggle("lang-ru", !kz);
+  document.querySelectorAll("[data-l]").forEach(function (b) {
+    var on = b.getAttribute("data-l") === lang;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.getAttribute("data-t")]; });
+
+  var list = $("list");
+  if (failed) { $("filters").classList.add("hide"); list.innerHTML = state(t.fail, t.retry, "retry"); return; }
+  if (!rows) { list.innerHTML = state(t.loading); return; }
+  var all = actual();
+  $("filters").classList.toggle("hide", !all.length);
+  if (!all.length) { list.innerHTML = state(t.empty); return; }
+
+  var have = SPECS.filter(function (s) { return all.some(function (r) { return r.specialty === s[0]; }); });
+  if (spec && !have.some(function (s) { return s[0] === spec; })) spec = "";
+  $("chips").setAttribute("aria-label", t.chipsLabel);
+  $("chips").innerHTML = [["", t.all, t.all]].concat(have).map(function (s) {
+    return '<button type="button" class="chip" data-s="' + s[0] + '" aria-pressed="' + (s[0] === spec) + '">' + s[kz ? 2 : 1] + "</button>";
+  }).join("");
+  $("online").checked = onlyOnline;
+
+  var shown = all.filter(function (r) { return (!spec || r.specialty === spec) && (!onlyOnline || r.online_available === true); });
+  list.innerHTML = shown.length ? shown.map(card).join("") : state(t.noMatch, t.reset, "reset");
+}
+
+function load() {
+  failed = false; rows = null; render();
+  fetch(API + "?select=*&status=eq.published&ends_on=gte." + kzToday(), { headers: { apikey: KEY } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { rows = d; render(); })
+    .catch(function () { failed = true; render(); });
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-l],[data-s],[data-ask],[data-wa],#retry,#reset");
+  if (!b) return;
+  if (b.id === "retry") return load();
+  if (b.id === "reset") { spec = ""; onlyOnline = false; return render(); }
+  if (b.hasAttribute("data-l")) {
+    var l = b.getAttribute("data-l");
+    document.body.classList.toggle("lang-kz", l === "kz");
+    try { localStorage.setItem("doctors_speak_lang", l); localStorage.setItem("selected_lang", l); } catch (x) {}
+    return render();
+  }
+  if (b.hasAttribute("data-s")) {
+    spec = b.getAttribute("data-s"); render();
+    var again = document.querySelector('[data-s="' + spec + '"]'); if (again) again.focus();
+    return;
+  }
+  if (b.hasAttribute("data-ask")) {
+    var s = b.getAttribute("data-ask"), now = !open[s];
+    open[s] = now;
+    b.setAttribute("aria-expanded", now);
+    $("qa-" + s).classList.toggle("hide", !now);
+    return;
+  }
+  // только название конференции: ни аккаунта, ни устройства
+  if (window.dsTrack && window.dsTrack.click) window.dsTrack.click(b.getAttribute("data-wa"), "whatsapp");
+});
+$("online").addEventListener("change", function () { onlyOnline = this.checked; render(); });
+
+load();
+})();
+</script>
+</body>
+</html>
