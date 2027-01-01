@@ -289,7 +289,7 @@
         }
 
         /* ==========================================================================
-           КОРОТКАЯ КАРТА САЙТА (ДЛЯ ПЛАТНЫХ) И «СЛОВО ДНЯ» (ДЛЯ ГОСТЕЙ И FREE)
+           ДОРОЖНАЯ КАРТА И «ВЫ ЗНАЛИ?» (ДЛЯ ГОСТЕЙ И FREE)
            ========================================================================== */
         .road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
         .road button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 58px; padding: 8px 2px; background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 14px; font: inherit; font-size: .74rem; font-weight: 700; color: var(--sky-900, #1F4E86); cursor: pointer; }
@@ -373,11 +373,10 @@
             border-color: var(--kz-blue);
         }
 
-        .woth-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; }
+        .woth-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; }
         .woth-tabs button { min-height: 40px; padding: 6px 4px; background: #fff; border: 1.5px solid var(--border-color); border-radius: 10px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--text-secondary); cursor: pointer; }
         .woth-tabs button.on { background: var(--sky-900, #1F4E86); border-color: var(--sky-900, #1F4E86); color: #fff; }
-        .daily-box { min-height: 128px; }
-        .daily-en, .daily-good { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .daily-en { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .daily-en { font-size: 1.08rem; font-weight: 800; line-height: 1.35; color: var(--med-navy); }
         .daily-box .speak-word-btn { flex: 0 0 32px; }
         .daily-tr { font-size: .9rem; font-weight: 600; line-height: 1.45; color: var(--text-dark); margin-top: 6px; }
@@ -389,9 +388,6 @@
         .daily-done li { padding: 8px 12px; margin-top: 6px; border-radius: 10px; font-size: .86rem; font-weight: 600; background: var(--teal-soft); color: #0F766E; }
         .daily-done li.no { background: var(--err-bg); color: var(--err); }
         .dd-next { font-size: .82rem; font-weight: 700; color: var(--text-secondary); }
-        .daily-bad, .daily-good { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; }
-        .daily-bad { background: var(--err-bg); color: var(--err); text-decoration: line-through; }
-        .daily-good { background: var(--teal-soft); color: #0F766E; }
 
         .quiz-options {
             display: grid;
@@ -1080,7 +1076,7 @@
 
         /* ===== Блоки для гостей: первый экран, «Попробуйте сами», отзывы, тарифы ===== */
         .guest-only { display: none; }
-        /* Гостям и FREE не показываем: «Мой путь», карту сайта */
+        /* Гостям и FREE не показываем «Мой путь» */
         body.is-guest .sub-only, body.no-sub .sub-only { display: none !important; }
         /* Тест в шапке не нужен: он главной кнопкой в первом экране */
         #guestActions .hero-test-btn { display: none !important; }
@@ -1090,10 +1086,12 @@
         .gh-try-more b { font-size: .84rem; font-weight: 900; display: block; }
         .gh-try-more small { font-size: .72rem; color: var(--ink-3, #5A6B80); font-weight: 600; }
         /* Блок «Возможности для врачей» */
-        .opp-card { display: block !important; background: var(--sky-900, #0B4F8A); color: #fff; border-radius: 20px; padding: 16px; text-decoration: none; }
-        .opp-card b { display: block; font-size: 1.02rem; font-weight: 900; margin: 0 0 4px; }
-        .opp-card small { display: block; font-size: .8rem; line-height: 1.45; }
-        .opp-card i { display: inline-block; margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #fff; color: var(--sky-900, #0B4F8A); font-style: normal; font-size: .82rem; font-weight: 800; }
+        .opp-pair { display: grid; gap: 10px; }
+        @media (min-width: 560px) { .opp-pair { grid-template-columns: 1fr 1fr; } }
+        .opp-card { display: flex !important; flex-direction: column; background: #fff; border: 1px solid var(--border-color, #E2E8F0); color: var(--ink, #13243A); border-radius: 20px; padding: 14px 16px; text-decoration: none; }
+        .opp-card b { display: block; font-size: .95rem; font-weight: 900; margin: 0 0 4px; }
+        .opp-card small { display: block; font-size: .8rem; line-height: 1.45; color: var(--ink-2, #33475E); }
+        .opp-card i { display: block; margin-top: auto; padding-top: 8px; color: var(--sky-900, #1F4E86); font-style: normal; font-size: .82rem; font-weight: 800; }
         #guestTry .free-lesson-hub { margin: 0; }
         /* Окно «Это в PREMIUM» на платных разделах для гостей и FREE */
         .lock-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(19,36,58,.55); display: none; align-items: flex-end; justify-content: center; padding: 12px; }
@@ -1116,10 +1114,7 @@
         .trial-banner b { font-weight: 900; }
         .trial-banner a { display: inline-block !important; margin-top: 8px; background: var(--sky-700, #0070BF); color: #fff; text-decoration: none; font-weight: 800; font-size: .8rem; padding: 9px 14px; border-radius: 10px; }
         .gh-hero { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 18px 16px; box-shadow: 0 6px 20px rgba(11,79,138,.06); }
-        .gh-proof { display: block !important; font-size: .72rem; font-weight: 700; color: var(--ink-3, #5A6B80); margin: 0 0 6px; }
-        .gh-proof span { display: none; }
-        body.lang-ru .gh-proof span[lang-val="ru"], body.lang-kz .gh-proof span[lang-val="kz"] { display: inline; }
-        /* Отзыв-цитата под «Попробуйте сами»: серым курсивом, фразы сменяются */
+        /* Отзыв-цитата под кнопками первого экрана: серым курсивом, фразы сменяются */
         .gh-quote { display: block !important; margin: 14px 2px 0; padding-left: 12px; border-left: 2px solid var(--sky-100, #CFE6FA); font-size: .8rem; font-style: italic; color: var(--ink-3, #5A6B80); line-height: 1.5; min-height: 3.2em; transition: opacity .4s ease; }
         .gh-quote.fade { opacity: 0; }
         @media (prefers-reduced-motion: reduce) { .gh-quote { transition: none; } }
@@ -1134,32 +1129,17 @@
         .gh-btn.sun { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
         .gh-btn.blue { background: var(--sky-700, #0070BF); color: #fff; }
         .gh-btn.line { background: #fff; border: 1.5px solid var(--sky-500); color: var(--sky-900); }
-        /* Сценка с пациентом на первом экране */
-        .gs { background: var(--sky-50); border-radius: 16px; padding: 14px 12px 12px; margin-bottom: 12px; }
-        .gs-top { display: flex; align-items: flex-end; gap: 14px; border-bottom: 2px solid var(--sky-100); }
-        .gs-pic { flex: 0 0 auto; width: 104px; height: auto; display: block; }
-        .gs-say { position: relative; flex: 1; align-self: center; background: #fff; border-radius: 14px; padding: 11px 12px; margin-bottom: 14px; }
-        .gs-say::before { content: ""; position: absolute; left: -8px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right-color: #fff; border-left: 0; border-right-width: 9px; }
-        .gs-say b { display: block; font-size: .98rem; font-weight: 800; line-height: 1.35; color: var(--ink, #13243A); }
-        .gs-say small { display: block; margin-top: 4px; font-size: .76rem; color: var(--ink-3, #5A6B80); }
-        .gs-q { font-size: .86rem; font-weight: 800; color: var(--ink, #13243A); margin: 11px 0 8px; }
-        .gs-opts { display: grid; gap: 8px; }
-        .gs-opt { font: inherit; font-size: .9rem; font-weight: 700; text-align: left; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--sky-500); background: #fff; color: var(--sky-900); cursor: pointer; transition: transform .12s ease-out, background .15s ease; }
-        .gs-opt:active { transform: scale(.98); }
-        .gs-opt:focus-visible { outline: 3px solid var(--sun-500); outline-offset: 2px; }
-        .gs-opt:disabled { cursor: default; color: var(--ink-3, #5A6B80); border-color: var(--sky-100); }
-        .gs-opt.ok { background: #E7F6EC; border-color: #2E9E5B; color: #14623A; }
-        .gs-opt.no { background: #FDECEC; border-color: #D9534F; color: #9B2C2C; }
-        .gs-res { display: none; margin-top: 10px; font-size: .84rem; line-height: 1.5; color: var(--ink, #13243A); }
-        .gs-res.show { display: block; }
-        .gs-glad, .gs.done .gs-sad { display: none; }
-        .gs.done .gs-glad { display: inline; }
-        .gs-pain { opacity: .3; transform-box: fill-box; transform-origin: center; animation: gsPain 1.4s ease-in-out infinite; }
-        .gs.done .gs-pain { animation: none; opacity: .18; }
-        .gs-eyes { transform-box: fill-box; transform-origin: center; animation: gsBlink 4.5s infinite; }
-        @keyframes gsPain { 50% { opacity: .75; transform: scale(1.35); } }
-        @keyframes gsBlink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
-        @media (prefers-reduced-motion: reduce) { .gs-pain, .gs-eyes { animation: none; } }
+        /* Врач на первом экране и дорожная карта под текстом */
+        .gh-photo { display: block; width: 100%; height: auto; border-radius: 16px; background: #b9ab98; }
+        .gh-under { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: var(--ink-2, #33475E); }
+        .gh-under button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -3px; padding: 0 6px 0 0; border: 0; background: none; font: inherit; color: var(--sky-900); cursor: pointer; white-space: nowrap; }
+        .gh-under button span { text-decoration: underline; text-underline-offset: 3px; }
+        .gh-under button:focus-visible { outline: 3px solid var(--sun-500); outline-offset: 2px; border-radius: 6px; }
+        .gh-video { margin: 0 0 14px; }
+        .gh-video[hidden] { display: none; }
+        .gh-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; background: #000; }
+        .gh-hero .road { margin: 0 0 14px; }
+        .gh-hero .road button { min-height: 52px; padding: 6px 0; gap: 3px; font-size: .67rem; border-radius: 12px; }
         .gh-btn small { display: block; font-size: .7rem; font-weight: 700; opacity: .8; }
         .gh-card { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 16px 14px; }
         .gh-card h3 { font-size: .95rem; font-weight: 900; color: var(--ink, #13243A); margin: 0 0 4px; }
@@ -1256,45 +1236,29 @@
         <div class="trial-banner" id="trialBanner"></div>
 
         <section class="gh-hero guest-only" id="guestHero">
-            <div class="gh-proof"><span lang-val="ru">Уже 350+ врачей учились с нами</span><span lang-val="kz">Бізбен 350-ден астам дәрігер оқыды</span></div>
-            <h2><span lang-val="ru">Ведите приём, читайте статьи и&nbsp;выступайте с&nbsp;докладами на&nbsp;английском</span><span lang-val="kz">Науқасты ағылшынша қабылдаңыз, мақала оқыңыз, баяндама жасаңыз</span></h2>
-            <p class="gh-lead" lang-val="ru">Смотрите видеоурок и закрепляйте на тренажёре. 10–15&nbsp;минут в&nbsp;день, с&nbsp;телефона. Начать можно с&nbsp;нуля.</p>
-            <p class="gh-lead" lang-val="kz">Видеосабақты көріп, тренажерде бекітесіз. Күніне 10–15&nbsp;минут, телефоннан. Нөлден бастауға болады.</p>
-
-            <!-- Живая сценка: пациент жалуется, врач выбирает вопрос (скрипт — «Сценка с пациентом») -->
-            <div class="gs" id="heroScene">
-                <div class="gs-top">
-                    <svg class="gs-pic" viewBox="0 0 120 132" aria-hidden="true">
-                        <path d="M8 132c0-30 20-46 52-46s52 16 52 46Z" fill="#fff" stroke="var(--sky-900)" stroke-width="2.5"/>
-                        <path d="M46 87l14 17 14-17" fill="#F2C9A5" stroke="var(--sky-900)" stroke-width="2.5" stroke-linejoin="round"/>
-                        <path d="M50 70h20v18c0 6-20 6-20 0Z" fill="#F2C9A5"/>
-                        <circle cx="33" cy="52" r="6" fill="#F2C9A5" stroke="var(--sky-900)" stroke-width="2.5"/><circle cx="87" cy="52" r="6" fill="#F2C9A5" stroke="var(--sky-900)" stroke-width="2.5"/>
-                        <path d="M34 44c0-18 10-28 26-28s26 10 26 28v9c0 16-11 27-26 27S34 69 34 53Z" fill="#F2C9A5" stroke="var(--sky-900)" stroke-width="2.5"/>
-                        <path d="M32 47c-4-24 8-38 29-38 20 0 31 13 27 38-4-4-5-11-6-16-11 3-30 3-41-2-3 5-5 12-9 18Z" fill="#33302E"/>
-                        <path d="M42 46l10-4M78 46l-10-4" stroke="#33302E" stroke-width="3" stroke-linecap="round"/>
-                        <g class="gs-eyes" fill="#33302E"><circle cx="49" cy="54" r="2.8"/><circle cx="71" cy="54" r="2.8"/></g>
-                        <path class="gs-sad" d="M52 70c4-5 12-5 16 0" fill="none" stroke="#33302E" stroke-width="2.8" stroke-linecap="round"/>
-                        <path class="gs-glad" d="M52 66c4 5 12 5 16 0" fill="none" stroke="#33302E" stroke-width="2.8" stroke-linecap="round"/>
-                        <circle class="gs-pain" cx="60" cy="116" r="13" fill="#E5484D"/>
-                        <path d="M106 132c-4-14-18-22-34-22-8 0-15 1-18 4s0 7 5 7l12 1c6 1 10 5 12 10Z" fill="#F2C9A5" stroke="var(--sky-900)" stroke-width="2.5" stroke-linejoin="round"/>
-                    </svg>
-                    <div class="gs-say">
-                        <b id="gsPatient">My chest has been hurting since this morning.</b>
-                        <small id="gsPatientTr"><span lang-val="ru">С утра болит в груди</span><span lang-val="kz">Таңнан бері кеудем ауырып тұр</span></small>
-                    </div>
-                </div>
-                <div class="gs-q"><span lang-val="ru">Что вы спросите?</span><span lang-val="kz">Сіз не сұрайсыз?</span></div>
-                <div class="gs-opts">
-                    <button type="button" class="gs-opt" data-ok="0">Where it hurts you?</button>
-                    <button type="button" class="gs-opt" data-ok="1">Where exactly does it hurt?</button>
-                </div>
-                <div class="gs-res" id="gsRes" aria-live="polite"></div>
+            <img class="gh-photo" src="/assets/hero-doctor.jpg" width="1125" height="715" alt="Алихан, врач и автор @doctors.speak" fetchpriority="high">
+            <div class="gh-under">
+                <button type="button" id="heroVideoBtn" aria-expanded="false" aria-controls="heroVideo" onclick="toggleHeroVideo()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span lang-val="ru">Видеообзор</span><span lang-val="kz">Видео-шолу</span></button>
+                <span><span lang-val="ru">350+ врачей училось с нами</span><span lang-val="kz">Бізбен 350+ дәрігер оқыды</span></span>
             </div>
+            <div class="gh-video" id="heroVideo" hidden></div>
+            <h2><span lang-val="ru">Научитесь вести приём, читать статьи и&nbsp;выступать с&nbsp;докладами на&nbsp;английском</span><span lang-val="kz">Ағылшынша науқас қабылдауды, мақала оқуды және баяндама жасауды үйреніңіз</span></h2>
+            <p class="gh-lead" lang-val="ru">Видеоуроки, конспекты и&nbsp;тренажёры для врачей. 10–15&nbsp;минут в&nbsp;день с&nbsp;телефона. Можно с&nbsp;нуля.</p>
+            <p class="gh-lead" lang-val="kz">Дәрігерлерге арналған видеосабақтар, конспектілер мен тренажерлер. Күніне 10–15&nbsp;минут, телефоннан. Нөлден бастауға болады.</p>
+
+            <!-- Дорожная карта: нажатие раскрывает раздел ниже -->
+            <nav class="road" id="siteRoad" aria-label="Карта сайта">
+                <button type="button" onclick="openRoad(0)"><i>1</i><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
+                <button type="button" onclick="openRoad(1)"><i>2</i><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
+                <button type="button" onclick="openRoad(2)"><i>3</i><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
+                <button type="button" onclick="openRoad(3)"><i>4</i><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
+            </nav>
 
             <div class="gh-btns">
                 <a class="gh-btn sun" id="heroTestBtn" href="/test/"><span lang-val="ru">Узнать, с чего мне начать</span><span lang-val="kz">Неден бастайтынымды білу</span><small><span lang-val="ru">тест на 5 минут, без регистрации</span><span lang-val="kz">5 минуттық тест, тіркелусіз</span></small></a>
                 <a class="gh-btn line trial-cta" href="/oplata/?trial=1"><span lang-val="ru">Открыть весь сайт на 3 дня бесплатно</span><span lang-val="kz">Бүкіл сайтты 3 күнге тегін ашу</span></a>
             </div>
+            <blockquote class="gh-quote" id="ghQuote">«Маған курс қатты ұнады: 16 видео көріп, түсініп, зейінім ашылды. Рахмет сіздерге»</blockquote>
             <a class="gh-link" href="#guestPlans"><span lang-val="ru">Тарифы ↓</span><span lang-val="kz">Тарифтер ↓</span></a>
         </section>
 
@@ -1363,74 +1327,31 @@
                 <span class="ic" style="font-size:1.4rem">🩺</span>
                 <span><b><span lang-val="ru">Тренажёр опроса пациента</span><span lang-val="kz">Науқасты сұрастыру тренажері</span></b><small><span lang-val="ru">Демо: задайте вопросы пациенту на английском</span><span lang-val="kz">Демо: науқасқа ағылшынша сұрақ қойыңыз</span></small></span>
             </a>
-            <blockquote class="gh-quote" id="ghQuote">«Маған курс қатты ұнады: 16 видео көріп, түсініп, зейінім ашылды. Рахмет сіздерге»</blockquote>
         </section>
 
         <!-- «Мой путь»: карточка «Сегодня» / «С чего начать» — рисует assets/path.js -->
         <div id="dsToday" class="sub-only"></div>
 
-        <!-- Короткая карта сайта: нажатие раскрывает раздел ниже -->
-        <nav class="road sub-only" id="siteRoad" aria-label="Карта сайта">
-            <button type="button" onclick="openRoad(0)"><i>1</i><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
-            <button type="button" onclick="openRoad(1)"><i>2</i><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
-            <button type="button" onclick="openRoad(2)"><i>3</i><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
-            <button type="button" onclick="openRoad(3)"><i>4</i><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
-        </nav>
-
-        <!-- «Возможности для врачей»: международные конференции (видят все) -->
-        <a class="opp-card" href="/opportunities/">
-            <b><span lang-val="ru">Возможности для врачей</span><span lang-val="kz">Дәрігерлерге арналған мүмкіндіктер</span></b>
-            <small><span lang-val="ru">Международные конференции: кому подходят, сколько стоят и до какого числа подать тезисы</span><span lang-val="kz">Халықаралық конференциялар: кімге сай келеді, қанша тұрады және тезисті қай күнге дейін жіберу керек</span></small>
-            <i><span lang-val="ru">Смотреть конференции →</span><span lang-val="kz">Конференцияларды көру →</span></i>
-        </a>
-
-        <!-- «Слово дня»: слово-викторина, фраза и правило. Видят гости и FREE. Тексты в assets/daily.js -->
-        <div class="woth-card guest-only" id="wothSection">
-            <div class="woth-header">
-                <span class="woth-title"><span lang-val="ru">Слово дня</span><span lang-val="kz">Күннің сөзі</span></span>
-                <span class="woth-streak" id="wothStreakBadge"></span>
-            </div>
-            <div class="woth-tabs">
-                <button type="button" data-daily="word" class="on" onclick="showDaily('word')"><span lang-val="ru">Слово</span><span lang-val="kz">Сөз</span></button>
-                <button type="button" data-daily="phrase" onclick="showDaily('phrase')"><span lang-val="ru">Фраза врача</span><span lang-val="kz">Дәрігер сөзі</span></button>
-                <button type="button" data-daily="rule" onclick="showDaily('rule')"><span lang-val="ru">Правило</span><span lang-val="kz">Ереже</span></button>
-            </div>
-            <div id="dailyWord">
-                <div class="woth-term-row">
-                    <div class="woth-term" id="wothTerm">Loading...</div>
-                    <button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button>
-                </div>
-                <div class="quiz-options" id="quizOptions"></div>
-            </div>
-            <div id="dailyDone" class="daily-done" hidden>
-                <div class="dd-title" id="doneTitle"></div>
-                <div class="dd-text" id="doneText"></div>
-                <ul id="doneList"></ul>
-                <div class="dd-next"><span lang-val="ru">Новые слова, фраза и правило завтра.</span><span lang-val="kz">Жаңа сөздер, сөйлем және ереже ертең.</span></div>
-                <a class="gh-link" href="/test/"><span lang-val="ru">Узнать, с чего мне начать →</span><span lang-val="kz">Неден бастайтынымды білу →</span></a>
-            </div>
-            <div id="dailyPhrase" class="daily-box" hidden>
-                <div class="daily-en"><span id="phraseEn"></span><button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button></div>
-                <div class="daily-tr" id="phraseTr"></div>
-                <div class="daily-note" id="phraseNote"></div>
-            </div>
-            <div id="dailyRule" class="daily-box" hidden>
-                <div class="daily-tr" id="ruleText"></div>
-                <div class="daily-bad" id="ruleBad"></div>
-                <div class="daily-good"><span id="ruleGood"></span><button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button></div>
-            </div>
-            <div class="quiz-footer-row">
-                <div class="quiz-feedback" id="quizFeedback"></div>
-                <button type="button" class="next-word-btn" id="practiceMoreBtn" onclick="nextWord()"><span lang-val="ru">Дальше →</span><span lang-val="kz">Әрі қарай →</span></button>
-            </div>
+        <!-- Конференции и новости медицины (видят все) -->
+        <div class="opp-pair">
+            <a class="opp-card" href="/opportunities/">
+                <b><span lang-val="ru">Возможности для врачей</span><span lang-val="kz">Дәрігерлерге арналған мүмкіндіктер</span></b>
+                <small><span lang-val="ru">Международные конференции: кому подходят, сколько стоят и до какого числа подать тезисы</span><span lang-val="kz">Халықаралық конференциялар: кімге сай келеді, қанша тұрады және тезисті қай күнге дейін жіберу керек</span></small>
+                <i><span lang-val="ru">Смотреть конференции →</span><span lang-val="kz">Конференцияларды көру →</span></i>
+            </a>
+            <a class="opp-card" href="/news/">
+                <b><span lang-val="ru">Новости медицины</span><span lang-val="kz">Медицина жаңалықтары</span></b>
+                <small><span lang-val="ru">Главное из мировых журналов раз в неделю: коротко и со ссылкой на первоисточник</span><span lang-val="kz">Әлемдік журналдардағы басты жаңалықтар аптасына бір рет: қысқаша, түпнұсқаға сілтемесімен</span></small>
+                <i><span lang-val="ru">Читать выпуск →</span><span lang-val="kz">Шығарылымды оқу →</span></i>
+            </a>
         </div>
 
         <!-- Компактная вкладка «Здравствуйте!»: текст об авторе + видеообзор -->
         <details class="intro-video-card" id="introVideoDetails">
             <summary>
-                <span lang-val="ru">Здравствуйте! Об авторе и видеообзор платформы</span>
-                <span lang-val="kz">Сәлеметсіз бе! Автор туралы және платформаға видео-шолу</span>
-                <span class="intro-pill">YouTube ⌄</span>
+                <span class="sub-only"><span lang-val="ru">Здравствуйте! Об авторе и видеообзор платформы</span><span lang-val="kz">Сәлеметсіз бе! Автор туралы және платформаға видео-шолу</span></span>
+                <span class="guest-only"><span lang-val="ru">Здравствуйте! Об авторе</span><span lang-val="kz">Сәлеметсіз бе! Автор туралы</span></span>
+                <span class="intro-pill"><span class="sub-only">YouTube </span>⌄</span>
             </summary>
 
             <!-- ==============================================================
@@ -1460,7 +1381,8 @@
             </div>
             <!-- ==================== КОНЕЦ БЛОКА О СЕБЕ ==================== -->
 
-            <div class="video-container">
+            <!-- У гостей и FREE этот же ролик открывается под фото на первом экране -->
+            <div class="video-container sub-only">
                 <iframe 
                     data-src="https://www.youtube.com/embed/_rQEPiwss0M" 
                     title="YouTube video player" 
@@ -1981,6 +1903,37 @@
             </div>
         </details>
 
+        <!-- «Вы знали?»: факт дня и три слова. Видят гости и FREE. Факты в assets/daily.js (DS_FACTS) -->
+        <div class="woth-card guest-only" id="wothSection">
+            <div class="woth-tabs">
+                <button type="button" data-daily="fact" class="on" onclick="showDaily('fact')"><span lang-val="ru">Вы знали?</span><span lang-val="kz">Білесіз бе?</span></button>
+                <button type="button" data-daily="word" onclick="showDaily('word')"><span lang-val="ru">Потренируйте слова</span><span lang-val="kz">Сөздерді жаттығу</span></button>
+            </div>
+            <div id="dailyFact" class="daily-box">
+                <div class="daily-en"><span id="factEn"></span><button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button></div>
+                <div class="daily-tr" id="factText"></div>
+            </div>
+            <div id="dailyWord" hidden>
+                <div class="woth-term-row">
+                    <div class="woth-term" id="wothTerm">Loading...</div>
+                    <button type="button" class="speak-word-btn" onclick="speakDaily()" aria-label="Прослушать">🔊</button>
+                </div>
+                <div class="quiz-options" id="quizOptions"></div>
+            </div>
+            <div id="dailyDone" class="daily-done" hidden>
+                <div class="dd-title" id="doneTitle"></div>
+                <div class="dd-text" id="doneText"></div>
+                <ul id="doneList"></ul>
+                <div class="dd-next"><span lang-val="ru">Новые слова и новый факт завтра.</span><span lang-val="kz">Жаңа сөздер мен жаңа дерек ертең.</span></div>
+                <a class="gh-link" href="/test/"><span lang-val="ru">Узнать, с чего мне начать →</span><span lang-val="kz">Неден бастайтынымды білу →</span></a>
+            </div>
+            <div class="quiz-footer-row">
+                <div class="quiz-feedback" id="quizFeedback"></div>
+                <span class="woth-streak" id="wothStreakBadge"></span>
+                <button type="button" class="next-word-btn" id="practiceMoreBtn" onclick="nextWord()"><span lang-val="ru">Дальше →</span><span lang-val="kz">Әрі қарай →</span></button>
+            </div>
+        </div>
+
         <a href="./tarifs/" class="tarifs-banner-card is-off">
             <div class="cat-head-left">
                 <div class="cat-icon-box" style="background: var(--kz-gold-soft); border-color: #FDE68A;"><svg class="ds-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a2.41 2.41 0 0 0 3.42 0l6.58-6.58a2.41 2.41 0 0 0 0-3.42Z"/><path d="M7 7h.01"/></svg></div>
@@ -2141,7 +2094,7 @@
         document.getElementById('lockClose').textContent = t.close;
         document.getElementById('lockModal').classList.add('open');
     }
-    // Отзывы учеников под «Попробуйте сами» — слова как написаны, сменяются раз в 7 секунд
+    // Отзывы учеников под кнопками первого экрана — слова как написаны, сменяются раз в 7 секунд
     const QUOTES = [
         'Маған курс қатты ұнады: 16 видео көріп, түсініп, зейінім ашылды. Рахмет сіздерге',
         'Благодаря курсам @doctors.speak понимание медицинского английского за 1 месяц обучения помогло мне обходиться без помощи переводчика',
@@ -2184,6 +2137,28 @@
             const el = document.getElementById(id);
             if (el) el.classList.remove('active');
         });
+    }
+
+    // «Попробуйте сами»: видео стоит открытым. Грузим, когда блок подошёл к экрану;
+    // у учеников с тарифом блок скрыт, и плеер не загружается
+    (function openTryVideo() {
+        const box = document.getElementById('guestTry');
+        if (!box) return;
+        const show = () => { if (!activeLesson8MediaKey) switchLesson8Media('video'); };
+        if (!('IntersectionObserver' in window)) { if (box.offsetParent !== null) show(); return; }
+        const io = new IntersectionObserver(es => {
+            if (!es.some(e => e.isIntersecting)) return;
+            io.disconnect(); show();
+        }, { rootMargin: '400px 0px' });
+        io.observe(box);
+    })();
+
+    // Ссылка «Видеообзор» под фото: открывает и закрывает плеер
+    function toggleHeroVideo() {
+        const box = document.getElementById('heroVideo'), open = box.hidden;
+        box.hidden = !open;
+        document.getElementById('heroVideoBtn').setAttribute('aria-expanded', open);
+        box.innerHTML = open ? '<iframe src="https://www.youtube.com/embed/_rQEPiwss0M?autoplay=1" title="Видеообзор платформы" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' : '';
     }
 
     const introDetails = document.getElementById('introVideoDetails');
@@ -2246,7 +2221,6 @@
         document.body.classList.remove('lang-kz', 'lang-ru');
         document.body.classList.add('lang-' + lang);
         if (typeof showTrialBanner === 'function') showTrialBanner();
-        if (typeof renderScene === 'function' && typeof sceneOk !== 'undefined') renderScene();
         document.getElementById('btn-kz').classList.toggle('active', lang === 'kz');
         document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
         localStorage.setItem('selected_lang', lang);
@@ -2479,34 +2453,6 @@
         }
     }
 
-    // ---------- Сценка с пациентом (первый экран для гостей) ----------
-    let sceneOk = null; // null — ещё не ответили
-    function renderScene() {
-        const res = document.getElementById('gsRes');
-        if (!res || sceneOk === null) return;
-        const kz = currentLang === 'kz';
-        res.innerHTML = (sceneOk
-            ? (kz ? '<b>Дұрыс, науқас сізді түсінді.</b>' : '<b>Верно, пациент вас понял.</b>')
-            : (kz ? '<b>Сұрақта does керек:</b> Where exactly does it hurt?' : '<b>В вопросе нужен does:</b> Where exactly does it hurt?'))
-            + (kz ? ' Тестте тағы 13 сұрақ бар: грамматика, науқас, мақала, баяндама.' : ' В тесте ещё 13 вопросов: грамматика, пациент, статьи, доклад.');
-        res.classList.add('show');
-    }
-    document.querySelectorAll('#heroScene .gs-opt').forEach(btn => btn.addEventListener('click', () => {
-        if (sceneOk !== null) return;
-        sceneOk = btn.dataset.ok === '1';
-        document.querySelectorAll('#heroScene .gs-opt').forEach(b => {
-            b.disabled = true;
-            if (b.dataset.ok === '1') b.classList.add('ok');
-            else if (b === btn) b.classList.add('no');
-        });
-        document.getElementById('heroScene').classList.add('done');
-        document.getElementById('gsPatient').textContent = 'Right here, in the middle.';
-        document.getElementById('gsPatientTr').innerHTML = '<span lang-val="ru">Вот здесь, посередине</span><span lang-val="kz">Дәл осы жер, ортасы</span>';
-        renderScene();
-        // в журнал: видно, сколько гостей ответили пациенту
-        try { window.dsTrack.answer('Главная: пациент', sceneOk, btn.textContent, 'Where exactly does it hurt?'); } catch (e) {}
-    }));
-
     // ---------- Пробный период ----------
     let trialInfo = null; // { started, until, active, paidAfter } или null — заполняет verifyUserAccess
 
@@ -2555,7 +2501,7 @@
     }, 30000);
 </script>
 
-<script src="/assets/daily.js?v=1"></script>
+<script src="/assets/daily.js?v=2"></script>
 <script>
 const words = [
         { en: "Heart", kz: "Жүрек", ru: "Сердце", cat: "anatomy" },
@@ -2607,12 +2553,12 @@ const words = [
         { en: "Subsequent", kz: "Кейінгі", ru: "Последующий", cat: "academic" }
     ];
 
-    // ===== «Слово дня»: три слова, одна фраза и одно правило в день, потом итог =====
-    const PHRASES = window.DS_PHRASES || [], RULES = window.DS_RULES || [];
+    // ===== «Вы знали?»: один факт и три слова в день, потом итог =====
+    const FACTS = window.DS_FACTS || [];
     const WORDS_A_DAY = 3;
     // номер дня по времени Казахстана: в полночь задание меняется
     const today = () => Math.floor((Date.now() + 5 * 3600000) / 86400000);
-    let dailyTab = 'word', currentWordIndex = -1;
+    let dailyTab = 'fact', currentWordIndex = -1;
 
     // day — какой день проходим, ans — ответы (1/0), last — последний пройденный день, streak — дней подряд
     function loadDaily() {
@@ -2627,10 +2573,9 @@ const words = [
 
     function renderDaily() {
         if (daily.day !== today()) daily = loadDaily();
-        const kz = currentLang === 'kz', p = PHRASES[daily.day % PHRASES.length], r = RULES[daily.day % RULES.length];
+        const kz = currentLang === 'kz', f = FACTS[daily.day % FACTS.length];
         const put = (id, text) => { document.getElementById(id).textContent = text; };
-        if (p) { put('phraseEn', p.en); put('phraseTr', kz ? p.kz : p.ru); put('phraseNote', kz ? p.nkz : p.nru); }
-        if (r) { put('ruleText', kz ? r.kz : r.ru); put('ruleBad', r.bad); put('ruleGood', r.good); }
+        if (f) { put('factEn', f.en); put('factText', kz ? f.kz : f.ru); }
         // дни подряд: счёт жив, если вчерашнее или сегодняшнее задание пройдено
         const streak = daily.last >= daily.day - 1 ? daily.streak || 0 : 0;
         const badge = document.getElementById('wothStreakBadge');
@@ -2706,8 +2651,7 @@ const words = [
         document.querySelectorAll('[data-daily]').forEach(b => b.classList.toggle('on', b.dataset.daily === tab));
         document.getElementById('dailyWord').hidden = tab !== 'word' || done;
         document.getElementById('dailyDone').hidden = tab !== 'word' || !done;
-        document.getElementById('dailyPhrase').hidden = tab !== 'phrase';
-        document.getElementById('dailyRule').hidden = tab !== 'rule';
+        document.getElementById('dailyFact').hidden = tab !== 'fact';
         document.getElementById('quizFeedback').parentElement.style.display = tab === 'word' && !done ? '' : 'none';
         document.getElementById('practiceMoreBtn').style.display = answered ? 'inline-block' : 'none';
     }
@@ -2725,7 +2669,7 @@ const words = [
 
     function speakDaily() {
         if (!('speechSynthesis' in window)) return;
-        const text = document.getElementById(dailyTab === 'phrase' ? 'phraseEn' : dailyTab === 'rule' ? 'ruleGood' : 'wothTerm').textContent;
+        const text = document.getElementById(dailyTab === 'fact' ? 'factEn' : 'wothTerm').textContent;
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
