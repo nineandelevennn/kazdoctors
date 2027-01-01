@@ -36,8 +36,6 @@
 
     /* карточка */
     .card { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 18px 16px; margin: 0 0 14px; overflow-wrap: anywhere; }
-    .spec { font-size: 13px; font-weight: 700; color: var(--sky-900); }
-    .card h2 { font-size: 18px; line-height: 1.3; margin: 4px 0 6px; color: var(--ink); }
     .meta { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 0 0 12px; }
     .dl { border-radius: 12px; padding: 11px 13px; margin: 0 0 12px; background: var(--sky-50); font-size: 14px; line-height: 1.45; }
     .dl b { display: block; font-size: 16px; }
@@ -64,6 +62,18 @@
     .state .btn { margin-top: 14px; }
     .warn { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 4px 2px 0; }
     @media (prefers-reduced-motion: reduce) { .btn.ask svg { transition: none; } }
+    /* свёрнутая карточка: специальность, название, дата; остальное по нажатию */
+    .card { padding: 0; }
+    .head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 15px 16px; border: 0; border-radius: 17px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+    .head .in { flex: 1; min-width: 0; }
+    .head .who { display: block; font-size: 13px; font-weight: 700; color: var(--sky-900); }
+    .head .name { display: block; font-size: 16px; font-weight: 700; line-height: 1.35; margin: 3px 0 4px; }
+    .head .when { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+    .head svg { width: 22px; height: 22px; flex: none; color: var(--sky-900); transition: transform .2s ease; }
+    .head[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .body { padding: 2px 16px 18px; }
+    .body[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .head svg { transition: none; } }
   </style>
   <script src="/assets/track.js?v=2" defer></script>
   <script src="/assets/site.js?v=3" defer></script>
@@ -133,6 +143,7 @@ var T = {
       var one = d === 1 && h !== 11, few = d >= 2 && d <= 4 && (h < 12 || h > 14);
       return (one ? "Остался " : "Осталось ") + n + (one ? " день" : few ? " дня" : " дней");
     },
+    short: function (n) { return "Тезисы: " + this.left(n).toLowerCase(); }, shortClosed: "Приём тезисов закрыт",
     fit: "Подойдёт вам, если", price: "Участие", grant: "Грант", yes: "Есть", no: "Нет",
     ask: "Подхожу ли я?", site: "Официальный сайт", checked: "Проверено",
     wa: "Помочь с английским в тезисах",
@@ -157,6 +168,7 @@ var T = {
     night: function (a, b) { return a + "-нан " + b + "-на қараған түні"; }, kzTime: "Қазақстан уақытымен",
     closed: "Тезис қабылдау аяқталды, тыңдаушы ретінде қатысуға болады",
     dlUnknown: "Тезис жіберу мерзімі", left: function (n) { return n < 1 ? "Бір тәуліктен аз уақыт қалды" : n + " күн қалды"; },
+    short: function (n) { return "Тезис: " + this.left(n).toLowerCase(); }, shortClosed: "Тезис қабылдау аяқталды",
     fit: "Сізге сай келеді, егер", price: "Қатысу ақысы", grant: "Грант", yes: "Бар", no: "Жоқ",
     ask: "Маған сай келе ме?", site: "Ресми сайт", checked: "Тексерілген күні:",
     wa: "Тезистің ағылшыншасына көмектесу",
@@ -169,7 +181,7 @@ var T = {
 var FIELDS = ["abstract_fee", "participation_fee", "grant_info", "english_info", "experience_info", "publications_info", "case_report_info", "online_info"];
 
 var $ = function (id) { return document.getElementById(id); };
-var rows = null, failed = false, spec = "", onlyOnline = false, open = {};
+var rows = null, failed = false, spec = "", onlyOnline = false, open = {}, shown = {};
 
 function L() {
   try { return (localStorage.getItem("doctors_speak_lang") || localStorage.getItem("selected_lang")) === "kz" ? "kz" : "ru"; }
@@ -224,6 +236,21 @@ function deadlineHtml(r) {
 }
 
 /* ---- карточки ---- */
+/* Верх карточки: по умолчанию видно только его */
+function head(slug, tag, who, name, when) {
+  var on = !!shown[slug];
+  return "<" + tag + ' style="margin:0"><button type="button" class="head" data-card="' + esc(slug) + '" aria-expanded="' + on + '" aria-controls="b-' + esc(slug) + '">' +
+    '<span class="in"><span class="who">' + who + '</span><span class="name">' + name + '</span><span class="when">' + when + "</span></span>" +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></' + tag + ">" +
+    '<div class="body" id="b-' + esc(slug) + '"' + (on ? "" : " hidden") + ">";
+}
+// коротко про дедлайн для свёрнутой карточки
+function deadlineShort(r) {
+  var st = deadlineState(r);
+  if (st === "unknown") return "";
+  if (st === "closed") return T[lang].shortClosed;
+  return T[lang].short(Math.floor((new Date(r.abstract_deadline).getTime() - Date.now()) / DAY));
+}
 function card(r) {
   var t = T[lang], isOpen = !!open[r.slug];
   var place = [f(r, "city"), f(r, "country")].filter(Boolean).join(", ");
@@ -233,9 +260,9 @@ function card(r) {
   var url = /^https:\/\//.test(r.official_url || "") ? r.official_url : "";
   var grant = r.grant_available === true ? t.yes : r.grant_available === false ? t.no : "";
   return '<article class="card">' +
-    '<div class="spec">' + esc(sp ? sp[lang === "kz" ? 2 : 1] : r.specialty) + "</div>" +
-    "<h2>" + esc(r.title) + "</h2>" +
-    '<p class="meta">' + range(r.starts_on, r.ends_on) + (place ? "<br>" + esc(place) : "") + "</p>" +
+    head(r.slug, "h2", esc(sp ? sp[lang === "kz" ? 2 : 1] : r.specialty), esc(r.title),
+      [range(r.starts_on, r.ends_on), deadlineShort(r)].filter(Boolean).join("<br>")) +
+    (place ? '<p class="meta">' + esc(place) + "</p>" : "") +
     deadlineHtml(r) +
     (fit ? '<p class="fit"><b>' + t.fit + "</b> " + esc(fit) + "</p>" : "") +
     '<dl class="facts"><dt>' + t.price + "</dt><dd>" + val(f(r, "price_from")) + "</dd><dt>" + t.grant + "</dt><dd>" + val(grant) + "</dd></dl>" +
@@ -247,7 +274,7 @@ function card(r) {
       (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + t.site + " ↗</a>" : "") +
       (r.checked_on ? "<span>" + t.checked + " " + day(ymd(r.checked_on), true) + "</span>" : "") + "</div>" +
     '<a class="btn wa" data-wa="' + esc(r.title) + '" href="' + WA + encodeURIComponent(t.waMsg(r.title)) + '" target="_blank" rel="noopener noreferrer">' + t.wa + "</a>" +
-  "</article>";
+  "</div></article>";
 }
 function state(text, btn, id) {
   return '<div class="state">' + text + (btn ? '<button type="button" class="btn ask" id="' + id + '">' + btn + "</button>" : "") + "</div>";
@@ -304,7 +331,7 @@ function load() {
 }
 
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-l],[data-s],[data-ask],[data-wa],#retry,#reset");
+  var b = e.target.closest("[data-l],[data-s],[data-card],[data-ask],[data-wa],#retry,#reset");
   if (!b) return;
   if (b.id === "retry") return load();
   if (b.id === "reset") { spec = ""; onlyOnline = false; return render(); }
@@ -317,6 +344,13 @@ document.addEventListener("click", function (e) {
   if (b.hasAttribute("data-s")) {
     spec = b.getAttribute("data-s"); render();
     var again = document.querySelector('[data-s="' + spec + '"]'); if (again) again.focus();
+    return;
+  }
+  if (b.hasAttribute("data-card")) {
+    var c = b.getAttribute("data-card"), show = !shown[c];
+    shown[c] = show;
+    b.setAttribute("aria-expanded", show);
+    $("b-" + c).hidden = !show;
     return;
   }
   if (b.hasAttribute("data-ask")) {
