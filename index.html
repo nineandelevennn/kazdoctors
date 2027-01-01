@@ -1142,6 +1142,103 @@
         .gh-plan b { display: block; font-size: .74rem; font-weight: 900; color: var(--sky-900, #0B4F8A); }
         .gh-plan strong { display: block; font-size: .95rem; font-weight: 900; margin-top: 2px; }
         .gh-plan small { font-size: .62rem; font-weight: 700; color: var(--ink-3, #5A6B80); }
+
+        /* ==========================================================================
+           СПОКОЙНЫЙ ВИД: без рамок, теней и «блоков в блоке».
+           Разделы отделяет тонкая линия, сплошные кнопки только у главных действий.
+           ========================================================================== */
+        body { background: #fff; }
+        main { gap: 0; }
+        .gh-hero, .gh-card, .woth-card, .opp-card, .free-lesson-hub, details.intro-video-card,
+        details.category-group, details.category-group[open], .module-row, .module-row:hover, #dsToday .dsp-card {
+            background: none; border: 0; border-radius: 0; box-shadow: none;
+        }
+        .gh-hero { padding: 12px 0 24px; }
+        .gh-card, .woth-card { padding: 24px 0; border-top: 1px solid var(--line); }
+        .gh-card h3 { font-size: 1.3rem; }
+        #guestReviews h3 { margin-bottom: 12px; }
+        /* отзывы: голубая полоса во всю ширину экрана */
+        #guestReviews { background: var(--sky-50); border-top: 0; padding: 30px 0; box-shadow: 0 0 0 100vmax var(--sky-50); clip-path: inset(0 -100vmax); }
+        #guestReviews .gh-reviews img { border: 0; }
+        #guestReviews + .gh-card { border-top: 0; }
+        #dsToday .dsp-card { padding: 4px 0 22px; margin: 0; }
+        .trial-banner { margin-bottom: 14px; }
+
+        /* урок и тренажёр в «Попробуйте сами» */
+        .free-lesson-hub { padding: 0; }
+        .flh-action-link.notes, .flh-action-link.trainer, .flh-action-link.notes:hover, .flh-action-link.trainer:hover { background: none; border: 0; color: var(--sky-900); min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+        .flh-action-link > span:first-child { display: none; }
+        .gh-try-more { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; margin-top: 10px; padding: 16px 0 0; gap: 14px; }
+
+        /* конференции и новости */
+        .opp-pair { gap: 0; border-top: 1px solid var(--line); }
+        .opp-card { padding: 20px 0; }
+        .opp-card + .opp-card { border-top: 1px solid var(--line); }
+        @media (min-width: 560px) {
+            .opp-card:first-child { padding-right: 20px; }
+            .opp-card + .opp-card { border-top: 0; border-left: 1px solid var(--line); padding-left: 20px; }
+        }
+
+        /* об авторе, разделы платформы, список материалов */
+        details.intro-video-card { border-top: 1px solid var(--line); padding: 16px 0; }
+        .intro-about-box { background: none; border: 0; padding: 10px 0; }
+        .intro-pill { background: none; border: 0; padding: 0; }
+        .section-caption { margin: 0; padding: 24px 0 8px; border-top: 1px solid var(--line); font-size: 1.3rem; font-weight: 900; color: var(--ink); text-transform: none; letter-spacing: 0; }
+        details.category-group, details.category-group[open] { border-top: 1px solid var(--line); overflow: visible; }
+        summary.category-header, summary.category-header:hover, details.category-group[open] > summary.category-header { background: none; border: 0; padding: 14px 0; }
+        .cat-icon-box, .mod-mini-icon, .free-row .mod-mini-icon, .unlocked-row .mod-mini-icon { width: 26px; height: 30px; background: none !important; border: 0; border-radius: 0; }
+        .chevron-box, details.category-group[open] .chevron-box { background: none; border: 0; }
+        details.category-group[open] .chevron-icon { fill: var(--ink-2); }
+        .category-body { background: none; gap: 0; padding: 0 0 14px 38px; }
+        .module-row { padding: 11px 0; }
+        .module-row.standalone-card { padding: 14px 0; border-top: 1px solid var(--line); }
+        .badge-pill, .badge-pill.free-pill, .badge-pill.blue-pill { background: none; border: 0; padding: 0; font-size: .72rem; }
+        .badge-pill.free-pill { color: var(--sky-900); }
+        @media (hover: hover) { .module-row:hover .mod-title, summary.category-header:hover h2, .opp-card:hover b { color: var(--sky-900); } }
+
+        /* тарифы строками */
+        .gh-plans { grid-template-columns: 1fr; gap: 0; margin-bottom: 16px; }
+        .gh-plan, .gh-plan.top { display: grid !important; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; padding: 11px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+        .gh-plan:first-child { border-top: 0; }
+        .gh-plan b { font-size: .84rem; }
+        .gh-plan strong { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+        .gh-plan small { font-size: .74rem; }
+        #guestPlans .gh-btn.blue { background: none; color: var(--sky-900); text-decoration: underline; text-underline-offset: 3px; }
+
+        /* «Вы знали?»: вкладки подчёркиванием */
+        .woth-tabs { display: flex; gap: 20px; }
+        .woth-tabs button, .woth-tabs button.on { min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; font-size: .88rem; }
+        .woth-tabs button.on { color: var(--sky-900); border-bottom-color: var(--sky-900); }
+
+        /* шапка: крупные названия разделов, на телефоне два в ряд */
+        header { padding-bottom: 10px; }
+        #authArea { margin-top: 8px; }
+        .head-road p { font-size: .9rem; }
+        .head-road .road { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .head-road .road button { justify-content: center; min-height: 46px; padding: 8px 4px; font-size: 1rem; }
+        .gh-under { flex-wrap: wrap; gap: 0 14px; margin-bottom: 10px; }
+        .gh-under button { white-space: normal; text-align: left; }
+        @media (min-width: 600px) { .head-road .road { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+        /* компьютер: две колонки, фото слева, текст справа */
+        @media (min-width: 900px) {
+            main { max-width: 960px; }
+            .header-top-bar, .head-road, #authArea { max-width: 932px; }
+            .head-road .road button { min-height: 52px; font-size: 1.1rem; }
+            body.is-guest .gh-hero, body.no-sub .gh-hero { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 40px; }
+            .gh-photo { grid-column: 1; grid-row: 1 / 5; align-self: start; }
+            .gh-under { grid-column: 1; grid-row: 5; align-self: start; margin: 0; }
+            .gh-video { grid-column: 1 / -1; grid-row: 6; margin: 12px 0 0; }
+            .gh-hero h2 { grid-column: 2; grid-row: 1; font-size: 1.75rem; line-height: 1.25; }
+            .gh-hero .gh-lead { grid-column: 2; grid-row: 2; font-size: .95rem; }
+            .gh-hero .gh-btns { grid-column: 2; grid-row: 3; }
+            .gh-hero .gh-quote { grid-column: 2; grid-row: 4; }
+            .gh-hero > .gh-link { grid-column: 2; grid-row: 5; }
+            body.is-guest .gh-card, body.no-sub .gh-card { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 40px; grid-template-rows: auto auto 1fr; }
+            .gh-card > * { grid-column: 2; }
+            .gh-card > h3, .gh-card > .gh-sub { grid-column: 1; }
+            .gh-card > .free-lesson-hub, .gh-card > .gh-plans, .gh-card > .gh-reviews { grid-row: 1 / 4; }
+        }
     </style>
 
     <script>
@@ -1186,10 +1283,10 @@
         <div class="head-road guest-only">
             <p><span lang-val="ru">Разделы</span><span lang-val="kz">Бөлімдер</span></p>
             <nav class="road" id="siteRoad" aria-label="Разделы">
-            <button type="button" onclick="openRoad(0)"><i>1</i><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
-            <button type="button" onclick="openRoad(1)"><i>2</i><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
-            <button type="button" onclick="openRoad(2)"><i>3</i><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
-            <button type="button" onclick="openRoad(3)"><i>4</i><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
+            <button type="button" onclick="openRoad(0)"><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
+            <button type="button" onclick="openRoad(1)"><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
+            <button type="button" onclick="openRoad(2)"><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
+            <button type="button" onclick="openRoad(3)"><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
         </nav>
         </div>
 
@@ -1232,7 +1329,7 @@
         <section class="gh-hero guest-only" id="guestHero">
             <img class="gh-photo" src="/assets/hero-doctor.jpg" width="1125" height="715" alt="Алихан, врач и автор @doctors.speak" fetchpriority="high">
             <div class="gh-under">
-                <button type="button" id="heroVideoBtn" aria-expanded="false" aria-controls="heroVideo" onclick="toggleHeroVideo()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span lang-val="ru">Видеообзор</span><span lang-val="kz">Видео-шолу</span></button>
+                <button type="button" id="heroVideoBtn" aria-expanded="false" aria-controls="heroVideo" onclick="toggleHeroVideo()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span lang-val="ru">Видеообзор платформы и об авторе</span><span lang-val="kz">Платформаға видео-шолу және автор туралы</span></button>
                 <span><span lang-val="ru">350+ врачей училось с нами</span><span lang-val="kz">Бізбен 350+ дәрігер оқыды</span></span>
             </div>
             <div class="gh-video" id="heroVideo" hidden></div>
@@ -1258,7 +1355,7 @@
                         <div class="flh-title-group">
                             <div class="mod-mini-icon" style="background: var(--teal-soft); border-color: var(--teal-border);"><svg class="ds-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg></div>
                             <div>
-                                <div class="flh-title">Пробный урок (8-ой урок видеокурса): когда где-то что-то "есть"</div>
+                                <div class="flh-title">Пробный урок: когда где-то что-то "есть"</div>
                             </div>
                         </div>
                         <span class="badge-pill free-pill">Free</span>
@@ -1278,7 +1375,7 @@
 
                     <div class="flh-player-wrap" id="l8PlayerWrap">
                         <div class="flh-player-bar">
-                            <span id="l8NowPlayingLabel">Видеоурок 8</span>
+                            <span id="l8NowPlayingLabel">Видеоурок</span>
                             <button type="button" class="flh-close-video" onclick="closeLesson8Media()">
                                 <span lang-val="ru">Свернуть плеер ✕</span>
                                 <span lang-val="kz">Плеерді жабу ✕</span>
@@ -1861,7 +1958,8 @@
                     <div class="mod-left">
                         <div class="mod-mini-icon"><svg class="ds-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg></div>
                         <div class="mod-info">
-                            <div class="mod-title">Lesson 08: There is / There are</div>
+                            <div class="mod-title" lang-val="ru">Пробный урок: There is / There are</div>
+                            <div class="mod-title" lang-val="kz">Сынақ сабағы: There is / There are</div>
                             <div class="mod-desc" lang-val="ru">Видеоурок, аудиоурок, конспект и тренажёр</div>
                             <div class="mod-desc" lang-val="kz">Видеосабақ, аудиосабақ, конспект және тренажер</div>
                         </div>
@@ -1991,18 +2089,18 @@
     const LESSON8_MEDIA = {
         video: {
             url: "https://player.vimeo.com/video/1240396124?badge=0&autopause=0&player_id=0&app_id=58479",
-            labelRu: "Видеоурок 8: There is / There are",
-            labelKz: "🎬 8-видеосабақ: There is / There are"
+            labelRu: "Видеоурок: There is / There are",
+            labelKz: "Видеосабақ: There is / There are"
         },
         ru: {
             url: "https://player.vimeo.com/video/1246734510",
-            labelRu: "Listening — Урок 8",
-            labelKz: "Listening — 8-сабақ"
+            labelRu: "Listening",
+            labelKz: "Listening"
         },
         kz: {
             url: "https://player.vimeo.com/video/1256828634",
-            labelRu: "Listening (қазақша) — Урок 8",
-            labelKz: "Listening (қазақша) — 8-сабақ"
+            labelRu: "Listening (қазақша)",
+            labelKz: "Listening (қазақша)"
         }
     };
 
@@ -2668,6 +2766,6 @@ const words = [
     setLanguage(currentLang);
 </script>
 
-    <script src="/assets/newyear.js?v=1"></script>
+    <script src="/assets/newyear.js?v=2"></script>
 </body>
 </html>
