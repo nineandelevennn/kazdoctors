@@ -100,25 +100,12 @@
             gap: 8px;
         }
 
-        .brand-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            color: var(--subtle);
-            font-weight: 700;
-            font-size: 0.74rem;
-            letter-spacing: 0.3px;
-            padding: 5px 13px;
-            border-radius: 20px;
-            text-decoration: none;
-            transition: background 0.2s ease;
-        }
-
-        .brand-badge:hover {
-            background: rgba(255, 255, 255, 0.22);
-        }
+        .head-name { text-align: left; min-width: 0; }
+        .head-name h1 { margin: 0; }
+        .head-name .subtitle { margin-top: 2px; text-transform: none; letter-spacing: 0; font-size: 0.8rem; font-weight: 600; color: #fff; }
+        .top-right-controls { flex: none; }
+        .head-road { max-width: 540px; margin: 0 auto; text-align: left; }
+        .head-road p { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: #fff; }
 
         .lang-switch {
             display: inline-flex;
@@ -231,11 +218,9 @@
             transition: all 0.15s ease;
         }
 
-        .auth-btn.register-btn {
-            background: rgba(255, 255, 255, 0.16);
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.45);
-        }
+        /* Вход и регистрация: обычные ссылки */
+        .guest-auth-links { gap: 22px; }
+        .guest-auth-links .auth-btn { min-height: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: #fff; font-size: 0.86rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
         #userArea { display: none; }
 
@@ -1129,7 +1114,7 @@
         .gh-btn.sun { background: var(--sun-500, #FEC50C); color: var(--ink, #13243A); }
         .gh-btn.blue { background: var(--sky-700, #0070BF); color: #fff; }
         .gh-btn.line { background: #fff; border: 1.5px solid var(--sky-500); color: var(--sky-900); }
-        /* Врач на первом экране и дорожная карта под текстом */
+        /* Фото на первом экране, разделы в шапке */
         .gh-photo { display: block; width: 100%; height: auto; border-radius: 16px; background: #b9ab98; }
         .gh-under { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: var(--ink-2, #33475E); }
         .gh-under button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -3px; padding: 0 6px 0 0; border: 0; background: none; font: inherit; color: var(--sky-900); cursor: pointer; white-space: nowrap; }
@@ -1138,8 +1123,7 @@
         .gh-video { margin: 0 0 14px; }
         .gh-video[hidden] { display: none; }
         .gh-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; background: #000; }
-        .gh-hero .road { margin: 0 0 14px; }
-        .gh-hero .road button { min-height: 52px; padding: 6px 0; gap: 3px; font-size: .67rem; border-radius: 12px; }
+        .head-road .road button { min-height: 52px; padding: 6px 0; gap: 3px; font-size: .67rem; border: 0; border-radius: 12px; }
         .gh-btn small { display: block; font-size: .7rem; font-weight: 700; opacity: .8; }
         .gh-card { background: #fff; border: 1px solid var(--border-color, #E2E8F0); border-radius: 20px; padding: 16px 14px; }
         .gh-card h3 { font-size: .95rem; font-weight: 900; color: var(--ink, #13243A); margin: 0 0 4px; }
@@ -1185,7 +1169,10 @@
     <!-- 1. ШАПКА САЙТА -->
     <header>
         <div class="header-top-bar">
-            <a href="https://instagram.com/doctors.speak" target="_blank" rel="noopener noreferrer" class="brand-badge">@doctors.speak</a>
+            <div class="head-name">
+                <h1>MEDICAL ENGLISH</h1>
+                <p class="subtitle"><span lang-val="ru">Английский для медиков</span><span lang-val="kz">Медиктерге арналған ағылшын тілі</span></p>
+            </div>
 
             <div class="top-right-controls">
                 <div class="lang-switch">
@@ -1195,9 +1182,16 @@
             </div>
         </div>
 
-        <h1>MEDICAL ENGLISH</h1>
-        <p class="subtitle" lang-val="ru">Английский для врачей и резидентов</p>
-        <p class="subtitle" lang-val="kz">Дәрігерлер мен резиденттерге арналған ағылшын сабақтары</p>
+        <!-- Разделы: нажатие раскрывает раздел ниже. Видят гости и FREE -->
+        <div class="head-road guest-only">
+            <p><span lang-val="ru">Разделы</span><span lang-val="kz">Бөлімдер</span></p>
+            <nav class="road" id="siteRoad" aria-label="Разделы">
+            <button type="button" onclick="openRoad(0)"><i>1</i><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
+            <button type="button" onclick="openRoad(1)"><i>2</i><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
+            <button type="button" onclick="openRoad(2)"><i>3</i><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
+            <button type="button" onclick="openRoad(3)"><i>4</i><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
+        </nav>
+        </div>
 
         <div id="authArea">
             <div id="guestActions">
@@ -1245,14 +1239,6 @@
             <h2><span lang-val="ru">Научитесь вести приём, читать статьи и&nbsp;выступать с&nbsp;докладами на&nbsp;английском</span><span lang-val="kz">Ағылшынша науқас қабылдауды, мақала оқуды және баяндама жасауды үйреніңіз</span></h2>
             <p class="gh-lead" lang-val="ru">Видеоуроки, конспекты и&nbsp;тренажёры для врачей. 10–15&nbsp;минут в&nbsp;день с&nbsp;телефона. Можно с&nbsp;нуля.</p>
             <p class="gh-lead" lang-val="kz">Дәрігерлерге арналған видеосабақтар, конспектілер мен тренажерлер. Күніне 10–15&nbsp;минут, телефоннан. Нөлден бастауға болады.</p>
-
-            <!-- Дорожная карта: нажатие раскрывает раздел ниже -->
-            <nav class="road" id="siteRoad" aria-label="Карта сайта">
-                <button type="button" onclick="openRoad(0)"><i>1</i><span lang-val="ru">Английский</span><span lang-val="kz">Ағылшын</span></button>
-                <button type="button" onclick="openRoad(1)"><i>2</i><span lang-val="ru">Приём</span><span lang-val="kz">Қабылдау</span></button>
-                <button type="button" onclick="openRoad(2)"><i>3</i><span lang-val="ru">Статьи</span><span lang-val="kz">Мақала</span></button>
-                <button type="button" onclick="openRoad(3)"><i>4</i><span lang-val="ru">Доклады</span><span lang-val="kz">Баяндама</span></button>
-            </nav>
 
             <div class="gh-btns">
                 <a class="gh-btn sun" id="heroTestBtn" href="/test/"><span lang-val="ru">Узнать, с чего мне начать</span><span lang-val="kz">Неден бастайтынымды білу</span><small><span lang-val="ru">тест на 5 минут, без регистрации</span><span lang-val="kz">5 минуттық тест, тіркелусіз</span></small></a>
@@ -1347,11 +1333,12 @@
         </div>
 
         <!-- Компактная вкладка «Здравствуйте!»: текст об авторе + видеообзор -->
-        <details class="intro-video-card" id="introVideoDetails">
+        <!-- Вкладку видят ученики с тарифом; у гостей и FREE текст и ролик открываются под фото -->
+        <details class="intro-video-card sub-only" id="introVideoDetails">
             <summary>
-                <span class="sub-only"><span lang-val="ru">Здравствуйте! Об авторе и видеообзор платформы</span><span lang-val="kz">Сәлеметсіз бе! Автор туралы және платформаға видео-шолу</span></span>
-                <span class="guest-only"><span lang-val="ru">Здравствуйте! Об авторе</span><span lang-val="kz">Сәлеметсіз бе! Автор туралы</span></span>
-                <span class="intro-pill"><span class="sub-only">YouTube </span>⌄</span>
+                <span lang-val="ru">Здравствуйте! Об авторе и видеообзор платформы</span>
+                <span lang-val="kz">Сәлеметсіз бе! Автор туралы және платформаға видео-шолу</span>
+                <span class="intro-pill">YouTube ⌄</span>
             </summary>
 
             <!-- ==============================================================
@@ -1381,8 +1368,7 @@
             </div>
             <!-- ==================== КОНЕЦ БЛОКА О СЕБЕ ==================== -->
 
-            <!-- У гостей и FREE этот же ролик открывается под фото на первом экране -->
-            <div class="video-container sub-only">
+            <div class="video-container">
                 <iframe 
                     data-src="https://www.youtube.com/embed/_rQEPiwss0M" 
                     title="YouTube video player" 
@@ -2153,12 +2139,14 @@
         io.observe(box);
     })();
 
-    // Ссылка «Видеообзор» под фото: открывает и закрывает плеер
+    // Ссылка «Видеообзор» под фото: открывает и закрывает ролик с текстом об авторе
     function toggleHeroVideo() {
         const box = document.getElementById('heroVideo'), open = box.hidden;
         box.hidden = !open;
         document.getElementById('heroVideoBtn').setAttribute('aria-expanded', open);
         box.innerHTML = open ? '<iframe src="https://www.youtube.com/embed/_rQEPiwss0M?autoplay=1" title="Видеообзор платформы" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' : '';
+        // под роликом тот же текст «Об авторе», что у учеников во вкладке
+        if (open) box.appendChild(document.querySelector('#introVideoDetails .intro-about-box').cloneNode(true));
     }
 
     const introDetails = document.getElementById('introVideoDetails');
