@@ -28,9 +28,7 @@
 
     .issue { font-size: 18px; line-height: 1.3; margin: 0 2px 14px; color: var(--ink); }
     .card { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 18px 16px; margin: 0 0 14px; overflow-wrap: break-word; }
-    .kind { font-size: 13px; line-height: 1.45; color: var(--ink-3); margin: 0; }
-    .kind b { color: var(--sky-900); }
-    .card h3 { font-size: 18px; line-height: 1.35; margin: 5px 0 9px; color: var(--ink); }
+    .kind { font-size: 13px; line-height: 1.45; color: var(--ink-3); margin: 0 0 6px; }
     .txt { font-size: 15px; line-height: 1.55; margin: 0 0 12px; color: var(--ink-2); }
     .prac { font-size: 15px; line-height: 1.5; margin: 0 0 14px; padding: 12px 13px; border-radius: 12px; background: var(--sky-50); }
     .prac b { display: block; margin: 0 0 3px; }
@@ -55,6 +53,18 @@
     .arch h2 { font-size: 16px; margin: 0 0 4px; }
     .arch a { display: block; padding: 11px 0; color: var(--sky-900); font-weight: 600; text-underline-offset: 3px; }
     .warn { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 4px 2px 0; }
+    /* свёрнутая карточка: специальность, название, дата; остальное по нажатию */
+    .card { padding: 0; }
+    .head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 15px 16px; border: 0; border-radius: 17px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+    .head .in { flex: 1; min-width: 0; }
+    .head .who { display: block; font-size: 13px; font-weight: 700; color: var(--sky-900); }
+    .head .name { display: block; font-size: 16px; font-weight: 700; line-height: 1.35; margin: 3px 0 4px; }
+    .head .when { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+    .head svg { width: 22px; height: 22px; flex: none; color: var(--sky-900); transition: transform .2s ease; }
+    .head[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .body { padding: 2px 16px 18px; }
+    .body[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .head svg { transition: none; } }
   </style>
   <script src="/assets/track.js?v=2" defer></script>
   <script src="/assets/site.js?v=4" defer></script>
@@ -136,7 +146,7 @@ var T = {
 };
 
 var $ = function (id) { return document.getElementById(id); };
-var issues = null, rows = null, current = "", failed = false, open = {}, req = 0;
+var issues = null, rows = null, current = "", failed = false, open = {}, shown = {}, req = 0;
 
 function L() {
   try { return (localStorage.getItem("doctors_speak_lang") || localStorage.getItem("selected_lang")) === "kz" ? "kz" : "ru"; }
@@ -158,6 +168,14 @@ function range(a, b) {
   return day(a, a.y !== b.y || lang === "kz") + " – " + day(b, a.y !== b.y || lang !== "kz");
 }
 
+/* Верх карточки: по умолчанию видно только его */
+function head(slug, tag, who, name, when) {
+  var on = !!shown[slug];
+  return "<" + tag + ' style="margin:0"><button type="button" class="head" data-card="' + esc(slug) + '" aria-expanded="' + on + '" aria-controls="b-' + esc(slug) + '">' +
+    '<span class="in"><span class="who">' + who + '</span><span class="name">' + name + '</span><span class="when">' + when + "</span></span>" +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></' + tag + ">" +
+    '<div class="body" id="b-' + esc(slug) + '"' + (on ? "" : " hidden") + ">";
+}
 function card(r) {
   var t = T[lang], sp = SPECS[r.specialty];
   var url = /^https:\/\//.test(r.source_url || "") ? r.source_url : "";
@@ -168,15 +186,15 @@ function card(r) {
       '<small lang="' + (lang === "kz" ? "kk" : "ru") + '"' + (on ? "" : " hidden") + ">" + esc((lang === "kz" ? w[2] : w[1]) || w[1]) + "</small></button>";
   }).join("");
   return '<article class="card">' +
-    '<p class="kind"><b>' + esc(sp ? sp[lang === "kz" ? 1 : 0] : r.specialty) + "</b> · " + f(r, "kind") + "</p>" +
-    "<h3>" + f(r, "title") + "</h3>" +
+    head(r.slug, "h3", esc(sp ? sp[lang === "kz" ? 1 : 0] : r.specialty), f(r, "title"), day(ymd(r.source_date), true)) +
+    '<p class="kind">' + f(r, "kind") + "</p>" +
     '<p class="txt">' + f(r, "summary") + "</p>" +
     '<p class="prac"><b>' + t.prac + "</b>" + f(r, "practice") + "</p>" +
     '<div class="orig"><p class="lab">' + t.orig + '</p><p class="en" lang="en">' + esc(r.title_en) + "</p>" +
       (words ? '<div class="words">' + words + "</div>" : "") +
       '<p class="src">' + (url ? '<a class="src-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-c="source" data-item="' + esc(r.title_en) + '">' + t.read + " ↗</a>" : "") +
         "<span>" + esc(r.source_name) + ", " + day(ymd(r.source_date), true) + (note ? ", " + note : "") + "</span></p></div>" +
-  "</article>";
+  "</div></article>";
 }
 function ending() {
   var t = T[lang];
@@ -236,7 +254,7 @@ function load() {
 }
 
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-l],[data-w],[data-c],#retry");
+  var b = e.target.closest("[data-l],[data-card],[data-w],[data-c],#retry");
   if (!b) return;
   if (b.id === "retry") return load();
   if (b.hasAttribute("data-l")) {
@@ -244,6 +262,13 @@ document.addEventListener("click", function (e) {
     document.body.classList.toggle("lang-kz", l === "kz");
     try { localStorage.setItem("doctors_speak_lang", l); localStorage.setItem("selected_lang", l); } catch (x) {}
     return render();
+  }
+  if (b.hasAttribute("data-card")) {
+    var c = b.getAttribute("data-card"), show = !shown[c];
+    shown[c] = show;
+    b.setAttribute("aria-expanded", show);
+    $("b-" + c).hidden = !show;
+    return;
   }
   if (b.hasAttribute("data-w")) {
     var id = b.getAttribute("data-w"), now = !open[id];
