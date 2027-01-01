@@ -8,7 +8,7 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "html body>header{padding-bottom:46px!important}" +
+    "html body>header{padding-bottom:24px!important}" +
     "html body>header>*{position:relative;z-index:1}" +
     "html body>header>.ny{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}" +
     ".ny svg{position:absolute;bottom:0;display:block}" +
