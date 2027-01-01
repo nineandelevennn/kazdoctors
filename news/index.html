@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новости медицины за неделю — Doctors Speak</title>
+  <meta name="description" content="Главные новости мировой медицины раз в неделю: коротко на русском и казахском, со ссылками на первоисточники.">
+  <link rel="canonical" href="https://kazdoctors.com/news/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Новости медицины">
+  <meta property="og:description" content="Главное за неделю из мировых журналов: коротко на русском и казахском, со ссылками на первоисточники.">
+  <meta property="og:url" content="https://kazdoctors.com/news/">
+  <meta property="og:image" content="https://kazdoctors.com/icon-512.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/assets/ds.css?v=3">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+    .top { color: #fff; padding: 14px 16px 24px; }
+    .top-row, .top h1, .top p { max-width: 680px; margin-left: auto; margin-right: auto; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .back { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 0; }
+    .lang-switch { display: flex; border-radius: 10px; padding: 3px; gap: 2px; }
+    .lang-btn { border: 0; border-radius: 8px; min-width: 44px; min-height: 38px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .top h1 { margin-top: 12px; margin-bottom: 6px; font-size: 25px; line-height: 1.2; }
+    .top p { margin-top: 0; margin-bottom: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+    main { max-width: 680px; margin: 0 auto; padding: 18px 14px 8px; }
+
+    .issue { font-size: 18px; line-height: 1.3; margin: 0 2px 14px; color: var(--ink); }
+    .card { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 18px 16px; margin: 0 0 14px; overflow-wrap: break-word; }
+    .kind { font-size: 13px; line-height: 1.45; color: var(--ink-3); margin: 0; }
+    .kind b { color: var(--sky-900); }
+    .card h3 { font-size: 18px; line-height: 1.35; margin: 5px 0 9px; color: var(--ink); }
+    .txt { font-size: 15px; line-height: 1.55; margin: 0 0 12px; color: var(--ink-2); }
+    .prac { font-size: 15px; line-height: 1.5; margin: 0 0 14px; padding: 12px 13px; border-radius: 12px; background: var(--sky-50); }
+    .prac b { display: block; margin: 0 0 3px; }
+    .orig { border-top: 1px solid var(--line); padding: 13px 0 0; }
+    .orig .lab { font-size: 13px; font-weight: 700; color: var(--ink-3); margin: 0 0 4px; }
+    .orig .en { font-size: 15px; line-height: 1.45; font-weight: 600; margin: 0 0 10px; }
+    .words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+    .word { min-height: 44px; max-width: 100%; padding: 8px 13px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+    .word[aria-expanded="true"] { border-color: var(--sky-900); background: var(--sky-50); }
+    .word small { display: block; font-size: 13px; font-weight: 500; color: var(--sky-900); }
+    .word small[hidden] { display: none; }
+    .src { font-size: 13px; line-height: 1.45; color: var(--ink-3); margin: 0; }
+    .src a { display: inline-block; padding: 11px 0 4px; color: var(--sky-900); font-size: 15px; font-weight: 700; text-underline-offset: 3px; }
+    .src span { display: block; }
+    .end { background: var(--sky-900); color: #fff; border-radius: 18px; padding: 20px 16px; margin: 0 0 14px; }
+    .end h2 { color: #fff; font-size: 19px; line-height: 1.3; margin: 0 0 6px; }
+    .end p { font-size: 15px; line-height: 1.5; margin: 0 0 14px; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 0; background: #fff; color: var(--sky-900); font-size: 15px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+    .state .btn { background: var(--sky-50); margin-top: 14px; }
+    .end .alt { display: block; padding: 14px 0 0; text-align: center; color: #fff; font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+    .state, .arch { background: #fff; border: 1.5px solid var(--sky-100); border-radius: 18px; padding: 18px 16px; margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+    .arch h2 { font-size: 16px; margin: 0 0 4px; }
+    .arch a { display: block; padding: 11px 0; color: var(--sky-900); font-weight: 600; text-underline-offset: 3px; }
+    .warn { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 4px 2px 0; }
+  </style>
+  <script src="/assets/track.js?v=2" defer></script>
+  <script src="/assets/site.js?v=4" defer></script>
+</head>
+<body class="lang-ru">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="/" data-t="back">← Главная</a>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn" data-l="kz">KZ</button>
+        <button type="button" class="lang-btn active" data-l="ru">RU</button>
+      </div>
+    </div>
+    <h1 data-t="title">Новости медицины</h1>
+    <p data-t="sub">Главное из мировых журналов раз в неделю. Коротко и со ссылками на первоисточники</p>
+  </header>
+
+  <main>
+    <div id="list" aria-live="polite"></div>
+    <p class="warn" data-t="warn">Это краткий пересказ для врачей, а не клинические рекомендации. Перед решением о лечении прочитайте первоисточник и действующий протокол.</p>
+  </main>
+  <div id="ds-footer"></div>
+
+<script>
+(function () {
+'use strict';
+/* Новости лежат в Supabase, таблица med_news (SQL: «15-новости-медицины.sql»).
+   Ключ ниже публичный, он же на всех страницах сайта: по нему видны только записи published.
+   Показываем последний выпуск; прошлый открывается по адресу /news/?issue=2026-12-31 */
+var API = "https://jjfkiqmqoscnodcvdktf.supabase.co/rest/v1/med_news";
+var KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
+
+var SPECS = {
+  infectious: ["Инфекционные болезни", "Жұқпалы аурулар"], oncology: ["Онкология", "Онкология"],
+  gastroenterology: ["Гастроэнтерология", "Гастроэнтерология"], rheumatology: ["Ревматология", "Ревматология"],
+  hematology: ["Гематология", "Гематология"], cardiology: ["Кардиология", "Кардиология"],
+  endocrinology: ["Эндокринология", "Эндокринология"], neurology: ["Неврология", "Неврология"],
+  obgyn: ["Акушерство и гинекология", "Акушерлік және гинекология"], pediatrics: ["Педиатрия", "Педиатрия"],
+  neonatology: ["Неонатология", "Неонатология"], ophthalmology: ["Офтальмология", "Офтальмология"],
+  dentistry: ["Стоматология", "Стоматология"], radiology: ["Радиология", "Радиология"],
+  surgery: ["Хирургия", "Хирургия"], pulmonology: ["Пульмонология", "Пульмонология"],
+  psychiatry: ["Психиатрия", "Психиатрия"], nephrology: ["Нефрология", "Нефрология"],
+  dermatology: ["Дерматология", "Дерматология"], intensive: ["Реанимация", "Реанимация"],
+  publichealth: ["Общественное здоровье", "Қоғамдық денсаулық"]
+};
+
+var T = {
+  ru: {
+    doc: "Новости медицины за неделю — Doctors Speak",
+    back: "← Главная", title: "Новости медицины",
+    sub: "Главное из мировых журналов раз в неделю. Коротко и со ссылками на первоисточники",
+    warn: "Это краткий пересказ для врачей, а не клинические рекомендации. Перед решением о лечении прочитайте первоисточник и действующий протокол.",
+    issue: "Выпуск за", loading: "Загружаем новости…", empty: "Первый выпуск скоро появится.",
+    fail: "Не получилось загрузить новости. Проверьте интернет и попробуйте ещё раз.", retry: "Попробовать ещё раз",
+    prac: "Что это значит для практики", orig: "В оригинале. Нажмите на слово, чтобы проверить себя",
+    read: "Читать первоисточник", open: "полный текст открыт", paid: "открыта аннотация, полный текст платный",
+    arch: "Прошлые выпуски",
+    endH: "Хотите читать такие статьи сами?",
+    endP: "Начните с заголовка и аннотации. На сайте есть разбор: где искать статьи, как отбирать и как читать, если английский пока начальный. Он входит в PREMIUM, 3 дня можно смотреть бесплатно.",
+    endB: "Открыть на 3 дня бесплатно", endA: "Что есть в разборе",
+    mon: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+  },
+  /* ===== КАЗАХСКИЕ ТЕКСТЫ: НА ПРОВЕРКУ ===== */
+  kz: {
+    doc: "Апталық медицина жаңалықтары — Doctors Speak",
+    back: "← Басты бет", title: "Медицина жаңалықтары",
+    sub: "Әлемдік журналдардағы ең маңыздысы аптасына бір рет. Қысқаша және түпнұсқа сілтемелерімен",
+    warn: "Бұл дәрігерлерге арналған қысқаша мазмұндама, клиникалық ұсыным емес. Ем туралы шешім қабылдамас бұрын түпнұсқаны және қолданыстағы хаттаманы оқыңыз.",
+    issue: "Шығарылым:", loading: "Жаңалықтарды жүктеп жатырмыз…", empty: "Алғашқы шығарылым жақында шығады.",
+    fail: "Жаңалықтарды жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.", retry: "Қайталап көру",
+    prac: "Бұл тәжірибеде нені білдіреді", orig: "Түпнұсқада. Өзіңізді тексеру үшін сөзді басыңыз",
+    read: "Түпнұсқаны оқу", open: "толық мәтіні ашық", paid: "аннотациясы ашық, толық мәтіні ақылы",
+    arch: "Өткен шығарылымдар",
+    endH: "Мұндай мақалаларды өзіңіз оқығыңыз келе ме?",
+    endP: "Тақырып пен аннотациядан бастаңыз. Сайтта талдау бар: мақаланы қайдан іздеу, қалай іріктеу және ағылшыныңыз әзірге бастапқы деңгейде болса, қалай оқу керек. Ол PREMIUM тарифіне кіреді, 3 күн тегін көруге болады.",
+    endB: "3 күнге тегін ашу", endA: "Талдауда не бар",
+    mon: ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
+  }
+};
+
+var $ = function (id) { return document.getElementById(id); };
+var issues = null, rows = null, current = "", failed = false, open = {}, req = 0;
+
+function L() {
+  try { return (localStorage.getItem("doctors_speak_lang") || localStorage.getItem("selected_lang")) === "kz" ? "kz" : "ru"; }
+  catch (e) { return document.body.classList.contains("lang-kz") ? "kz" : "ru"; }
+}
+var lang = L();
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function f(r, k) { return esc(r[k + "_" + lang] || r[k + "_ru"] || ""); }
+
+function ymd(s) { var p = s.split("-"); return { y: +p[0], m: +p[1] - 1, d: +p[2] }; }
+function day(p, year) {
+  var m = T[lang].mon[p.m];
+  if (lang === "kz") return (year ? p.y + " жылғы " : "") + p.d + " " + m;
+  return p.d + " " + m + (year ? " " + p.y : "");
+}
+function range(a, b) {
+  a = ymd(a); b = ymd(b);
+  if (a.y === b.y && a.m === b.m) return day({ y: a.y, m: a.m, d: a.d === b.d ? a.d : a.d + "–" + b.d }, true);
+  return day(a, a.y !== b.y || lang === "kz") + " – " + day(b, a.y !== b.y || lang !== "kz");
+}
+
+function card(r) {
+  var t = T[lang], sp = SPECS[r.specialty];
+  var url = /^https:\/\//.test(r.source_url || "") ? r.source_url : "";
+  var note = r.full_text_open === true ? t.open : r.full_text_open === false ? t.paid : "";
+  var words = (Array.isArray(r.words) ? r.words : []).map(function (w, i) {
+    var id = r.slug + "/" + i, on = !!open[id];
+    return '<button type="button" class="word" lang="en" data-w="' + esc(id) + '" aria-expanded="' + on + '">' + esc(w[0]) +
+      '<small lang="' + (lang === "kz" ? "kk" : "ru") + '"' + (on ? "" : " hidden") + ">" + esc((lang === "kz" ? w[2] : w[1]) || w[1]) + "</small></button>";
+  }).join("");
+  return '<article class="card">' +
+    '<p class="kind"><b>' + esc(sp ? sp[lang === "kz" ? 1 : 0] : r.specialty) + "</b> · " + f(r, "kind") + "</p>" +
+    "<h3>" + f(r, "title") + "</h3>" +
+    '<p class="txt">' + f(r, "summary") + "</p>" +
+    '<p class="prac"><b>' + t.prac + "</b>" + f(r, "practice") + "</p>" +
+    '<div class="orig"><p class="lab">' + t.orig + '</p><p class="en" lang="en">' + esc(r.title_en) + "</p>" +
+      (words ? '<div class="words">' + words + "</div>" : "") +
+      '<p class="src">' + (url ? '<a class="src-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-c="source" data-item="' + esc(r.title_en) + '">' + t.read + " ↗</a>" : "") +
+        "<span>" + esc(r.source_name) + ", " + day(ymd(r.source_date), true) + (note ? ", " + note : "") + "</span></p></div>" +
+  "</article>";
+}
+function ending() {
+  var t = T[lang];
+  return '<section class="end"><h2>' + t.endH + "</h2><p>" + t.endP + "</p>" +
+    '<a class="btn" href="/oplata/?trial=1" data-c="trial" data-item="' + esc(current) + '">' + t.endB + "</a>" +
+    '<a class="alt" href="/reading/" data-c="reading" data-item="' + esc(current) + '">' + t.endA + "</a></section>";
+}
+function archive() {
+  var old = issues.filter(function (i) { return i.to !== current; });
+  if (!old.length) return "";
+  return '<nav class="arch"><h2>' + T[lang].arch + "</h2>" + old.map(function (i) {
+    return '<a href="/news/?issue=' + esc(i.to) + '">' + range(i.from, i.to) + "</a>";
+  }).join("") + "</nav>";
+}
+function state(text, btn) {
+  return '<div class="state">' + text + (btn ? '<button type="button" class="btn" id="retry">' + btn + "</button>" : "") + "</div>";
+}
+
+function render() {
+  lang = L();
+  var t = T[lang], kz = lang === "kz";
+  document.documentElement.lang = kz ? "kk" : "ru";
+  document.title = t.doc;
+  document.body.classList.toggle("lang-kz", kz);
+  document.body.classList.toggle("lang-ru", !kz);
+  document.querySelectorAll("[data-l]").forEach(function (b) {
+    var on = b.getAttribute("data-l") === lang;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.getAttribute("data-t")]; });
+
+  var list = $("list");
+  if (failed) { list.innerHTML = state(t.fail, t.retry); return; }
+  if (!rows) { list.innerHTML = state(t.loading); return; }
+  if (!rows.length) { list.innerHTML = state(t.empty); return; }
+  list.innerHTML = '<h2 class="issue">' + t.issue + " " + range(rows[0].issue_from, rows[0].issue_to) + "</h2>" +
+    rows.map(card).join("") + ending() + archive();
+}
+
+function get(q) {
+  return fetch(API + "?status=eq.published&" + q, { headers: { apikey: KEY } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function load() {
+  var n = ++req;
+  failed = false; rows = null; render();
+  get("select=issue_from,issue_to&order=issue_to.desc").then(function (d) {
+    var seen = {};
+    issues = [];
+    d.forEach(function (r) { if (!seen[r.issue_to]) { seen[r.issue_to] = 1; issues.push({ from: r.issue_from, to: r.issue_to }); } });
+    if (!issues.length) return [];
+    var want = new URLSearchParams(location.search).get("issue");
+    current = seen[want] ? want : issues[0].to; // неизвестный выпуск в адресе: показываем последний
+    return get("select=*&issue_to=eq." + current + "&order=position.asc");
+  }).then(function (d) { if (n === req) { rows = d; render(); } })
+    .catch(function () { if (n === req) { failed = true; render(); } });
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-l],[data-w],[data-c],#retry");
+  if (!b) return;
+  if (b.id === "retry") return load();
+  if (b.hasAttribute("data-l")) {
+    var l = b.getAttribute("data-l");
+    document.body.classList.toggle("lang-kz", l === "kz");
+    try { localStorage.setItem("doctors_speak_lang", l); localStorage.setItem("selected_lang", l); } catch (x) {}
+    return render();
+  }
+  if (b.hasAttribute("data-w")) {
+    var id = b.getAttribute("data-w"), now = !open[id];
+    open[id] = now;
+    b.setAttribute("aria-expanded", now);
+    b.querySelector("small").hidden = !now;
+    return;
+  }
+  // что открывают: первоисточник, разбор чтения или пробный доступ. Без аккаунта и устройства
+  if (window.dsTrack && window.dsTrack.click) window.dsTrack.click(b.getAttribute("data-item"), b.getAttribute("data-c"));
+});
+
+load();
+})();
+</script>
+</body>
+</html>
