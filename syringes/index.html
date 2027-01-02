@@ -653,7 +653,7 @@
   <div class="card">
     <!-- Шапка с переключателем языка RU | KZ в правом верхнем углу -->
     <header class="header">
-      <a href="https://kazdoctors.com/" class="home-btn" id="backBtn">⬅ Назад</a>
+      <a href="https://kazdoctors.com/" class="home-btn" id="backBtn">← На главную</a>
       <div class="header-right">
         <div class="brand">@doctors.speak</div>
         <div class="lang-switch">
@@ -804,7 +804,7 @@
 
   const UI_TEXT = {
     ru: {
-      back: "⬅ Назад",
+      back: "← На главную",
       startDesc: "Распределяйте медицинские и академические термины из шприца в нужную группу налево или направо!",
       rulesHtml: `
         <div>🎯 <strong>8 уникальных терминов</strong> в каждом раунде (27 тем, 520+ слов).</div>
@@ -834,7 +834,7 @@
       loseBtn: "Сыграть заново 🔄"
     },
     kz: {
-      back: "⬅ Артқа",
+      back: "← Басты бетке",
       startDesc: "Шприцтен шыққан медициналық және академиялық терминдерді сол немесе оң жақтағы топқа бөліңіз!",
       rulesHtml: `
         <div>🎯 Әр раундта <strong>8 бірегей термин</strong> (27 тақырып, 520+ сөз).</div>
@@ -1380,6 +1380,7 @@
 
   function setLanguage(lang) {
     currentLang = lang;
+    try { localStorage.setItem('selected_lang', lang); localStorage.setItem('doctors_speak_lang', lang); } catch (e) {}
     document.documentElement.lang = lang;
 
     document.getElementById('langRu').classList.toggle('active', lang === 'ru');
@@ -1707,6 +1708,9 @@
     }
     touchStartX = null;
   }, { passive: true });
+
+  // язык, выбранный на других страницах сайта
+  try { if (localStorage.getItem('selected_lang') === 'kz') setLanguage('kz'); } catch (e) {}
 </script>
 
 </body>

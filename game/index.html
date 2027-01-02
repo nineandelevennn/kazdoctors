@@ -360,7 +360,7 @@
   <div class="game-wrapper">
     <!-- Шапка -->
     <header class="header">
-      <a href="https://kazdoctors.com" class="home-btn" id="uiBack">← Назад</a>
+      <a href="https://kazdoctors.com" class="home-btn" id="uiBack">← На главную</a>
       <div style="font-weight: 900; font-size: 0.85rem;">🏃‍♂️ DOCTOR RUN</div>
       <div class="header-controls">
         <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()" title="Звук">🔊</button>
@@ -575,7 +575,7 @@ const soundStart = new Audio('https://kazdoctors.com/start.mp3');
 
   const uiTexts = {
     ru: {
-      back: "← Назад",
+      back: "← На главную",
       score: "Счет:",
       best: "Рекорд:",
       speed: "Темп:",
@@ -594,7 +594,7 @@ const soundStart = new Audio('https://kazdoctors.com/start.mp3');
       correctMsg: "Правильный перевод"
     },
     kz: {
-      back: "← Артқа",
+      back: "← Басты бетке",
       score: "Ұпай:",
       best: "Рекорд:",
       speed: "Қарқын:",
@@ -616,6 +616,7 @@ const soundStart = new Audio('https://kazdoctors.com/start.mp3');
 
   function setLang(lang) {
     currentLang = lang;
+    try { localStorage.setItem('selected_lang', lang); localStorage.setItem('doctors_speak_lang', lang); } catch (e) {}
     document.getElementById('btnRu').classList.toggle('active', lang === 'ru');
     document.getElementById('btnKz').classList.toggle('active', lang === 'kz');
 
@@ -1085,6 +1086,9 @@ const soundStart = new Audio('https://kazdoctors.com/start.mp3');
   }
 
   requestAnimationFrame(gameLoop);
+
+  // язык, выбранный на других страницах сайта
+  try { if (localStorage.getItem('selected_lang') === 'kz') setLang('kz'); } catch (e) {}
 </script>
 </body>
 </html>

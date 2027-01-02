@@ -253,6 +253,7 @@
     save();
     queue({ t: "done", step: id, how: S.done[id].how, won: S.done[id].won, upd: !!old });
     emit();
+    if (how !== "manual" && s.kind !== "game") setTimeout(renderNext, 0);
     if (how !== "manual") toast((won ? "🏆 " : "✓ ") + tx({ ru: "Засчитано в «Моём пути»: ", kz: "«Менің жолымда» есептелді: " }) + tx(s));
     return true;
   }
@@ -393,6 +394,11 @@
     ".dsp-lock{font-size:11px;font-weight:700;color:#8a6d00;background:#FFF4CC;border-radius:8px;padding:1px 7px;margin-left:6px;white-space:nowrap}" +
     ".dsp-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
     ".dsp-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:14px;background:#0070BF;color:#fff !important;font:800 14px Montserrat,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}" +
+    ".dsp-next{box-sizing:border-box;width:100%;max-width:680px;margin:28px auto 12px;padding:18px 16px 4px;border-top:1px solid #DCE7F3;font-family:Inter,system-ui,sans-serif;color:#13243A;text-align:left}" +
+    ".dsp-nk{margin:0 0 10px;font-size:14px;font-weight:600;color:#1A7F5A}" +
+    ".dsp-nx{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;border-radius:12px;background:#0B4F8A;color:#fff !important;font-size:16px;font-weight:700;line-height:1.35;text-decoration:none}" +
+    ".dsp-nx small{font-size:13px;font-weight:500;opacity:.85;white-space:nowrap}" +
+    ".dsp-na{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#0B4F8A !important}" +
     ".dsp-b.g{background:#EAF4FD;color:#0B4F8A !important}.dsp-b.t{background:none;color:#0070BF !important;padding:12px 6px}";
   function css() {
     if (document.getElementById("dsp-css")) return;
@@ -426,6 +432,34 @@
     return '<span class="dsp-lock">🔒 ' + TIER_NAME[s.tier] + "+</span>";
   }
   function stepLink(s) { return s.url + (s.url.indexOf("?") < 0 ? "?" : "&") + "from=put"; }
+
+  // ---- «Дальше» внизу страницы пройденного шага ----
+  // Предлагаем ближайший непройденный шаг после этого, который открыт на тарифе ученика.
+  function stepAfter(s, lvl) {
+    for (var i = s.i + 1; i < STEPS.length; i++)
+      if (!S.done[STEPS[i].id] && (TIERS[STEPS[i].tier] || 0) <= lvl) return STEPS[i];
+    return null;
+  }
+  function renderNext() {
+    var s = here.filter(function (x) { return x.kind !== "game" && x.stage !== "test" && S.done[x.id]; })[0];
+    if (!s || !document.body) return;
+    tier().then(function (lvl) {
+      var nx = stepAfter(s, lvl), L = lang() === "kz", el = document.querySelector(".dsp-next");
+      css();
+      if (!el) {
+        el = document.createElement("section"); el.className = "dsp-next";
+        var ft = document.getElementById("ds-footer") || document.querySelector("footer.ds-footer"), b = getComputedStyle(document.body);
+        if (ft && ft.parentNode === document.body) document.body.insertBefore(el, ft);
+        else {
+          if (b.display === "flex" && b.flexDirection === "row") document.body.style.flexDirection = "column"; // тренажёры стоят по центру экрана
+          document.body.appendChild(el);
+        }
+      }
+      el.innerHTML = '<p class="dsp-nk">✓ ' + (L ? "Бұл қадам өтілді" : "Этот шаг пройден") + (nx ? ". " + (L ? "Келесі:" : "Дальше:") : "") + "</p>" +
+        (nx ? '<a class="dsp-nx" href="' + esc(nx.url) + '"><span>' + esc(tx(nx)) + " <small>" + nx.min + " мин</small></span><b>→</b></a>" : "") +
+        '<a class="dsp-na" href="/put/">' + (L ? "Менің жолым" : "Весь мой путь") + "</a>";
+    });
+  }
 
   // карточка «Сегодня» на главной
   function renderToday(el) {
@@ -491,6 +525,7 @@
     var o = document.getElementById("dsPathFromTest");
     if (o && o.getAttribute("data-level")) renderTestOffer(o);
     if (vocab) ready().then(initRing);
+    if (here.length) sync().then(renderNext);
     ready().then(flush);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
@@ -500,6 +535,7 @@
     new MutationObserver(function () {
       var l = lang(), t = document.getElementById("dsToday");
       if (t && lastLang && l !== lastLang) renderToday(t);
+      if (lastLang && l !== lastLang && document.querySelector(".dsp-next")) renderNext();
       lastLang = l;
     }).observe(document.body || document.documentElement, { attributes: true, attributeFilter: ["class"] });
     lastLang = lang();

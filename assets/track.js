@@ -19,6 +19,30 @@
 (function () {
   if (window.dsTrack) return;
 
+  // ---- один язык на весь сайт ----
+  // Страницы хранят язык под двумя именами (doctors_speak_lang и selected_lang).
+  // Здесь держим их одинаковыми: записали одно, обновилось и второе.
+  // На странице без переключателя подпись на казахском берётся из атрибута data-kz.
+  try {
+    var LK = ["doctors_speak_lang", "selected_lang"], rawSet = Storage.prototype.setItem;
+    var siteLang = function () { return localStorage.getItem(LK[0]) || localStorage.getItem(LK[1]); };
+    var la = localStorage.getItem(LK[0]), lb = localStorage.getItem(LK[1]);
+    if (la !== lb) { // остались разными со старых визитов; "ru" страницы пишут сами, "kz" человек выбирал
+      var both = la === "kz" || lb === "kz" ? "kz" : "ru";
+      localStorage.setItem(LK[0], both); localStorage.setItem(LK[1], both);
+    }
+    Storage.prototype.setItem = function (k, v) {
+      rawSet.call(this, k, v);
+      var i = LK.indexOf(k);
+      if (i >= 0 && this === window.localStorage) rawSet.call(this, LK[1 - i], v);
+    };
+    if (siteLang() === "kz") document.querySelectorAll("[data-kz]").forEach(function (el) { el.textContent = el.getAttribute("data-kz"); });
+    // вернулись кнопкой браузера на страницу из памяти, а язык уже другой: открываем её заново
+    var leftLang = null;
+    window.addEventListener("pagehide", function () { leftLang = siteLang(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted && leftLang !== siteLang()) location.reload(); });
+  } catch (e) {}
+
   var SUPABASE_URL = "https://jjfkiqmqoscnodcvdktf.supabase.co";
   var SUPABASE_KEY = "sb_publishable_2Ygo9OvIMmtCfqt1C0glow_uDGaQ7nZ";
   var AUTH_STORAGE_KEY = "sb-jjfkiqmqoscnodcvdktf-auth-token";

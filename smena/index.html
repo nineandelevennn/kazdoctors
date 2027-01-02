@@ -373,7 +373,10 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('smena_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('smena_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const S = { shift: LS.get('shift', 1), mode: LS.get('mode', 'calm'), lang: LS.get('lang', 'ru'), voice: LS.get('voice', true), slow: LS.get('slow', false), mine: LS.get('mine', true) };
+// язык общий со всем сайтом (там казахский записан как kz, здесь kk)
+const siteLang = () => { try { return { kz: 'kk', ru: 'ru' }[localStorage.getItem('selected_lang') || localStorage.getItem('doctors_speak_lang')]; } catch (e) {} };
+const saveSiteLang = l => { try { ['selected_lang', 'doctors_speak_lang'].forEach(k => localStorage.setItem(k, l === 'kk' ? 'kz' : 'ru')); } catch (e) {} };
+const S = { shift: LS.get('shift', 1), mode: LS.get('mode', 'calm'), lang: siteLang() || LS.get('lang', 'ru'), voice: LS.get('voice', true), slow: LS.get('slow', false), mine: LS.get('mine', true) };
 const SHIFT_LEN = 360;     // 08:00–14:00, игровые минуты
 const SPEED = 1;           // игровых минут в реальную секунду
 const COST_OK = 1;
@@ -1232,7 +1235,7 @@ function applyLang() {
   $('#voiceBtn').classList.toggle('off', !S.voice); $('#voiceBtn').textContent = S.voice ? '🔊' : '🔇';
 }
 function setLang(l) {
-  S.lang = l; LS.set('lang', l); applyLang();
+  S.lang = l; LS.set('lang', l); saveSiteLang(l); applyLang();
   if (G && G.running) { renderRoom(); updateUI(); }
   if ($('#scrStart').classList.contains('on')) showStart();
   if ($('#scrEnd').classList.contains('on')) showEnd(true);
