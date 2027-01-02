@@ -578,7 +578,7 @@
   </nav>
 
   <!-- ОСНОВНОЙ КОНТЕНТ -->
-  <main>
+  <main class="ds-calm">
     <!-- ВКЛАДКА 1: 4 СТЕПЕНИ УВЕРЕННОСТИ В БУДУЩЕМ -->
     <section class="tab-section active" id="tab0"></section>
 
@@ -589,7 +589,7 @@
     <section class="tab-section" id="tab2">
       <div class="card-block">
         <h2 id="uiVocabTitle">Клинический словарь урока (14 терминов)</h2>
-        <p id="uiVocabDesc">Нажмите 🔊, чтобы прослушать произношение. В каждом примере выделен пассив.</p>
+        <p id="uiVocabDesc">Нажмите на динамик, чтобы прослушать произношение. В каждом примере выделен пассив.</p>
         <div class="vocab-grid" id="vocabGrid"></div>
       </div>
       <button class="action-btn" onclick="showTab(3)" id="uiToExBtn">Перейти к шагу 4: Упражнения ➔</button>
@@ -674,8 +674,8 @@
       "kz": "Сабақтың клиникалық сөздігі (14 термин)"
     },
     "vocabDesc": {
-      "ru": "Нажмите 🔊, чтобы прослушать произношение. В каждом примере выделен пассив.",
-      "kz": "Дұрыс айтылуын тыңдау үшін 🔊 басыңыз. Әр мысалда пассив белгіленген."
+      "ru": "Нажмите на динамик, чтобы прослушать произношение. В каждом примере выделен пассив.",
+      "kz": "Дұрыс айтылуын тыңдау үшін динамикті басыңыз. Әр мысалда пассив белгіленген."
     },
     "toExBtn": {
       "ru": "Перейти к шагу 4: Упражнения ➔",
@@ -989,7 +989,7 @@
       }
 
       const fb = parent.querySelector('.qc-feedback');
-      fb.textContent = `💡 ${feedbackText}`;
+      fb.textContent = `${feedbackText}`;
       fb.style.display = 'block';
     }
 
@@ -1003,7 +1003,7 @@
         div.innerHTML = `
           <div class="vocab-header">
             <span class="vocab-word">${item.en}</span>
-            <button class="speak-btn" onclick="speakEn('${item.en}')" title="Прослушать">🔊</button>
+            <button class="speak-btn" onclick="speakEn('${item.en}')" title="Прослушать"><svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>
           </div>
           <div class="vocab-trans">${item[currentLang]}</div>
           <div class="vocab-example">${item.ex}</div>
@@ -1040,7 +1040,7 @@
 
         const fbEl = document.createElement('div');
         fbEl.className = 'qc-feedback';
-        fbEl.textContent = `💡 ${item.exp[currentLang]}`;
+        fbEl.textContent = `${item.exp[currentLang]}`;
 
         item.options.forEach((optText, idx) => {
           const btn = document.createElement('button');

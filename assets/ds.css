@@ -267,7 +267,7 @@ html body.ds-trainer > :is(.card, .app-shell, .auth-card) { width: calc(100% - 2
    Как на главной: белый фон, тонкая линия вместо рамок, без теней, градиентов и цветных полос.
    Кнопки, варианты ответов и отметки «верно / неверно» остаются заметными. */
 html:has(main.ds-calm), html body:has(main.ds-calm) { background: #FFFFFF; }
-html body main.ds-calm { gap: 0; }
+html body main.ds-calm { gap: 0; --kz-gold-dark: var(--sun-ink); }
 html body main.ds-calm :is(p, li) a:not([class]) { color: var(--sky-900); }
 /* общие списки: категории, уроки, эпизоды */
 html body .ds-calm :is(details.category-box, details.audio-lesson-card, details.phrase-accordion, .lesson-group) {
@@ -371,6 +371,76 @@ html body .ds-calm .bottom-cta-card .bcc-text * { color: inherit; }
   html body .ds-calm :is(.category-content, .dropdown-links, .dropdown-content-inner) { padding-left: 42px; }
   html body .ds-calm .lesson-group .category-content { padding-left: 0; }
 }
+
+/* номер урока вместо картинки */
+html body .ds-calm .card-icon { justify-content: flex-start; font-size: 15px; font-weight: 800; }
+html body .ds-calm :is(.lesson-num-pill, .clip-num-pill) { display: none; }
+/* закрытое видео: текст и кнопка без тёмного блока */
+html body .ds-calm :is(.video-embed-box, .listening-video-box).locked { min-height: 0; padding: 4px 0 8px; aspect-ratio: auto; justify-content: flex-start; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm .video-paywall { align-items: flex-start; max-width: none; text-align: left; color: var(--ink); }
+html body .ds-calm .paywall-badge { padding: 0; background: none; border: 0; color: var(--ink-3); font-size: 13px; text-transform: none; letter-spacing: 0; }
+html body .ds-calm .paywall-title { color: var(--ink); font-size: 16px; }
+html body .ds-calm .paywall-desc { color: var(--ink-2); font-size: 14px; font-weight: 500; }
+html body .ds-calm .paywall-actions { justify-content: flex-start; align-items: center; gap: 4px 18px; }
+html body .ds-calm .paywall-btn { min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 15px; box-shadow: none; }
+html body .ds-calm .paywall-btn.contact { padding: 0; background: none; border: 0; color: var(--sky-900); text-decoration: underline; text-underline-offset: 3px; }
+html body .ds-calm .paywall-login-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--sky-900); font-size: 14px; }
+/* страницы уроков */
+html body .ds-calm :is(.tab-section, .tab-pane) { gap: 0; }
+html body .ds-calm :is(.theory-card, .theory-card.gold) { padding: 4px 0 20px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm .theory-card + .theory-card { padding-top: 22px; border-top: 1px solid var(--line); }
+html body .ds-calm :is(.comp-box, .scale-card, .prep-card, .way-card, .cond-card, .comp-card, .art-card, .rel-card, .form-card, .skill-card, .formula-box) { padding: 14px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm :is(.comp-formula, .formula-code, .scale-percent) { padding: 0; background: none; border: 0; color: var(--sky-900); font-size: 15px; }
+html body .ds-calm :is(.clinical-quote, .skill-example) { padding: 2px 0 2px 12px; background: none; border: 0; border-left: 2px solid var(--line-2); border-radius: 0; }
+html body .ds-calm :is(.vocab-card, .vocab-item, .practice-item) { padding: 14px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+html body .ds-calm :is(.vocab-example, .vocab-ex) { padding: 0; background: none; color: var(--ink-2); }
+html body .ds-calm :is(details.tenses-spoiler, .chain-box) { padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm .marker-chip { padding: 0; background: none; border: 0; }
+html body .ds-calm .grammar-table { border: 0; border-radius: 0; }
+html body .ds-calm .grammar-table th { background: none; border-bottom: 2px solid var(--sky-900); color: var(--ink); }
+html body .ds-calm .grammar-table tr td { background: none; }
+html body .ds-calm :is(.uptodate-box, .abstract-box, .case-box) { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm :is(.uptodate-header, .abstract-header, .case-header) { padding: 14px 0 6px; background: none; color: var(--ink); }
+html body .ds-calm :is(.uptodate-body, .abstract-body, .case-body) { padding: 8px 0 16px; background: none; }
+html body .ds-calm .hl-btn { min-height: 36px; border-radius: 8px; }
+html body .ds-calm .hl-btn:is(.reset, .all) { background: var(--subtle); color: var(--ink); }
+html body .ds-calm .mini-btn:not(.correct):not(.wrong) { min-height: 44px; background: #FFFFFF; border: 1px solid var(--line-2); }
+html body .ds-calm :is(.action-btn, .step-action-btn) { min-height: 48px; margin-top: 16px; border: 0; border-radius: 12px; box-shadow: none; }
+html body .ds-calm .speak-btn, html body .ds-calm .audio-btn { min-width: 40px; min-height: 40px; background: none; border: 0; color: var(--sky-900); }
+html body:has(main.ds-calm) .app-shell { background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body:has(main.ds-calm) .step-nav { background: none; }
+html body:has(main.ds-calm) .step-nav .step-tab { min-height: 44px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; }
+html body:has(main.ds-calm) .step-nav .step-tab.active { color: var(--sky-900); border-bottom-color: var(--sky-900); }
+
+/* ---- Вход и регистрация: одна форма на двух страницах, <main class="ds-auth"> ---- */
+html body .ds-auth { width: 100%; max-width: 452px; margin: 0 auto; padding: 24px 16px 8px; flex-grow: 1; }
+html body .ds-auth form { display: flex; flex-direction: column; gap: 18px; }
+html body .ds-auth .auth-field label { display: block; margin: 0 0 6px; color: var(--ink); font-size: 15px; font-weight: 600; }
+html body .ds-auth .auth-in { position: relative; }
+html body .ds-auth .auth-in input { width: 100%; min-height: 50px; padding: 0 14px; background: #FFFFFF; border: 1px solid var(--line-2); border-radius: 12px; color: var(--ink); font-size: 16px; font-weight: 500; }
+html body .ds-auth .auth-in input::placeholder { color: var(--ink-3); font-weight: 400; }
+html body .ds-auth .auth-in input:focus { outline: 2px solid var(--sky-700); outline-offset: -1px; border-color: var(--sky-700); }
+html body .ds-auth .auth-in:has(.auth-show) input { padding-right: 104px; }
+html body .ds-auth .auth-show { position: absolute; right: 2px; top: 2px; min-height: 46px; padding: 0 12px; background: none; border: 0; color: var(--sky-900); font-size: 14px; font-weight: 600; cursor: pointer; }
+html body .ds-auth .auth-match { font-size: 14px; font-weight: 600; line-height: 1.4; }
+html body .ds-auth .auth-match:not(:empty) { margin-top: 6px; }
+html body .ds-auth .auth-checks { display: flex; flex-direction: column; gap: 12px; }
+html body .ds-auth .auth-check { display: flex; align-items: flex-start; gap: 10px; color: var(--ink-2); font-size: 14px; line-height: 1.5; cursor: pointer; }
+html body .ds-auth .auth-check input { flex: 0 0 20px; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--sky-900); }
+html body .ds-auth .auth-check a { color: var(--sky-900); font-weight: 600; text-underline-offset: 2px; }
+html body .ds-auth .auth-note { color: var(--ink-3); font-size: 13px; }
+html body .ds-auth .auth-req { color: var(--err); }
+html body .ds-auth .submit-btn { width: 100%; min-height: 52px; padding: 0 16px; background: var(--sun-500); border: 0; border-radius: 12px; color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; }
+html body .ds-auth .submit-btn:disabled { opacity: 0.6; cursor: default; }
+html body .ds-auth .auth-link { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; color: var(--sky-900); font-size: 15px; font-weight: 600; text-align: center; text-underline-offset: 3px; }
+html body .ds-auth .auth-other { margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; color: var(--ink-2); font-size: 15px; }
+html body .ds-auth .auth-second { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border: 1px solid var(--line-2); border-radius: 12px; color: var(--sky-900); font-size: 16px; font-weight: 700; text-decoration: none; }
+html body .ds-auth .auth-hint { display: none; margin: 0 0 20px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.5; }
+html body .ds-auth .auth-hint.show { display: block; }
+html body .ds-auth .status-box { display: none; font-size: 15px; line-height: 1.5; }
+html body .ds-auth .status-box.error { display: block; color: var(--err); font-weight: 600; }
+html body .ds-auth .status-box.success a { display: block; text-align: center; }
+html body .ds-auth .status-box.success { display: block; padding: 16px; border-radius: 12px; background: var(--ok-bg); color: var(--ink); }
 
 /* ---- Общий подвал (рисует /assets/site.js) ---- */
 html body footer.ds-footer {
