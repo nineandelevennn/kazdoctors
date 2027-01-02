@@ -309,7 +309,9 @@ const VOICE_OF = { chair: 'chair', prof: 'prof', guest: 'guest', rival: 'rival',
 
 /* ================= настройки ================= */
 const S = Object.assign({ lang: 'ru', voice: true, spk: 'f', mode: 'calm', talk: 1, rate: 1 }, JSON.parse(localStorage.getItem('doklad.s') || '{}'));
-const save = () => localStorage.setItem('doklad.s', JSON.stringify(S));
+// язык общий со всем сайтом (там казахский записан как kz, здесь kk)
+S.lang = { kz: 'kk', ru: 'ru' }[localStorage.getItem('selected_lang') || localStorage.getItem('doctors_speak_lang')] || S.lang;
+const save = () => { localStorage.setItem('doklad.s', JSON.stringify(S)); ['selected_lang', 'doctors_speak_lang'].forEach(k => localStorage.setItem(k, S.lang === 'kk' ? 'kz' : 'ru')); };
 const t = k => UI[S.lang][k];
 const L2 = a => Array.isArray(a) ? a[S.lang === 'kk' ? 1 : 0] : (a && a[S.lang]) || '';
 const $ = s => document.querySelector(s);
