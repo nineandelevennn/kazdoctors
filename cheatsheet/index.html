@@ -136,6 +136,9 @@
     }
 
     /* Строка мгновенного поиска + быстрые вкладки этапов */
+    .sheet-tools { position: sticky; top: 0; z-index: 20; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border-light); }
+    .sheet-search { display: flex; gap: 8px; }
+    .sheet-search .search-input { flex: 1; min-width: 0; font-size: 16px; }
     .search-row {
       position: relative;
       width: 100%;
@@ -355,34 +358,30 @@
 </head>
 <body class="lang-ru">
 
-  <header>
-    <div class="header-inner">
-      <div class="top-bar">
-        <a href="https://kazdoctors.com/" class="back-link">
-          <span lang-val="ru">Главная</span>
-          <span lang-val="kz">Басты бет</span>
-        </a>
-
-        <div class="header-title">
-          <span lang-val="ru">Опрос пациента (Шпаргалка)</span>
-          <span lang-val="kz">Науқастан анамнез алу</span>
+  <header class="ds-head" style="--w:640px">
+    <div class="ds-head__in">
+      <div class="ds-head__row">
+        <a href="/" class="ds-head__back" data-ru="← На главную" data-kz="← Басты бетке">← На главную</a>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
+          <button type="button" class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
         </div>
+      </div>
+      <div class="ds-head__sec">
+        <a href="/#patients" data-ru="Приём" data-kz="Қабылдау">Приём</a>
+      </div>
+      <h1 data-ru="Опрос пациента: шпаргалка" data-kz="Науқастан анамнез алу: шпаргалка">Опрос пациента: шпаргалка</h1>
+    </div>
+  </header>
 
-        <div class="controls-right">
-          <button type="button" class="tr-toggle active" id="phoneticBtn" onclick="togglePhonetics()" title="Показать/скрыть русскую транскрипцию">
+  <div class="sheet-tools">
+    <div class="header-inner">
+      <div class="search-row sheet-search">
+        <input type="search" id="searchInput" class="search-input" oninput="filterBySearch()" placeholder="Быстрый поиск (например: боль, температура, аллергия, вдох)...">
+        <button type="button" class="tr-toggle active" id="phoneticBtn" onclick="togglePhonetics()" title="Показать/скрыть русскую транскрипцию">
             [Транскр.]
           </button>
-          <div class="lang-switch">
-            <button type="button" class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
-            <button type="button" class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
-          </div>
-        </div>
       </div>
-
-      <div class="search-row">
-        <input type="search" id="searchInput" class="search-input" oninput="filterBySearch()" placeholder="Быстрый поиск (например: боль, температура, аллергия, вдох)...">
-      </div>
-
       <div class="stage-tabs">
         <button class="stage-tab active" onclick="filterStage('all', this)">
           <span lang-val="ru">Все этапы</span><span lang-val="kz">Барлығы</span>
@@ -407,7 +406,7 @@
         </button>
       </div>
     </div>
-  </header>
+  </div>
 
   <main id="protocolContainer">
 
