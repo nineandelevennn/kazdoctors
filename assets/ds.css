@@ -263,6 +263,115 @@ html body .ds-head--mini .ds-head__row > div { display: flex; align-items: cente
 html body.ds-trainer { flex-direction: column; justify-content: flex-start; align-items: center; padding: 0; }
 html body.ds-trainer > :is(.card, .app-shell, .auth-card) { width: calc(100% - 20px); height: auto; min-height: 0; max-height: none; margin: 14px auto 0; }
 
+/* ---- Спокойный вид разделов: <main class="ds-calm"> ----
+   Как на главной: белый фон, тонкая линия вместо рамок, без теней, градиентов и цветных полос.
+   Кнопки, варианты ответов и отметки «верно / неверно» остаются заметными. */
+html:has(main.ds-calm), html body:has(main.ds-calm) { background: #FFFFFF; }
+html body main.ds-calm { gap: 0; }
+html body main.ds-calm :is(p, li) a:not([class]) { color: var(--sky-900); }
+/* общие списки: категории, уроки, эпизоды */
+html body .ds-calm :is(details.category-box, details.audio-lesson-card, details.phrase-accordion, .lesson-group) {
+  margin: 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+}
+html body .ds-calm :is(summary.category-summary, summary.alc-summary, summary.phrase-summary),
+html body .ds-calm details[open] > :is(summary.category-summary, summary.alc-summary, summary.phrase-summary) {
+  padding: 16px 0; background: none; border: 0; color: var(--ink);
+}
+html body .ds-calm :is(summary.category-summary, .trainer-card, .lesson-dropdown, .master-guide-card, .card-block)::before { display: none; }
+html body .ds-calm :is(.category-content, .alc-body, .phrase-list-body, .listening-body) { padding: 0 0 16px; background: none; gap: 0; }
+html body .ds-calm .alc-body { gap: 12px; }
+html body .ds-calm .playlist-container { gap: 0; }
+html body .ds-calm .trainer-card,
+html body .ds-calm .lesson-group .trainer-card,
+html body .ds-calm .trainer-card:is(.chunks-card, .exam-card) {
+  padding: 14px 0; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+}
+html body .ds-calm .category-content > .trainer-card { border-top: 1px solid var(--line); }
+html body .ds-calm .trainer-card:hover h2 { color: var(--sky-900); text-decoration: underline; text-underline-offset: 3px; }
+html body .ds-calm :is(.cat-main-icon, .card-icon, .mg-icon, .alc-num),
+html body .ds-calm .lesson-group .card-icon,
+html body .ds-calm .free-module .alc-num {
+  width: 30px; height: 30px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--sky-900);
+}
+html body .ds-calm .alc-num { font-size: 15px; justify-content: flex-start; }
+html body .ds-calm :is(.cat-chevron, .chevron),
+html body .ds-calm details[open] :is(.cat-chevron, .chevron) { background: none; border: 0; color: var(--sky-900); }
+html body .ds-calm details[open] .cat-chevron svg { fill: var(--sky-900); }
+/* мелкие метки: просто текст */
+html body .ds-calm :is(.cat-pill, .lesson-num-pill, .clip-num-pill, .free-pill-tag, .status-pill, .tier-pill, .sub-badge, .mg-feat, .mq-badge, .sp-badge, .flow-step-num) {
+  padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+html body .ds-calm :is(.cat-pill.green, .free-pill-tag, .status-pill.free, .status-pill.unlocked, .tier-pill.unlocked) { color: var(--ok); }
+html body .ds-calm :is(.locked-resource, .locked-listening) .sub-badge { background: none; border: 0; color: var(--ink-3); }
+html body .ds-calm .done-pill-tag { padding: 0; background: none; border: 0; color: var(--ok); font-size: 13px; }
+html body .ds-calm .mg-features-pills { gap: 4px 16px; }
+html body .ds-calm .section-label { margin: 24px 0 10px; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+html body .ds-calm .section-label::after { display: none; }
+/* раскрытый урок */
+html body .ds-calm .lesson-dropdown { background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm :is(.dropdown-links, .dropdown-content-inner) { padding: 0 0 18px; border: 0; }
+html body .ds-calm .dropdown-links { gap: 0; }
+html body .ds-calm :is(.sub-link, .sub-link.primary-trainer, .sub-link.locked-resource, summary.listening-summary),
+html body .ds-calm details.listening-dropdown[open] > summary.listening-summary {
+  min-height: 48px; padding: 12px 0; background: none; border: 0; border-radius: 0; color: var(--sky-900); font-size: 15px;
+}
+html body .ds-calm .dropdown-links > :is(.sub-link, details.listening-dropdown) { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; opacity: 1; }
+html body .ds-calm .dropdown-links > :is(.video-embed-box, .video-embed-box.locked) { margin-bottom: 14px; }
+html body .ds-calm .sub-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body .ds-calm .mark-done-btn { min-height: 44px; margin-top: 8px; background: #FFFFFF; border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink-2); font-size: 14px; }
+html body .ds-calm .lesson-group:is(.completed-lesson, .completed-clip) .mark-done-btn { background: none; border-color: transparent; color: var(--ok); }
+/* переключатели: подчёркивание вместо цветных кнопок */
+html body .ds-calm :is(.quick-range-bar, .guide-tabs-nav, .case-stage-bar) { padding: 0; margin-bottom: 10px; gap: 8px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm :is(.range-btn, .g-tab-btn, .stage-pill-btn),
+html body .ds-calm :is(.range-btn, .g-tab-btn, .stage-pill-btn).active {
+  min-height: 44px; padding: 8px 4px; margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; color: var(--ink-3); font-size: 14px; font-weight: 700;
+}
+html body .ds-calm :is(.range-btn, .g-tab-btn, .stage-pill-btn).active { color: var(--sky-900); border-bottom-color: var(--sky-900); }
+html body:has(main.ds-calm) .section-nav { border-bottom: 1px solid var(--line); }
+html body:has(main.ds-calm) .section-nav .nav-pill,
+html body:has(main.ds-calm) .section-nav .nav-pill.active { min-height: 44px; margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; color: var(--ink-3); }
+html body:has(main.ds-calm) .section-nav .nav-pill.active { color: var(--sky-900); border-bottom-color: var(--sky-900); }
+/* курс: продолжить и вопрос дня */
+html body .ds-calm .smart-promo-card { padding: 4px 0 22px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ink); }
+html body .ds-calm .smart-promo-card :is(.sp-title, .sp-desc) { color: var(--ink); }
+html body .ds-calm .sp-step-btn { min-height: 48px; background: var(--sky-50); border: 0; color: var(--sky-900); }
+html body .ds-calm .sp-step-btn.gold-cta { background: var(--sun-500); color: var(--ink); }
+html body .ds-calm .micro-quiz-card { padding: 20px 0 22px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+html body .ds-calm .mq-next-btn { min-height: 44px; padding: 0; background: none; color: var(--sky-900); font-size: 14px; }
+html body .ds-calm :is(.mq-opt-btn, .cq-btn, .qc-btn):not(.correct):not(.wrong) { min-height: 44px; background: #FFFFFF; border: 1px solid var(--line-2); }
+/* конспекты внутри статей и докладов */
+html body .ds-calm .master-guide-card { padding: 4px 0 20px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm .open-guide-btn { min-height: 48px; background: var(--sky-900); border: 0; border-radius: 12px; color: #FFFFFF; font-size: 15px; letter-spacing: 0; text-transform: none; }
+html body .ds-calm #masterGuidePanel { padding: 4px 0 24px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm :is(.guide-box, .guide-box.gold, .guide-box.red, .guide-box.green) { padding: 16px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm .phrase-section-title { padding: 8px 0 0; background: none; border: 0; color: var(--ink); font-size: 16px; letter-spacing: 0; text-transform: none; }
+html body .ds-calm :is(.phrase-item, .phrase-row, .prompt-card) { padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm :is(.clip-quiz-box, .cq-item, .quick-check) { padding: 0; background: none; border: 0; border-radius: 0; }
+html body .ds-calm .clip-quiz-box { gap: 20px; }
+html body .ds-calm .clip-summary-note { padding: 0; background: none; border: 0; font-size: 15px; font-weight: 500; line-height: 1.55; }
+/* приём: учебник */
+html body .ds-calm .card-block { padding: 4px 0 20px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body .ds-calm .card-block + .card-block { padding-top: 22px; border-top: 1px solid var(--line); }
+html body .ds-calm .card-block h2 { font-size: 18px; font-weight: 700; }
+html body .ds-calm :is(.flow-step-box, .soc-card) { padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm .soc-letter { background: none; color: var(--sky-900); font-size: 20px; }
+html body .ds-calm .case-tab-btn:not(.active) { min-height: 44px; background: #FFFFFF; border: 1px solid var(--line-2); }
+html body .ds-calm .case-tab-btn.active { min-height: 44px; background: var(--sky-900); border: 1px solid var(--sky-900); box-shadow: none; }
+html body .ds-calm .dlg-line { padding: 10px 0; background: none; border: 0; border-radius: 0; }
+html body .ds-calm .dlg-line.doc { color: var(--sky-900); }
+html body .ds-calm .explain-card { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+html body .ds-calm .explain-body { padding: 12px 0; }
+html body .ds-calm summary.phrase-summary > span:last-child { flex-shrink: 0; white-space: nowrap; }
+/* аудио: ссылка на упражнения и итоговый блок */
+html body .ds-calm .quick-action-bar { padding: 4px 0 16px; background: none; border: 0; border-radius: 0; }
+html body .ds-calm :is(.qab-btn, .bcc-btn) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 15px; }
+html body .ds-calm .bottom-cta-card { margin-top: 0; padding: 22px 0 8px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--ink); }
+html body .ds-calm .bottom-cta-card .bcc-text * { color: inherit; }
+@media (min-width: 720px) {
+  html body .ds-calm :is(.category-content, .dropdown-links, .dropdown-content-inner) { padding-left: 42px; }
+  html body .ds-calm .lesson-group .category-content { padding-left: 0; }
+}
+
 /* ---- Общий подвал (рисует /assets/site.js) ---- */
 html body footer.ds-footer {
   display: block;

@@ -62,6 +62,21 @@
     @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(43,168,240,.25); } }
     .dsp-lock { font-size: 11px; font-weight: 700; color: #8a6d00; background: #FFF4CC; border-radius: 8px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
     .hint { font-size: 12.5px; color: var(--ink-3, #5A6B80); line-height: 1.5; margin: 14px 4px 0; }
+    /* спокойный вид: этапы списком, между ними тонкая линия */
+    .panel { padding: 8px 0 24px; background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+    .note { background: none; border: 0; padding: 0; color: var(--ink-2); font-size: 14px; }
+    .choose { gap: 0; }
+    .choose button, .choose a { padding: 14px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .choose button:hover, .choose a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    details.stage, details.stage[open] { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; }
+    details.stage summary { padding: 16px 0; }
+    ol.steps { padding: 0 0 14px; }
+    ol.steps li { padding: 12px 0; }
+    ol.steps li.cur { background: none; border-radius: 0; border-top-color: var(--subtle); }
+    .acts button { min-height: 44px; border-width: 1px; }
+    .acts button, .acts button.start { background: #fff; border-color: var(--line-2); color: var(--sky-900); box-shadow: none; animation: none; }
+    ol.steps li a { color: var(--sky-900); }
+    ol.steps .dsp-lock { background: none; padding: 0; color: var(--ink-3); }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/path.js?v=1" id="ds-path-js"></script>
@@ -83,7 +98,7 @@
     </div>
   </header>
 
-  <main>
+  <main class="ds-calm">
     <div id="note"></div>
     <div id="head"></div>
     <div id="stages"></div>
