@@ -93,6 +93,13 @@
 
     .header-center-status {
       display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      padding: 8px 16px;
+      background: var(--sky-900);
+      justify-content: center;
       align-items: center;
       gap: 10px;
     }
@@ -824,22 +831,27 @@
 <body>
 
   <!-- ВЕРХНЯЯ ШАПКА -->
-  <header>
-    <div class="header-inner">
-      <a href="https://kazdoctors.com/grammar/" class="back-btn" id="uiBackBtn">← К урокам</a>
+  <header class="ds-head" style="--w:840px">
+    <div class="ds-head__in">
+      <div class="ds-head__row">
+        <a href="/grammar/" class="ds-head__back" id="uiBackBtn">← К урокам</a>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
+          <button type="button" class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
+        </div>
+      </div>
+      <div class="ds-head__sec">
+        <a href="/#english" data-ru="Английский" data-kz="Ағылшын">Английский</a>
+      </div>
+      <h1 data-ru="Итоговый экзамен" data-kz="Қорытынды емтихан">Итоговый экзамен</h1>
+    </div>
+  </header>
 
-      <!-- Таймер и счетчик ответов (показываются во время экзамена) -->
-      <div class="header-center-status" id="headerExamStatus">
+  <!-- Таймер и счётчик ответов: видны во время экзамена, держатся сверху при прокрутке -->
+  <div class="header-center-status" id="headerExamStatus">
         <div class="timer-pill" id="timerDisplay">⏱️ 60:00</div>
         <div class="progress-pill" id="progressDisplay">0 / 60</div>
       </div>
-
-      <div class="lang-switch">
-        <button class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
-        <button class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
-      </div>
-    </div>
-  </header>
 
   <!-- ИНДИКАТОР ПРОВЕРКИ ПОДПИСКИ -->
   <div id="authLoader">Проверка подписки и подготовка экзаменационного бланка...</div>

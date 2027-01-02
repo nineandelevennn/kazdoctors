@@ -143,6 +143,7 @@
     /* Прогресс кейса */
     .progress-row {
       display: none;
+      margin-top: 10px;
       align-items: center;
       gap: 6px;
     }
@@ -155,16 +156,16 @@
       flex: 1;
       height: 5px;
       border-radius: 4px;
-      background: var(--border-light);
+      background: rgba(255, 255, 255, 0.35);
       transition: background 0.25s ease;
     }
 
     .prog-step.done {
-      background: var(--teal-accent);
+      background: var(--sun-500);
     }
 
     .prog-step.current {
-      background: var(--kz-blue);
+      background: #FFFFFF;
     }
 
     /* Основной контейнер */
@@ -733,18 +734,16 @@
 </head>
 <body>
 
-  <header>
-    <div class="header-inner">
-      <div class="top-bar">
-        <button type="button" class="back-link" id="uiBackBtn" onclick="handleBackClick()">На главную</button>
-        <div class="top-right">
-          <span class="free-badge">Free Practice</span>
-          <div class="lang-switch">
-            <button type="button" class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
-            <button type="button" class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
-          </div>
+  <header class="ds-head" style="--w:640px">
+    <div class="ds-head__in">
+      <div class="ds-head__row">
+        <button type="button" class="ds-head__back" id="uiBackBtn" onclick="handleBackClick()">← На главную</button>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" id="btnKz" onclick="setLang('kz')">KZ</button>
+          <button type="button" class="lang-btn active" id="btnRu" onclick="setLang('ru')">RU</button>
         </div>
       </div>
+      <h1 data-ru="Клинические задачи" data-kz="Клиникалық тапсырмалар">Клинические задачи</h1>
       <div class="progress-row" id="progressRow"></div>
     </div>
   </header>
@@ -757,8 +756,8 @@
     // =========================================================================
     const UI_TEXT = {
       ru: {
-        backHome: "На главную",
-        backCases: "К выбору задачи",
+        backHome: "← На главную",
+        backCases: "← К выбору задачи",
         menuKicker: "Task-Based Clinical English • Бесплатно",
         menuTitle: "Выберите клиническую задачу и попробуйте английский сразу в деле",
         menuLead: "Без предварительной зубрежки таблиц и правил. Выберите любой из 3 коротких сценариев — проведите опрос, прочтите фрагмент протокола и примите решение. Если ошибетесь, тренажер покажет, какую именно тему стоит подтянуть.",
@@ -787,8 +786,8 @@
         ctaRestart: "Пройти этот кейс заново"
       },
       kz: {
-        backHome: "Басты бетке",
-        backCases: "Тапсырма таңдауға",
+        backHome: "← Басты бетке",
+        backCases: "← Тапсырма таңдауға",
         menuKicker: "Task-Based Clinical English • Тегін",
         menuTitle: "Клиникалық тапсырманы таңдап, ағылшын тілін бірден іс жүзінде байқап көріңіз",
         menuLead: "Ережелерді алдын ала жаттаудың қажеті жоқ. 3 қысқа сценарийдің бірін таңдаңыз: анамнез жинап, хаттама үзіндісін оқып, шешім қабылдаңыз. Қате кетсе, тренажер дәл қай тақырыпты қайталау керегін көрсетеді.",

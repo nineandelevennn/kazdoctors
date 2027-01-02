@@ -18,7 +18,7 @@
     .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
     .top h1 { max-width: 760px; margin: 14px auto 4px; font-size: 26px; font-weight: 900; letter-spacing: .01em; }
     .top p { max-width: 760px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
-    main { max-width: 760px; margin: -10px auto 40px; padding: 0 14px; }
+    main { max-width: 760px; margin: 16px auto 40px; padding: 0 14px; }
     .note { background: var(--sun-50, #FFF8E1); border: 1px solid #F2DB8B; color: var(--sun-ink, #8A6A00); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin: 0 0 14px; line-height: 1.45; }
     .note a { color: inherit; }
     .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 20px; padding: 18px; margin: 0 0 14px; box-shadow: 0 6px 22px rgba(11,79,138,.07); }
@@ -69,13 +69,18 @@
   <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body class="lang-ru">
-  <header class="top">
-    <div class="top-row">
-      <a class="back" href="/" data-t="back">← На главную</a>
-      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+  <header class="ds-head" style="--w:760px">
+    <div class="ds-head__in">
+      <div class="ds-head__row">
+        <a class="ds-head__back" href="/" data-t="back">← На главную</a>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" data-l="kz">KZ</button>
+          <button type="button" class="lang-btn active" data-l="ru">RU</button>
+        </div>
+      </div>
+      <h1 data-t="title">Мой путь</h1>
+      <p class="ds-head__sub" data-t="sub">Тест → видеокурс → экзамен → чтение статей → приём пациентов → доклады. Начните с любой точки, сайт запомнит прогресс.</p>
     </div>
-    <h1 data-t="title">Мой путь</h1>
-    <p data-t="sub">Тест → видеокурс → экзамен → чтение статей → приём пациентов → доклады. Начните с любой точки, сайт запомнит прогресс.</p>
   </header>
 
   <main>
@@ -142,7 +147,7 @@
 
   var lvl = 0, due = 0;
   function render() {
-    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === L()); });
+    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-l") === L()); });
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     var S = P.state(), ses = P.session();
     document.getElementById("note").innerHTML = ses ? "" : '<div class="note">' + t("guest") + "</div>";

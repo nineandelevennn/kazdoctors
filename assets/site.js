@@ -12,6 +12,9 @@
       tagline: "Медицинский английский для врачей и резидентов",
       nav: [["/", "Главная"], ["/grammar/", "Видеокурс"], ["/test/", "Тест"], ["/news/", "Новости медицины"], ["/opportunities/", "Возможности для врачей"], ["/tarifs/", "Тарифы"]],
       navTitle: "Разделы",
+      road: [["/#english", "Английский"], ["/#patients", "Приём"], ["/#articles", "Статьи"], ["/#talks", "Доклады"]],
+      moreTitle: "Ещё",
+      more: [["/test/", "Тест"], ["/put/", "Мой путь"], ["/news/", "Новости медицины"], ["/opportunities/", "Возможности для врачей"], ["/tarifs/", "Тарифы"]],
       contactTitle: "Связаться",
       wa: "Написать в WhatsApp",
       waMsg: "Здравствуйте! Хочу получить доступ на kazdoctors.com",
@@ -22,6 +25,9 @@
       tagline: "Дәрігерлер мен резиденттерге арналған медициналық ағылшын",
       nav: [["/", "Басты бет"], ["/grammar/", "Видеокурс"], ["/test/", "Тест"], ["/news/", "Медицина жаңалықтары"], ["/opportunities/", "Дәрігерлерге мүмкіндіктер"], ["/tarifs/", "Тарифтер"]],
       navTitle: "Бөлімдер",
+      road: [["/#english", "Ағылшын"], ["/#patients", "Қабылдау"], ["/#articles", "Мақала"], ["/#talks", "Баяндама"]],
+      moreTitle: "Тағы",
+      more: [["/test/", "Тест"], ["/put/", "Менің жолым"], ["/news/", "Медицина жаңалықтары"], ["/opportunities/", "Дәрігерлерге мүмкіндіктер"], ["/tarifs/", "Тарифтер"]],
       contactTitle: "Байланыс",
       wa: "WhatsApp-қа жазу",
       waMsg: "Сәлеметсіз бе! kazdoctors.com сайтына доступ алғым келеді",
@@ -45,13 +51,18 @@
     var t = TEXT[currentLang()];
     var year = new Date().getFullYear();
     var here = location.pathname.replace(/index\.html$/, "");
-    var links = t.nav.map(function (n) {
-      var active = here === n[0] ? ' aria-current="page"' : "";
-      return '<a href="' + n[0] + '"' + active + ">" + n[1] + "</a>";
-    }).join("");
+    // страницы с общей шапкой (.ds-head): разделы названы как на главной
+    var head = document.querySelector(".ds-head"), kz = currentLang() === "kz";
+    if (head) head.querySelectorAll("[data-ru][data-kz]").forEach(function (el) { el.textContent = el.getAttribute(kz ? "data-kz" : "data-ru"); });
+    function list(nav) {
+      return nav.map(function (n) {
+        return '<a href="' + n[0] + '"' + (here === n[0] ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
+      }).join("");
+    }
+    var links = list(head ? t.road : t.nav);
 
     var html =
-      '<div class="ds-footer__inner">' +
+      '<div class="ds-footer__inner' + (head ? " ds-footer__inner--4" : "") + '">' +
         '<div class="ds-footer__brand">' +
           '<a class="ds-footer__logo" href="/">Doctors Speak</a>' +
           '<p>' + t.tagline + '</p>' +
@@ -59,6 +70,7 @@
         '<nav class="ds-footer__col" aria-label="' + t.navTitle + '">' +
           '<span class="ds-footer__title">' + t.navTitle + '</span>' + links +
         '</nav>' +
+        (head ? '<nav class="ds-footer__col" aria-label="' + t.moreTitle + '"><span class="ds-footer__title">' + t.moreTitle + '</span>' + list(t.more) + '</nav>' : '') +
         '<div class="ds-footer__col">' +
           '<span class="ds-footer__title">' + t.contactTitle + '</span>' +
           '<a class="ds-footer__wa" href="' + WA + encodeURIComponent(t.waMsg) + '" target="_blank" rel="noopener noreferrer">' + t.wa + '</a>' +
@@ -77,7 +89,7 @@
       footer = document.createElement("footer");
       footer.className = "ds-footer";
       // на тёмных страницах (вход) подвал тоже тёмный
-      if (document.querySelector("header.ds-plain")) footer.className += " ds-footer--dark";
+      if (document.querySelector("header.ds-plain, header.ds-head--dark")) footer.className += " ds-footer--dark";
       var slot = document.getElementById("ds-footer");
       if (slot) slot.replaceWith(footer);
       else document.body.appendChild(footer);

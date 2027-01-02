@@ -18,7 +18,7 @@
     .lang button.on { background: #fff; color: var(--sky-700, #0070BF); }
     .top h1 { max-width: 640px; margin: 14px auto 4px; font-size: 26px; font-weight: 900; }
     .top p { max-width: 640px; margin: 0 auto; font-size: 14px; opacity: .92; line-height: 1.45; }
-    main { max-width: 640px; margin: -10px auto 40px; padding: 0 14px; }
+    main { max-width: 640px; margin: 16px auto 40px; padding: 0 14px; }
     .panel { background: #fff; border: 1.5px solid var(--sky-100, #CFE6FA); border-radius: 22px; padding: 22px 20px; box-shadow: 0 6px 22px rgba(11,79,138,.08); }
     .cnt { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sky-700, #0070BF); }
     .bar { height: 7px; background: var(--sky-50, #EAF4FD); border-radius: 6px; overflow: hidden; margin: 8px 0 18px; }
@@ -48,13 +48,18 @@
   <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body class="lang-ru">
-  <header class="top">
-    <div class="top-row">
-      <a class="back" href="/put/" data-t="back">← Мой путь</a>
-      <div class="lang"><button type="button" data-l="kz">KZ</button> <button type="button" data-l="ru">RU</button></div>
+  <header class="ds-head" style="--w:640px">
+    <div class="ds-head__in">
+      <div class="ds-head__row">
+        <a class="ds-head__back" href="/put/" data-t="back">← Мой путь</a>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" data-l="kz">KZ</button>
+          <button type="button" class="lang-btn active" data-l="ru">RU</button>
+        </div>
+      </div>
+      <h1 data-t="title">Повтор ошибок</h1>
+      <p class="ds-head__sub" data-t="sub">Вопросы, в которых вы ошиблись в тренажёрах. Каждая карточка возвращается, пока вы её не выучите.</p>
     </div>
-    <h1 data-t="title">Повтор ошибок</h1>
-    <p data-t="sub">Вопросы, в которых вы ошиблись в тренажёрах. Каждая карточка возвращается, пока вы её не выучите.</p>
   </header>
   <main><div class="panel" id="box"></div><div class="stat" id="stat"></div></main>
   <div id="ds-footer"></div>
@@ -97,7 +102,7 @@
   document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { setLang(b.getAttribute("data-l")); }; });
 
   function render() {
-    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-l") === L()); });
+    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-l") === L()); });
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     document.getElementById("stat").textContent = totals ? t("stat").replace("{a}", totals.a).replace("{l}", totals.l) : "";
     if (!P.session()) {

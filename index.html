@@ -2922,6 +2922,14 @@ const words = [
         setTimeout(() => group.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     }
 
+    // ссылки на разделы с других страниц: /#english, /#patients, /#articles, /#talks
+    function openRoadFromHash() {
+        const i = ['#english', '#patients', '#articles', '#talks'].indexOf(location.hash);
+        if (i >= 0) openRoad(i);
+    }
+    window.addEventListener('hashchange', openRoadFromHash);
+    window.addEventListener('load', openRoadFromHash);
+
     function speakDaily() {
         if (!('speechSynthesis' in window)) return;
         const text = document.getElementById(dailyTab === 'fact' ? 'factEn' : 'wothTerm').textContent;
