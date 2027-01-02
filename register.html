@@ -8,266 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --kz-blue: #00A1DE;
-            --kz-blue-dark: #0077A3;
-            --kz-blue-light: #EBF8FC;
-            --kz-gold: #FFC72C;
-            --kz-gold-dark: #D9A000;
-            --bg-main: #F0F6FA;
-            --card-bg: #FFFFFF;
-            --text-dark: #1E293B;
-            --text-muted: #64748B;
-            --border-color: #E2E8F0;
-            --green: #10B981;
-            --red: #EF4444;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Montserrat', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background: var(--bg-main);
-            color: var(--text-dark);
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-
-        .auth-card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 12px 32px rgba(0, 119, 163, 0.1);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .auth-header {
-            background: var(--sky-700);
-            border-bottom: 3px solid var(--sun-500);
-            color: #FFFFFF;
-            padding: 24px 20px;
-            text-align: center;
-            position: relative;
-        }
-
-        .back-link {
-            position: absolute;
-            left: 16px;
-            top: 16px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            color: #FFFFFF;
-            text-decoration: none;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 16px;
-        }
-
-        .brand-pill {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            color: #FFFFFF;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 16px;
-            margin-bottom: 8px;
-            margin-top: 10px;
-        }
-
-        .auth-header h1 {
-            font-size: 1.3rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .auth-header p {
-            font-size: 0.76rem;
-            color: var(--kz-gold);
-            font-weight: 700;
-            margin-top: 4px;
-        }
-
-        .auth-body {
-            padding: 24px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .input-group label {
-            font-size: 0.75rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .password-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: 1.5px solid var(--border-color);
-            background: var(--subtle);
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .password-wrapper .form-input {
-            padding-right: 44px;
-        }
-
-        .form-input:focus {
-            border-color: var(--kz-blue);
-            background: #FFFFFF;
-        }
-
-        .toggle-pass-btn {
-            position: absolute;
-            right: 10px;
-            background: none;
-            border: none;
-            font-size: 1rem;
-            cursor: pointer;
-            padding: 4px;
-            color: var(--text-muted);
-        }
-
-        .match-hint {
-            font-size: 0.73rem;
-            font-weight: 700;
-            min-height: 16px;
-        }
-
-        .submit-btn {
-            width: 100%;
-            background: linear-gradient(135deg, var(--kz-gold) 0%, var(--sun-500) 100%);
-            color: var(--text-dark);
-            border: 1px solid var(--kz-gold-dark);
-            padding: 13px;
-            border-radius: 16px;
-            font-size: 0.9rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(217, 160, 0, 0.24);
-            transition: transform 0.15s ease, opacity 0.2s ease;
-            margin-top: 4px;
-        }
-
-        .submit-btn:active {
-            transform: scale(0.98);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .status-box {
-            display: none;
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            line-height: 1.4;
-            text-align: center;
-        }
-
-        .status-box.error {
-            display: block;
-            background: var(--err-bg);
-            color: var(--err);
-            border: 1px solid #FECACA;
-        }
-
-        .status-box.success {
-            display: block;
-            background: var(--ok-bg);
-            color: var(--ok);
-            border: 1px solid #A7F3D0;
-        }
-
-        /* Согласие с офертой и политикой */
-        .consent-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 0.85rem;
-            line-height: 1.45;
-            color: var(--text-dark);
-            cursor: pointer;
-        }
-        .consent-row input {
-            flex-shrink: 0;
-            width: 18px;
-            height: 18px;
-            margin: 1px 0 0;
-            accent-color: var(--kz-blue);
-            cursor: pointer;
-        }
-        .consent-row a {
-            color: var(--kz-blue-dark);
-            font-weight: 700;
-        }
-        .consent-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .consent-req {
-            color: #DC2626;
-        }
-        .consent-note {
-            margin: 0;
-            font-size: 0.78rem;
-            color: var(--text-muted, #64748B);
-        }
-
-        .auth-footer {
-            text-align: center;
-            padding-top: 8px;
-            border-top: 1px solid var(--border-color);
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .auth-footer a {
-            color: var(--kz-blue-dark);
-            font-weight: 800;
-            text-decoration: none;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: #FFFFFF; color: var(--ink); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
     </style>
     <link rel="stylesheet" href="/assets/ds.css?v=2">
     <script src="/assets/track.js?v=1" defer></script>
@@ -275,75 +17,106 @@
     <!-- Cloudflare Turnstile (проверка «не робот») -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </head>
-<body class="ds-trainer">
+<body>
 
     <header class="ds-head" style="--w:420px">
     <div class="ds-head__in">
       <div class="ds-head__row">
         <a href="/" class="ds-head__back" data-ru="← На главную" data-kz="← Басты бетке">← На главную</a>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn" data-l="kz">KZ</button>
+          <button type="button" class="lang-btn active" data-l="ru">RU</button>
+        </div>
       </div>
-      <h1>Регистрация</h1>
-      <p class="ds-head__sub">Создайте аккаунт на платформе</p>
+      <h1 data-ru="Регистрация" data-kz="Тіркелу">Регистрация</h1>
+      <p class="ds-head__sub" data-ru="3 дня PREMIUM бесплатно, без карты" data-kz="3 күн PREMIUM тегін, картасыз">3 дня PREMIUM бесплатно, без карты</p>
     </div>
   </header>
 
-    <div class="auth-card">
-
-        <form id="registerForm" class="auth-body" onsubmit="handleRegister(event)">
-            <div id="statusBox" class="status-box"></div>
-
-            <!-- Новое поле: Имя пользователя -->
-            <div class="input-group">
-                <label for="nameInput">Ваше Имя</label>
-                <input type="text" id="nameInput" class="form-input" placeholder="Например: Айгерим / Аскар" required autocomplete="name">
-            </div>
-
-            <div class="input-group">
-                <label for="emailInput">Ваш Email</label>
-                <input type="email" id="emailInput" class="form-input" placeholder="doctor@example.com" required autocomplete="email">
-            </div>
-
-            <div class="input-group">
-                <label for="pass1Input">Придумайте пароль (мин. 6 символов)</label>
-                <div class="password-wrapper">
-                    <input type="password" id="pass1Input" class="form-input" placeholder="••••••••" minlength="6" required oninput="checkPasswordsMatch()">
-                    <button type="button" class="toggle-pass-btn" onclick="togglePassword('pass1Input')">👁️</button>
+    <main class="ds-auth">
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="auth-field">
+                <label for="nameInput" data-ru="Ваше имя" data-kz="Атыңыз">Ваше имя</label>
+                <div class="auth-in">
+                    <input type="text" id="nameInput" placeholder="Например, Айгерим" data-ph-ru="Например, Айгерим" data-ph-kz="Мысалы, Айгерім" required autocomplete="name">
                 </div>
             </div>
-
-            <div class="input-group">
-                <label for="pass2Input">Повторите пароль</label>
-                <div class="password-wrapper">
-                    <input type="password" id="pass2Input" class="form-input" placeholder="••••••••" minlength="6" required oninput="checkPasswordsMatch()">
-                    <button type="button" class="toggle-pass-btn" onclick="togglePassword('pass2Input')">👁️</button>
+            <div class="auth-field">
+                <label for="emailInput" data-ru="Email" data-kz="Email">Email</label>
+                <div class="auth-in">
+                    <input type="email" id="emailInput" placeholder="doctor@example.com" required autocomplete="email">
                 </div>
-                <div id="matchHint" class="match-hint"></div>
+            </div>
+            <div class="auth-field">
+                <label for="pass1Input" data-ru="Придумайте пароль, от 6 символов" data-kz="Құпиясөз ойлап табыңыз, кемінде 6 таңба">Придумайте пароль, от 6 символов</label>
+                <div class="auth-in">
+                    <input type="password" id="pass1Input" minlength="6" required autocomplete="new-password" oninput="checkPasswordsMatch()">
+                    <button type="button" class="auth-show" data-for="pass1Input">Показать</button>
+                </div>
+            </div>
+            <div class="auth-field">
+                <label for="pass2Input" data-ru="Повторите пароль" data-kz="Құпиясөзді қайталаңыз">Повторите пароль</label>
+                <div class="auth-in">
+                    <input type="password" id="pass2Input" minlength="6" required autocomplete="new-password" oninput="checkPasswordsMatch()">
+                    <button type="button" class="auth-show" data-for="pass2Input">Показать</button>
+                </div>
+                <div id="matchHint" class="auth-match" aria-live="polite"></div>
             </div>
 
-            <div class="consent-list">
-                <label class="consent-row" for="consentOffer">
+            <div class="auth-checks">
+                <label class="auth-check" for="consentOffer">
                     <input type="checkbox" id="consentOffer">
-                    <span>Я ознакомился(-ась) и принимаю условия <a href="/oferta/" target="_blank" rel="noopener">Публичной оферты</a> <b class="consent-req">*</b></span>
+                    <span><span data-ru="Я ознакомился(-ась) и принимаю условия" data-kz="Мына құжатпен таныстым және шарттарын қабылдаймын:">Я ознакомился(-ась) и принимаю условия</span> <a href="/oferta/" target="_blank" rel="noopener" data-ru="Публичной оферты" data-kz="Жария оферта">Публичной оферты</a> <b class="auth-req">*</b></span>
                 </label>
-                <label class="consent-row" for="consentData">
+                <label class="auth-check" for="consentData">
                     <input type="checkbox" id="consentData">
-                    <span>Даю согласие на сбор и обработку моих персональных данных на условиях <a href="/privacy/" target="_blank" rel="noopener">Политики конфиденциальности</a> <b class="consent-req">*</b></span>
+                    <span><span data-ru="Даю согласие на сбор и обработку моих персональных данных на условиях" data-kz="Дербес деректерімді мына құжат шарттарымен жинауға және өңдеуге келісім беремін:">Даю согласие на сбор и обработку моих персональных данных на условиях</span> <a href="/privacy/" target="_blank" rel="noopener" data-ru="Политики конфиденциальности" data-kz="Құпиялылық саясаты">Политики конфиденциальности</a> <b class="auth-req">*</b></span>
                 </label>
-                <label class="consent-row" for="consentNews">
+                <label class="auth-check" for="consentNews">
                     <input type="checkbox" id="consentNews">
-                    <span>Хочу получать новости, полезные материалы и предложения Doctors Speak (по желанию)</span>
+                    <span><span data-ru="Хочу получать новости, полезные материалы и предложения Doctors Speak (по желанию)" data-kz="Doctors Speak жаңалықтарын, пайдалы материалдары мен ұсыныстарын алғым келеді (қалауыңызша)">Хочу получать новости, полезные материалы и предложения Doctors Speak (по желанию)</span></span>
                 </label>
-                <p class="consent-note"><b class="consent-req">*</b> обязательные пункты</p>
+                <p class="auth-note"><b class="auth-req">*</b> <span data-ru="обязательные пункты" data-kz="міндетті тармақтар">обязательные пункты</span></p>
             </div>
 
             <div id="turnstileBox" style="display:flex; justify-content:center;"></div>
-            <button type="submit" id="submitBtn" class="submit-btn">Создать аккаунт</button>
-
-            <div class="auth-footer">
-                Уже есть аккаунт? <a href="login.html" id="loginLinkFoot">Войти (Login)</a>
-            </div>
+            <div id="statusBox" class="status-box" role="status"></div>
+            <button type="submit" id="submitBtn" class="submit-btn" data-ru="Создать аккаунт" data-kz="Аккаунт ашу">Создать аккаунт</button>
         </form>
-    </div>
+
+        <div class="auth-other">
+            <p data-ru="Уже есть аккаунт?" data-kz="Аккаунтыңыз бар ма?">Уже есть аккаунт?</p>
+            <a href="login.html" id="loginLinkFoot" class="auth-second" data-ru="Войти" data-kz="Кіру">Войти</a>
+        </div>
+    </main>
+
+    <div id="ds-footer"></div>
+
+    <script>
+        // Язык подписей: общий для сайта. L(ru, kz) — строка на текущем языке
+        function curLang() { try { return localStorage.getItem('doctors_speak_lang') === 'kz' ? 'kz' : 'ru'; } catch (e) { return 'ru'; } }
+        function L(ru, kz) { return curLang() === 'kz' ? kz : ru; }
+        function paintLang() {
+            const l = curLang();
+            document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
+            document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('active', b.dataset.l === l));
+            document.querySelectorAll('[data-ru][data-kz]').forEach(el => { el.textContent = el.getAttribute('data-' + l); });
+            document.querySelectorAll('[data-ph-kz]').forEach(el => { el.placeholder = el.getAttribute('data-ph-' + l); });
+            document.querySelectorAll('.auth-show').forEach(b => {
+                b.textContent = document.getElementById(b.dataset.for).type === 'password' ? L('Показать', 'Көрсету') : L('Скрыть', 'Жасыру');
+            });
+        }
+        document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => {
+            try { localStorage.setItem('doctors_speak_lang', b.dataset.l); localStorage.setItem('selected_lang', b.dataset.l); } catch (e) {}
+            paintLang();
+        }));
+        document.querySelectorAll('.auth-show').forEach(b => b.addEventListener('click', () => {
+            const el = document.getElementById(b.dataset.for);
+            el.type = el.type === 'password' ? 'text' : 'password';
+            paintLang();
+        }));
+        paintLang();
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -416,18 +189,18 @@
             }
 
             if (p1.length < 6) {
-                hint.textContent = 'Пароль должен содержать минимум 6 символов';
-                hint.style.color = 'var(--red)';
+                hint.textContent = L('Пароль должен быть от 6 символов', 'Құпиясөз кемінде 6 таңбадан тұруы керек');
+                hint.style.color = 'var(--err)';
                 return false;
             }
 
             if (p1 === p2) {
-                hint.textContent = '✅ Пароли совпадают';
-                hint.style.color = 'var(--green)';
+                hint.textContent = L('Пароли совпадают', 'Құпиясөздер сәйкес келеді');
+                hint.style.color = 'var(--ok)';
                 return true;
             } else {
-                hint.textContent = '❌ Пароли не совпадают';
-                hint.style.color = 'var(--red)';
+                hint.textContent = L('Пароли не совпадают', 'Құпиясөздер сәйкес келмейді');
+                hint.style.color = 'var(--err)';
                 return false;
             }
         }
@@ -447,20 +220,20 @@
 
             if (!userName) {
                 statusBox.className = 'status-box error';
-                statusBox.textContent = '❌ Пожалуйста, укажите ваше имя.';
+                statusBox.textContent = L('Укажите ваше имя.', 'Атыңызды жазыңыз.');
                 return;
             }
 
             // Двойная проверка совпадения паролей
             if (pass1 !== pass2) {
                 statusBox.className = 'status-box error';
-                statusBox.textContent = '❌ Пароли не совпадают! Пожалуйста, проверьте ввод.';
+                statusBox.textContent = L('Пароли не совпадают, проверьте их.', 'Құпиясөздер сәйкес келмейді, тексеріп көріңіз.');
                 return;
             }
 
             if (pass1.length < 6) {
                 statusBox.className = 'status-box error';
-                statusBox.textContent = '❌ Пароль должен состоять минимум из 6 символов.';
+                statusBox.textContent = L('Пароль должен быть от 6 символов.', 'Құпиясөз кемінде 6 таңбадан тұруы керек.');
                 return;
             }
 
@@ -470,22 +243,22 @@
             if (!offerOk || !dataOk) {
                 statusBox.className = 'status-box error';
                 statusBox.textContent = !offerOk && !dataOk
-                    ? '❌ Чтобы создать аккаунт, отметьте два обязательных пункта: оферту и согласие на обработку данных.'
+                    ? L('Чтобы создать аккаунт, отметьте два обязательных пункта: оферту и согласие на обработку данных.', 'Аккаунт ашу үшін екі міндетті тармақты белгілеңіз: оферта және деректерді өңдеуге келісім.')
                     : !offerOk
-                        ? '❌ Чтобы создать аккаунт, примите условия Публичной оферты.'
-                        : '❌ Чтобы создать аккаунт, дайте согласие на обработку персональных данных.';
+                        ? L('Чтобы создать аккаунт, примите условия Публичной оферты.', 'Аккаунт ашу үшін Жария оферта шарттарын қабылдаңыз.')
+                        : L('Чтобы создать аккаунт, дайте согласие на обработку персональных данных.', 'Аккаунт ашу үшін дербес деректерді өңдеуге келісім беріңіз.');
                 return;
             }
 
             const captchaToken = getCaptchaToken();
             if (!captchaToken) {
                 statusBox.className = 'status-box error';
-                statusBox.textContent = CAPTCHA_WAIT_MSG;
+                statusBox.textContent = L(CAPTCHA_WAIT_MSG, 'Бірнеше секунд күтіңіз, робот емес екеніңіз тексерілуде');
                 return;
             }
 
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Создаем аккаунт...';
+            submitBtn.textContent = L('Создаём аккаунт…', 'Аккаунт ашып жатырмыз…');
             const consentTime = new Date().toISOString();
 
             try {
@@ -545,24 +318,24 @@
 
                 statusBox.className = 'status-box success';
                 statusBox.innerHTML = `
-                    ✅ <strong>Добро пожаловать, ${userName}! Аккаунт создан.</strong><br>
-                    Ваш email: <b>${email}</b>.<br>
-                    ${paying ? 'Осталось оплатить выбранный тариф.' : 'Дальше можно открыть весь сайт на 3 дня: бесплатно и без карты.'}
+                    <strong>${L('Добро пожаловать', 'Қош келдіңіз')}, ${userName}! ${L('Аккаунт создан.', 'Аккаунт ашылды.')}</strong><br>
+                    ${L('Ваш email', 'Сіздің email')}: <b>${email}</b>.<br>
+                    ${paying ? L('Осталось оплатить выбранный тариф.', 'Таңдаған тарифті төлеу ғана қалды.') : L('Дальше можно открыть весь сайт на 3 дня: бесплатно и без карты.', 'Енді бүкіл сайтты 3 күнге тегін, картасыз аша аласыз.')}
                     <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
                         ${paying
-                            ? `<a href="${go(next)}" style="${mainBtn}">Перейти к оплате →</a>`
-                            : `<a href="${go('/oplata/?trial=1')}" style="${mainBtn}">Открыть PREMIUM на 3 дня бесплатно →</a>`}
-                        <a href="index.html" style="${restBtn}">Перейти на главную</a>
-                        <a href="https://wa.me/77081595038?text=${waText}" target="_blank" rel="noopener" style="color:inherit; padding:6px; font-weight:700;">Есть вопрос? Напишите в WhatsApp</a>
+                            ? `<a href="${go(next)}" style="${mainBtn}">${L('Перейти к оплате', 'Төлемге өту')} →</a>`
+                            : `<a href="${go('/oplata/?trial=1')}" style="${mainBtn}">${L('Открыть PREMIUM на 3 дня бесплатно', 'PREMIUM-ды 3 күнге тегін ашу')} →</a>`}
+                        <a href="index.html" style="${restBtn}">${L('Перейти на главную', 'Басты бетке өту')}</a>
+                        <a href="https://wa.me/77081595038?text=${waText}" target="_blank" rel="noopener" style="color:inherit; padding:6px; font-weight:700;">${L('Есть вопрос? Напишите в WhatsApp', 'Сұрағыңыз бар ма? WhatsApp-қа жазыңыз')}</a>
                     </div>
                 `;
-                submitBtn.textContent = '✅ Готово';
+                submitBtn.textContent = L('Готово', 'Дайын');
 
             } catch (err) {
                 statusBox.className = 'status-box error';
-                statusBox.textContent = '❌ Ошибка: ' + (err.message || 'Не удалось зарегистрировать аккаунт.');
+                statusBox.textContent = L('Ошибка: ', 'Қате: ') + (err.message || L('Не удалось зарегистрировать аккаунт.', 'Аккаунт ашу мүмкін болмады.'));
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'Создать аккаунт';
+                submitBtn.textContent = L('Создать аккаунт', 'Аккаунт ашу');
             }
         }
     </script>
